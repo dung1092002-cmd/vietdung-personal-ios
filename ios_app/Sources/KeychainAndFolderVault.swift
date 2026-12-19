@@ -46,22 +46,20 @@ enum KeychainVault {
         if existing.count >= 16 { return existing }
         let chars = Array("ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
         var generated = ""
-        for _ in 0..<20 {
-            generated.append(chars.randomElement() ?? "A")
-        }
+        for _ in 0..<20 { generated.append(chars.randomElement() ?? "A") }
         save(generated, account: "local_shortcut_token")
         return generated
     }
 }
 
-/// Least-Privilege Security-Scoped Folder Bookmark for 3-Device Google Drive Sync (VIETDUNG_SYNC).
+/// Security-Scoped Folder Bookmark for Automatic Folder Sync (iCloud Drive / Local / SMB).
 final class ScopedDriveFolderBookmark {
     static let shared = ScopedDriveFolderBookmark()
     private let key = "vd_scoped_sync_folder_v4"
+    private let nameKey = "vd_scoped_sync_folder_name_v4"
 
-    var isAuthorized: Bool {
-        UserDefaults.standard.data(forKey: key) != nil
-    }
+    var isAuthorized: Bool { UserDefaults.standard.data(forKey: key) != nil }
+    var folderName: String { UserDefaults.standard.string(forKey: nameKey) ?? "Chưa chọn" }
 
     func saveFolder(_ url: URL) -> Bool {
         let ok = url.startAccessingSecurityScopedResource()
@@ -70,6 +68,7 @@ final class ScopedDriveFolderBookmark {
             return false
         }
         UserDefaults.standard.set(data, forKey: key)
+        UserDefaults.standard.set(url.lastPathComponent, forKey: nameKey)
         return true
     }
 
@@ -121,6 +120,7 @@ final class ScopedDriveFolderBookmark {
     }
 }
 
+/// 1. Folder Picker (Works with iCloud Drive, On My iPhone/iPad, SMB Drives)
 struct DriveFolderPickerView: UIViewControllerRepresentable {
     let onSelect: (URL) -> Void
     func makeCoordinator() -> Coord { Coord(onSelect: onSelect) }
@@ -135,6 +135,49 @@ struct DriveFolderPickerView: UIViewControllerRepresentable {
         init(onSelect: @escaping (URL) -> Void) { self.onSelect = onSelect }
         func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
             if let u = urls.first { onSelect(u) }
+        }
+    }
+}
+
+/// 2. Google Drive Compatible File Importer ([.data, .item] UNLOCKS grayed-out Google Drive on iOS!)
+struct CloudFileImporterView: UIViewControllerRepresentable {
+    let onPickFiles: ([URL]) -> Void
+    func makeCoordinator() -> Coord { Coord(onPickFiles: onPickFiles) }
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let p = UIDocumentPickerViewController(forOpeningContentTypes: [.data, .item], asCopy: true)
+        p.allowsMultipleSelection = true
+        p.delegate = context.coordinator
+        return p
+    }
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    final class Coord: NSObject, UIDocumentPickerDelegate {
+        let onPickFiles: ([URL]) -> Void
+        init(onPickFiles: @escaping ([URL]) -> Void) { self.onPickFiles = onPickFiles }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            if !urls.isEmpty { onPickFiles(urls) }
+        }
+    }
+}
+
+/// 3. Google Drive Compatible File Exporter (Lets user save iphone_mailbox.vdupk / ipad_mailbox.vdupk straight into Google Drive!)
+struct CloudFileExporterView: UIViewControllerRepresentable {
+    let fileUrl: URL
+    let onDone: (Bool) -> Void
+    func makeCoordinator() -> Coord { Coord(onDone: onDone) }
+    func makeUIViewController(context: Context) -> UIDocumentPickerViewController {
+        let p = UIDocumentPickerViewController(forExporting: [fileUrl], asCopy: true)
+        p.delegate = context.coordinator
+        return p
+    }
+    func updateUIViewController(_ uiViewController: UIDocumentPickerViewController, context: Context) {}
+    final class Coord: NSObject, UIDocumentPickerDelegate {
+        let onDone: (Bool) -> Void
+        init(onDone: @escaping (Bool) -> Void) { self.onDone = onDone }
+        func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+            onDone(!urls.isEmpty)
+        }
+        func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+            onDone(false)
         }
     }
 }

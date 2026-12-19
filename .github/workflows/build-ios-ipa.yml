@@ -75,11 +75,11 @@ jobs:
           - **Tự động nhận biến động ngân hàng ngầm (AppIntents)**: Xuất hiện sẵn khối \`Tự Động Ghi Biến Động Ngân Hàng\` trong Phím Tắt iOS (chạy ngầm 100%, không cần mở app, không copy thủ công, tự cộng/trừ & khớp số dư SD).
           - **Mã kiểm tra toàn vẹn SHA-256**: \`${SHA_VAL}\`"
 
-          if gh release view v4.3.0 >/dev/null 2>&1; then
-            gh release upload v4.3.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
-            gh release edit v4.3.0 --notes "$NOTES"
+          if gh release view v4.4.0 >/dev/null 2>&1; then
+            gh release upload v4.4.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
+            gh release edit v4.4.0 --notes "$NOTES"
           else
-            gh release create v4.3.0 VietDungMobile.ipa SHA256SUMS.txt \
-              --title "Việt Dũng v4.3.0 (Đủ 360 Bài Tiếng Anh • Không Cắt Chữ • Tự Động Ngân Hàng .IPA)" \
+            gh release create v4.4.0 VietDungMobile.ipa SHA256SUMS.txt \
+              --title "Việt Dũng v4.4.0 (Mở Khóa Google Drive 5G • Chọn Ổ Lưu Đồng Bộ • Đủ 360 Bài .IPA)" \
               --notes "$NOTES"
           fi
