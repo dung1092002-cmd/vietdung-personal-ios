@@ -1,0 +1,85 @@
+name: Build & Publish VietDung Personal iOS / iPadOS (.ipa)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'ios_app/**'
+      - '.github/workflows/build-ios-ipa.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15-intel
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure XcodeGen
+        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+
+      - name: Generate Xcode Project
+        working-directory: ios_app
+        run: xcodegen generate
+
+      - name: Build Unsigned Universal Release App (iPhone + iPad • Learning + VCB/MB Finance + 1-Click Signed OTA)
+        working-directory: ios_app
+        run: |
+          xcodebuild \
+            -project VietDungMobile.xcodeproj \
+            -scheme VietDungMobile \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            build
+
+      - name: Package VietDungMobile.ipa & Generate SHA-256 Checksum
+        working-directory: ios_app
+        run: |
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/VietDungMobile.app dist/Payload/
+          cd dist
+          zip -r -9 -q VietDungMobile.ipa Payload
+          rm -rf Payload
+          shasum -a 256 VietDungMobile.ipa > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          ls -lh VietDungMobile.ipa
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VietDungMobile-Universal-IPA
+          path: |
+            ios_app/dist/VietDungMobile.ipa
+            ios_app/dist/SHA256SUMS.txt
+          retention-days: 90
+
+      - name: Publish Direct Download Release (VietDungMobile.ipa)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        working-directory: ios_app/dist
+        run: |
+          SHA_VAL=$(cat SHA256SUMS.txt | awk '{print $1}')
+          NOTES="### 📱 Việt Dũng v4.1.0 — Bản Cài 1 Lần Duy Nhất Cho iPhone & iPad (.ipa)
+          - **1. Học Tập 100% Offline**: Tiếng Anh Oxford 3000, Từ điển Cambridge 51.177 từ Offline, 36+ Bài báo song ngữ 2 cột, 30 Chuyên đề Thiết kế Cơ khí/JIG & 30 Chuyên đề Thiết kế Khuôn.
+          - **2. Quản Lý Thu Chi & Đối Soát VCB / MB Bank Bảo Mật Nhất**: Xử lý 100% trên thiết bị, tự che số tài khoản \`***1234\`, hàng đợi đối soát số dư thực tế & biểu đồ xu hướng dòng tiền.
+          - **3. Đồng Bộ 3 Thiết Bị & Update Không Dây 1-Click**: Nhận tính năng OTA ký số \`HMAC-SHA256\` và đồng bộ hộp thư mã hóa \`AES-256-CBC + HMAC-SHA256 (.vdupk)\` giữa iPhone ↔ iPad ↔ Máy tính.
+          - **Mã kiểm tra toàn vẹn SHA-256**: \`${SHA_VAL}\`"
+
+          if gh release view v4.1.0 >/dev/null 2>&1; then
+            gh release upload v4.1.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
+            gh release edit v4.1.0 --notes "$NOTES"
+          else
+            gh release create v4.1.0 VietDungMobile.ipa SHA256SUMS.txt \
+              --title "Việt Dũng v4.1.0 (iPhone & iPad Universal .IPA)" \
+              --notes "$NOTES"
+          fi
