@@ -15,13 +15,13 @@ struct WirelessSyncAndOtaMobileView: View {
         NavigationStack {
             Form {
                 // 1. 1-Click Wireless OTA Live Feature View
-                Section("⚡ Giao Diện & Tính Năng OTA Từ Máy Tính (Ký HMAC-SHA256)") {
+                Section("⚡ Cập Nhật OTA & Đồng Bộ Không Dây") {
                     HStack {
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Phiên bản OTA hiện tại: v\(appState.vault.otaVersion)")
-                                .font(.subheadline.bold())
+                            Text("Bản OTA: v\(appState.vault.otaVersion)")
+                                .font(.subheadline.bold()).lineLimit(1)
                             Text(appState.vault.lastSyncSummary)
-                                .font(.caption2).foregroundColor(.secondary)
+                                .font(.caption2).foregroundColor(.secondary).lineLimit(1)
                         }
                         Spacer()
                         Circle()
@@ -36,9 +36,10 @@ struct WirelessSyncAndOtaMobileView: View {
                             isSyncing = false
                         }
                     } label: {
-                        Label(isSyncing ? "Đang đồng bộ không dây..." : "🔄 Nhận Bản Update OTA & Đồng Bộ 3 Máy Ngay",
+                        Label(isSyncing ? "Đang đồng bộ..." : "🔄 Đồng Bộ 3 Máy Ngay",
                               systemImage: "bolt.horizontal.circle.fill")
                             .font(.subheadline.bold())
+                            .lineLimit(1)
                     }
                     .buttonStyle(.borderedProminent)
                     .disabled(isSyncing)
@@ -47,18 +48,20 @@ struct WirelessSyncAndOtaMobileView: View {
                         Button {
                             showOtaDashboard = true
                         } label: {
-                            Label("Mở Dashboard OTA Đã Xác Thực Chữ Ký Từ PC", systemImage: "sparkles.rectangle.stack.fill")
+                            Label("Mở Dashboard OTA Từ PC", systemImage: "sparkles.rectangle.stack.fill")
+                                .lineLimit(1)
                         }
                     }
                 }
 
                 // 2. One-Time QR Pairing with PC
-                Section("🖥 Ghép Đôi 1 Lần Đầu Với Máy Tính (Wi-Fi LAN / Tailscale)") {
+                Section("🖥 Ghép Đôi Máy Tính (1 Lần)") {
                     Button {
                         showQrScanner = true
                     } label: {
-                        Label("Quét Mã QR Trên Máy Tính Việt Dũng", systemImage: "qrcode.viewfinder")
+                        Label("Quét Mã QR Máy Tính", systemImage: "qrcode.viewfinder")
                             .font(.subheadline.bold())
+                            .lineLimit(1)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.indigo)
@@ -70,14 +73,15 @@ struct WirelessSyncAndOtaMobileView: View {
                 }
 
                 // 3. 3-Device Encrypted Google Drive Folder (PC <-> iPhone <-> iPad)
-                Section("☁ Hộp Thư Google Drive Mã Hóa AES-256 (Khi Tắt Máy Tính)") {
+                Section("☁ Hộp Thư Google Drive Mã Hóa") {
                     Button {
                         showFolderPicker = true
                     } label: {
                         Label(ScopedDriveFolderBookmark.shared.isAuthorized
-                              ? "✓ Đã Cấp Quyền Thư Mục VIETDUNG_SYNC (Đổi...)"
-                              : "Chọn Thư Mục Google Drive (VIETDUNG_SYNC)",
+                              ? "✓ Đã Nối VIETDUNG_SYNC (Đổi)"
+                              : "Chọn Thư Mục VIETDUNG_SYNC",
                               systemImage: "folder.badge.gearshape")
+                            .lineLimit(1)
                     }
                     .tint(ScopedDriveFolderBookmark.shared.isAuthorized ? .green : .blue)
 

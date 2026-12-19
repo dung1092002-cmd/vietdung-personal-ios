@@ -29,10 +29,10 @@ struct LedgerTransactionDto: Codable, Identifiable {
 
     var accountLabel: String {
         switch Account {
-        case 1: return "Vietcombank (VCB)"
+        case 1: return "VCB"
         case 2: return "MB Bank"
         case 0: return "Tiền mặt"
-        default: return "Khác"
+        default: return "Ngân hàng"
         }
     }
 }
@@ -67,7 +67,7 @@ struct QrPairingPayloadDto: Codable {
 }
 
 // =========================================================================
-// STANDALONE LEARNING SEED MODELS (ENGLISH + PIANO ZERO -> ADVANCED)
+// STANDALONE LEARNING SEED MODELS (360 ENGLISH LESSONS + 60 PIANO LESSONS)
 // =========================================================================
 
 struct SeedVocabWord: Codable, Identifiable {
@@ -110,6 +110,24 @@ struct SeedQuizItem: Codable {
     let exp: String
 }
 
+struct SeedEnglishLesson: Codable, Identifiable {
+    let id: String
+    let day: Int
+    let phaseIndex: Int?
+    let phaseTitle: String?
+    let title: String
+    let goal: String
+    let standardTag: String?
+    let theory: String
+    let readingTitle: String?
+    let readingBody: String?
+    let listeningTitle: String?
+    let listeningTranscript: String?
+    let practicePrompt: String?
+    let modelAnswer: String?
+    let quizzes: [SeedQuizItem]?
+}
+
 struct SeedPianoLesson: Codable, Identifiable {
     let id: String
     let day: Int
@@ -131,6 +149,7 @@ struct SeedPianoLesson: Codable, Identifiable {
 struct StandaloneSeedRoot: Codable {
     let version: String
     var vocabDays: [SeedDayVocab]
+    var englishLessons: [SeedEnglishLesson]?
     var papers: [SeedPaperItem]
     var pianoLessons: [SeedPianoLesson]
 }
@@ -138,6 +157,7 @@ struct StandaloneSeedRoot: Codable {
 struct MobileDictSense: Identifiable {
     let id = UUID()
     let pos: String
+    let defEn: String
     let meaningVi: String
     let exampleEn: String
     let exampleVi: String

@@ -55,6 +55,7 @@ struct VietDungMobileApp: App {
                 if phase == .background && appState.requireBiometricLock {
                     appState.isUnlocked = false
                 } else if phase == .active {
+                    appState.loadLocalVault()
                     if appState.requireBiometricLock && !appState.isUnlocked {
                         appState.unlockWithBiometrics()
                     }

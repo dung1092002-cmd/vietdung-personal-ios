@@ -47,23 +47,31 @@ struct FinanceAndTrendMobileView: View {
     var body: some View {
         NavigationStack {
             List {
-                // 1. Quiet Luxury Asset & Cashflow KPI Section
+                // 1. Collision-Free KPI Header
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("TỔNG TÀI SẢN RÒNG (VCB + MB + TIỀN MẶT)")
-                            .font(.caption2.bold()).foregroundColor(.secondary)
+                        Text("TỔNG SỐ DƯ (VCB • MB • TIỀN MẶT)")
+                            .font(.caption2.bold()).foregroundColor(.secondary).lineLimit(1)
                         Text(formatVnd(totalWealth))
-                            .font(.system(size: 26, weight: .bold).monospacedDigit())
-                        HStack(spacing: 12) {
+                            .font(.system(size: 25, weight: .bold).monospacedDigit())
+                            .lineLimit(1).minimumScaleFactor(0.75)
+
+                        HStack(spacing: 10) {
                             pillStat("VCB", appState.walletBalance(1), .green)
+                            Spacer(minLength: 4)
                             pillStat("MB Bank", appState.walletBalance(2), .cyan)
+                            Spacer(minLength: 4)
                             pillStat("Tiền mặt", appState.walletBalance(0), .secondary)
                         }
                         Divider()
                         HStack {
-                            Text("Thu tháng: +\(formatVnd(monthIncome))").font(.caption.bold().monospacedDigit()).foregroundColor(.green)
-                            Spacer()
-                            Text("Chi tháng: -\(formatVnd(monthExpense))").font(.caption.bold().monospacedDigit()).foregroundColor(.red)
+                            Text("Thu: +\(formatVnd(monthIncome))")
+                                .font(.caption.bold().monospacedDigit()).foregroundColor(.green)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                            Spacer(minLength: 6)
+                            Text("Chi: -\(formatVnd(monthExpense))")
+                                .font(.caption.bold().monospacedDigit()).foregroundColor(.red)
+                                .lineLimit(1).minimumScaleFactor(0.8)
                         }
                     }
                     .padding(.vertical, 4)
@@ -71,23 +79,29 @@ struct FinanceAndTrendMobileView: View {
                     Button {
                         showVcbMbSheet = true
                     } label: {
-                        HStack {
-                            Image(systemName: "checkmark.shield.fill").foregroundColor(.orange)
-                            Text("Xác nhận & Đối soát biến động VCB / MB")
+                        HStack(spacing: 8) {
+                            Image(systemName: "bolt.shield.fill").foregroundColor(.orange)
+                            Text("Tự động biến động VCB / MB")
                                 .font(.subheadline.bold())
-                            Spacer()
-                            Text("\(appState.pendingBankAlerts.count) chờ")
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.85)
+                            Spacer(minLength: 4)
+                            Text(appState.pendingBankAlerts.isEmpty
+                                 ? (appState.vault.autoConfirmBankAlerts ? "Tự động" : "0 chờ")
+                                 : "\(appState.pendingBankAlerts.count) chờ")
                                 .font(.caption.bold().monospacedDigit())
+                                .lineLimit(1)
                                 .padding(.horizontal, 8).padding(.vertical, 3)
-                                .background(appState.pendingBankAlerts.isEmpty ? Color.secondary.opacity(0.2) : Color.orange.opacity(0.25))
+                                .background(Color.green.opacity(0.2))
                                 .cornerRadius(8)
+                                .fixedSize()
                         }
                     }
                 }
 
-                // 2. Financial Trend Chart (Daily Cashflow Bars)
+                // 2. Daily Cashflow Chart
                 if !dailyGroups.isEmpty {
-                    Section("Biểu Đồ Xu Hướng Dùng Tiền Theo Ngày") {
+                    Section("Xu Hướng Thu Chi Theo Ngày") {
                         Chart {
                             ForEach(dailyGroups.prefix(14).reversed(), id: \.dateKey) { g in
                                 let inc = g.items.filter { $0.Status == 1 && $0.Direction == 1 }.reduce(0) { $0 + $1.AmountVnd }
@@ -100,7 +114,7 @@ struct FinanceAndTrendMobileView: View {
                                 }
                             }
                         }
-                        .frame(height: 165)
+                        .frame(height: 160)
                     }
                 }
 
@@ -108,12 +122,12 @@ struct FinanceAndTrendMobileView: View {
                 if dailyGroups.isEmpty {
                     Section {
                         VStack(spacing: 8) {
-                            Text("Chưa có giao dịch thu chi nào.")
+                            Text("Chưa có giao dịch nào.")
                                 .font(.subheadline.bold())
-                            Text("Bấm '+' để ghi thu chi hoặc mở 'Xác nhận biến động VCB / MB' để tự động bóc tách thông báo ngân hàng!")
+                            Text("Bật 'Tự động biến động VCB / MB' (chỉ cài 1 lần 15 giây) để máy tự cộng/trừ tiền mỗi khi có giao dịch!")
                                 .font(.caption).foregroundColor(.secondary).multilineTextAlignment(.center)
                         }
-                        .frame(maxWidth: .infinity).padding(.vertical, 18)
+                        .frame(maxWidth: .infinity).padding(.vertical, 16)
                     }
                 } else {
                     ForEach(dailyGroups, id: \.dateKey) { group in
@@ -125,18 +139,20 @@ struct FinanceAndTrendMobileView: View {
                                 .foregroundColor(group.net >= 0 ? .green : .secondary)
                         }) {
                             ForEach(group.items) { tx in
-                                HStack {
+                                HStack(spacing: 8) {
                                     VStack(alignment: .leading, spacing: 3) {
                                         Text(tx.Note.isEmpty ? tx.Category : tx.Note)
                                             .font(.subheadline.weight(.semibold)).lineLimit(2)
-                                        Text("\(tx.accountLabel) \(tx.MaskedAccountNumber) • \(tx.Category) • \(tx.Status == 1 ? "✓ Đã khớp" : "⏳ Chờ duyệt")")
-                                            .font(.caption2).foregroundColor(tx.Status == 1 ? .secondary : .orange)
+                                        Text("\(tx.accountLabel) \(tx.MaskedAccountNumber) • \(tx.Category)")
+                                            .font(.caption2).foregroundColor(.secondary).lineLimit(1)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 4)
                                     let sign = tx.Direction == 1 ? "+" : (tx.Direction == 0 ? "-" : "⇄")
                                     Text(sign + formatVnd(tx.AmountVnd))
                                         .font(.subheadline.bold().monospacedDigit())
                                         .foregroundColor(tx.Direction == 1 ? .green : (tx.Direction == 0 ? .red : .cyan))
+                                        .lineLimit(1)
+                                        .fixedSize()
                                 }
                             }
                             .onDelete { offsets in
@@ -146,7 +162,7 @@ struct FinanceAndTrendMobileView: View {
                     }
                 }
             }
-            .navigationTitle("Tài Chính & Thu Chi Ngày")
+            .navigationTitle("Thu Chi Tự Động")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -160,8 +176,10 @@ struct FinanceAndTrendMobileView: View {
 
     private func pillStat(_ label: String, _ val: Int64, _ color: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label).font(.caption2).foregroundColor(.secondary)
-            Text(formatVnd(val)).font(.caption.bold().monospacedDigit()).foregroundColor(color).lineLimit(1)
+            Text(label).font(.caption2).foregroundColor(.secondary).lineLimit(1)
+            Text(formatVnd(val))
+                .font(.caption.bold().monospacedDigit())
+                .foregroundColor(color).lineLimit(1).minimumScaleFactor(0.75)
         }
     }
 
@@ -169,18 +187,18 @@ struct FinanceAndTrendMobileView: View {
         NavigationStack {
             Form {
                 Picker("Loại", selection: $newDir) {
-                    Text("Chi (-)").tag(0); Text("Thu (+)").tag(1); Text("Chuyển nội bộ (⇄)").tag(2)
+                    Text("Chi (-)").tag(0); Text("Thu (+)").tag(1); Text("Chuyển (⇄)").tag(2)
                 }.pickerStyle(.segmented)
                 Picker("Tài khoản", selection: $newAcc) {
-                    Text("Vietcombank (VCB)").tag(1); Text("MB Bank").tag(2); Text("Tiền mặt").tag(0)
+                    Text("VCB").tag(1); Text("MB Bank").tag(2); Text("Tiền mặt").tag(0)
                 }
                 if newDir == 2 {
-                    Picker("Sang tài khoản", selection: $newTargetAcc) {
-                        Text("Vietcombank (VCB)").tag(1); Text("MB Bank").tag(2); Text("Tiền mặt").tag(0)
+                    Picker("Tài khoản nhận", selection: $newTargetAcc) {
+                        Text("VCB").tag(1); Text("MB Bank").tag(2); Text("Tiền mặt").tag(0)
                     }
                 }
                 TextField("Số tiền VND", text: $newAmt).keyboardType(.numberPad)
-                TextField("Danh mục (VD: Ăn uống, Lương...)", text: $newCat)
+                TextField("Danh mục (Ăn uống, Lương...)", text: $newCat)
                 TextField("Ghi chú", text: $newNote)
             }
             .navigationTitle("Ghi Thu Chi")

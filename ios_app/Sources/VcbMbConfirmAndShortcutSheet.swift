@@ -1,9 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Zero-Trust VCB & MB Bank Notification Confirmation & iOS Shortcuts Local Setup Sheet.
-/// Protects user banking credentials 100%: zero bank login, zero cloud third-party webhook,
-/// authenticated locally by a per-device Keychain Shortcut Token.
+/// Automatic VCB & MB Bank Balance Tracking & iOS Native AppIntent Automation Sheet.
 struct VcbMbConfirmAndShortcutSheet: View {
     @EnvironmentObject var appState: MobileAppState
     @Environment(\.dismiss) private var dismiss
@@ -11,114 +9,111 @@ struct VcbMbConfirmAndShortcutSheet: View {
     @State private var autoAdjustDelta: Bool = true
     @State private var statusFeedback: String = ""
 
-    private var shortcutUrlTemplate: String {
-        "vietdung://bank-ingest?token=\(appState.localShortcutToken)&text=[Nội_Dung_Đã_Mã_Hóa_URL]"
-    }
-
     var body: some View {
         NavigationStack {
             List {
-                // 1. Pending Verification & Balance Reconciliation Queue
-                Section("1. Hàng Đợi Xác Nhận & Đối Soát Số Dư Thực Tế VCB / MB") {
-                    Toggle("Tự tạo bút toán khớp số dư nếu lệch Δ", isOn: $autoAdjustDelta)
+                // 1. Instant Automatic Mode Toggle (Default ON!)
+                Section("1. Chế Độ Tự Động Cập Nhật Số Dư") {
+                    Toggle("⚡ Tự động cộng/trừ số dư ngay khi nhận thông báo", isOn: Binding(
+                        get: { appState.vault.autoConfirmBankAlerts },
+                        set: { val in
+                            appState.vault.autoConfirmBankAlerts = val
+                            appState.saveLocalVault()
+                        }
+                    ))
+                    .font(.subheadline.bold())
+
+                    Toggle("Tự khớp đúng số dư thực tế (SD) trong thẻ", isOn: $autoAdjustDelta)
                         .font(.caption)
 
-                    if appState.pendingBankAlerts.isEmpty {
-                        Text("✓ Tất cả biến động số dư VCB & MB đã được đối soát khớp sổ cái.")
-                            .font(.subheadline).foregroundColor(.green)
-                    } else {
+                    Text("Khi bật chế độ trên, mọi biến động trừ tiền / cộng tiền từ Tự động hóa iPhone hoặc Email Ngân hàng trên PC sẽ tự ghi thẳng vào sổ mà không cần duyệt hay copy thủ công.")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                }
+
+                // 2. 15-Second One-Time Automatic Setup (Native AppIntent — Zero URL/Token!)
+                Section("2. Kích Hoạt Tự Động Ngầm 100% (Chỉ Làm 1 Lần)") {
+                    Text("Apple khóa không cho app đọc trộm thông báo của app ngân hàng nếu bạn chưa bật Tự động hóa hệ thống 1 lần (15 giây):")
+                        .font(.caption).foregroundColor(.secondary)
+
+                    Text("• Bước 1: Bấm nút Mở Phím Tắt bên dưới → Chọn tab 'Tự động hóa' → Bấm '+'.")
+                        .font(.caption)
+                    Text("• Bước 2: Chọn 'Tin nhắn' (Nội dung chứa: VND) hoặc 'Ứng dụng' (Khi đóng VCB Digibank / MBBank) → Chọn 'Chạy ngay lập tức'.")
+                        .font(.caption)
+                    Text("• Bước 3: Tìm từ khóa 'Việt Dũng' → Chọn khối có sẵn 'Tự Động Ghi Biến Động Ngân Hàng' → Xong 100% (Chạy ngầm hoàn toàn, không mở app, không copy-paste!).")
+                        .font(.caption.bold())
+                        .foregroundColor(.blue)
+
+                    Button {
+                        if let u = URL(string: "shortcuts://") {
+                            UIApplication.shared.open(u)
+                        }
+                    } label: {
+                        Label("🚀 Mở Phím Tắt Để Bật Tự Động Ngầm", systemImage: "bolt.badge.automatic.fill")
+                            .font(.subheadline.bold())
+                    }
+                    .buttonStyle(.borderedProminent)
+
+                    Text("💡 Nếu dùng thông báo App miễn phí (không dùng SMS ngân hàng): Bật thêm 'Tự Động Đọc Email Ngân Hàng 24/7' trên máy tính Việt Dũng để PC tự bắt biến động VCB/MB và đồng bộ sang iPhone!")
+                        .font(.caption2)
+                        .foregroundColor(.orange)
+                }
+
+                // 3. Pending Queue (if manual review mode is selected)
+                if !appState.pendingBankAlerts.isEmpty {
+                    Section("3. Khoản Chờ Xác Nhận (\(appState.pendingBankAlerts.count))") {
                         ForEach(appState.pendingBankAlerts) { tx in
                             let prev = appState.walletBalance(tx.Account)
                             let chk = VcbMbAlertParserMobile.verifyDelta(prevBalance: prev, tx: tx)
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack {
-                                    Text("\(tx.accountLabel) \(tx.MaskedAccountNumber)")
-                                        .font(.caption.bold())
+                                    Text("\(tx.accountLabel) \(tx.MaskedAccountNumber)").font(.caption.bold())
                                     Spacer()
                                     Text((tx.Direction == 1 ? "+" : "-") + formatVnd(tx.AmountVnd))
                                         .font(.subheadline.bold().monospacedDigit())
                                         .foregroundColor(tx.Direction == 1 ? .green : .red)
                                 }
                                 Text(tx.Note).font(.caption).foregroundColor(.secondary)
-
                                 if chk.hasSD {
-                                    Text(chk.exact
-                                         ? "✓ Khớp 100% số dư thực tế (\(formatVnd(tx.ReportedBalanceAfterVnd ?? 0)) • Δ = 0 đ)"
-                                         : "⚠ Lệch số dư Δ = \(formatVnd(chk.delta)) so với sổ cái")
-                                        .font(.caption2.bold())
-                                        .foregroundColor(chk.exact ? .green : .orange)
+                                    Text(chk.exact ? "✓ Khớp số dư SD" : "⚠ Lệch Δ = \(formatVnd(chk.delta))")
+                                        .font(.caption2.bold()).foregroundColor(chk.exact ? .green : .orange)
                                 }
-
                                 HStack {
-                                    Button("✓ Xác nhận vào sổ") {
+                                    Button("✓ Vào sổ") {
                                         appState.confirmPendingAlert(id: tx.Id, createAdjustment: autoAdjustDelta)
                                     }
-                                    .buttonStyle(.borderedProminent).tint(.green).font(.caption)
+                                    .buttonStyle(.borderedProminent).tint(.green).font(.caption).fixedSize()
 
-                                    Button("Bỏ qua", role: .destructive) {
+                                    Button("Xóa", role: .destructive) {
                                         appState.softDeleteTransaction(id: tx.Id)
                                     }
-                                    .buttonStyle(.bordered).font(.caption)
+                                    .buttonStyle(.bordered).font(.caption).fixedSize()
                                 }
                             }
-                            .padding(.vertical, 4)
                         }
                     }
                 }
 
-                // 2. 1-Tap Clipboard / Paste Box
-                Section("2. Dán Nhanh Tin Nhắn / Thông Báo VCB & MB") {
-                    Button {
-                        if let clip = UIPasteboard.general.string, !clip.isEmpty {
-                            let n = appState.ingestRawBankNotifications(clip)
-                            statusFeedback = n > 0 ? "✓ Đã tách \(n) biến động từ Clipboard vào hàng đợi!" : "Không tìm thấy số tiền ngân hàng trong Clipboard."
-                        }
-                    } label: {
-                        Label("Dán 1 Chạm Từ Clipboard Điện Thoại", systemImage: "doc.on.clipboard.fill")
-                    }
-
+                // 4. Backup Quick Paste (Optional Fallback)
+                Section("Dự Phòng: Nhập Văn Bản Thông Báo") {
                     TextEditor(text: $pasteText)
-                        .frame(height: 80)
+                        .frame(height: 64)
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))
 
-                    Button("Phân Tích & Đưa Vào Hàng Đợi Đối Soát") {
+                    Button("Ghi Sổ Ngay") {
                         let n = appState.ingestRawBankNotifications(pasteText)
-                        statusFeedback = n > 0 ? "✓ Đã nhận \(n) giao dịch chờ xác nhận!" : "Nội dung không hợp lệ hoặc đã tồn tại."
+                        statusFeedback = n > 0 ? "✓ Đã tự động cập nhật \(n) giao dịch!" : "Chưa nhận diện được số tiền hợp lệ."
                         pasteText = ""
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.bordered)
 
                     if !statusFeedback.isEmpty {
                         Text(statusFeedback).font(.caption.bold()).foregroundColor(.green)
                     }
                 }
-
-                // 3. Maximum-Security Apple Shortcuts Automation Guide (SMS + App Push Vision OCR)
-                Section("3. Tự Động Bắt Thông Báo VCB Digibank & MBBank Bảo Mật Nhất") {
-                    Text("Xử lý 100% cục bộ ngay trên iPhone/iPad (0% qua máy chủ bên thứ 3, KHÔNG BAO GIỜ cấp mật khẩu ngân hàng, có khóa Token Keychain riêng chống giả mạo):")
-                        .font(.caption).foregroundColor(.secondary)
-
-                    Text("• Kênh A (SMS VCB/MB tự động ngầm): Phím tắt (Shortcuts) → Tự động hóa → Tin nhắn chứa 'VND' → Chạy ngay lập tức → Mã hóa URL (URL Encode) → Mở URL bên dưới.")
-                        .font(.caption)
-                    Text("• Kênh B (Thông báo Push miễn phí của App VCB Digibank / MBBank): Phím tắt → Tự động hóa 'Khi đóng ứng dụng VCB Digibank / MBBank' (hoặc Chạm 2 lần mặt lưng) → Chụp màn hình & Trích xuất văn bản (Apple Vision Live Text cục bộ) → Mã hóa URL → Mở URL:")
-                        .font(.caption)
-
-                    Text(shortcutUrlTemplate)
-                        .font(.system(.caption2, design: .monospaced))
-                        .textSelection(.enabled)
-                        .padding(8)
-                        .background(Color(.secondarySystemBackground))
-                        .cornerRadius(8)
-
-                    Button {
-                        UIPasteboard.general.string = "vietdung://bank-ingest?token=\(appState.localShortcutToken)&text="
-                        statusFeedback = "✓ Đã copy tiền tố URL bảo mật kèm khóa Keychain vào Clipboard!"
-                    } label: {
-                        Label("Copy Địa Chỉ URL Khóa Riêng Của Máy Này", systemImage: "key.fill")
-                    }
-                }
             }
-            .navigationTitle("Bảo Mật VCB & MB Bank")
+            .navigationTitle("Tự Động Ngân Hàng")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Đóng") { dismiss() } }
             }

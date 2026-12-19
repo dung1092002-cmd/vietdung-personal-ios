@@ -63,17 +63,21 @@ final class OfflineDictionaryEngine {
 
     private func buildEntry(_ r: Row) -> MobileDictEntry {
         var senses: [MobileDictSense] = []
-        for block in r.rawSenses.split(separator: "§") {
+        let normalized = r.rawSenses.replacingOccurrences(of: "‖", with: "§")
+        for block in normalized.split(separator: "§") {
             let parts = block.split(separator: "¦", omittingEmptySubsequences: false).map(String.init)
             let pos = parts.count > 0 ? parts[0] : r.pos
-            let meaning = parts.count > 3 ? parts[3] : (parts.count > 2 ? parts[2] : "")
+            let defEn = parts.count > 2 ? parts[2] : ""
+            let meaning = parts.count > 3 ? parts[3] : defEn
             var exEn = "", exVi = ""
             if parts.count > 4 {
                 let pair = parts[4].components(separatedBy: "::")
                 exEn = pair.first ?? ""
                 exVi = pair.count > 1 ? pair[1] : ""
             }
-            senses.append(MobileDictSense(pos: pos, meaningVi: meaning, exampleEn: exEn, exampleVi: exVi))
+            if !meaning.isEmpty || !defEn.isEmpty {
+                senses.append(MobileDictSense(pos: pos, defEn: defEn, meaningVi: meaning, exampleEn: exEn, exampleVi: exVi))
+            }
         }
         return MobileDictEntry(headword: r.word, ipa: r.ipa, pos: r.pos, cefr: r.cefr, senses: senses)
     }

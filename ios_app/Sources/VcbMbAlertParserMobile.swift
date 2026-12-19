@@ -1,11 +1,11 @@
 import Foundation
 import CryptoKit
 
-/// 100% On-Device Zero-Trust VCB & MB Bank Notification Parser & Balance Reconciler for iPhone & iPad.
-/// Masks PII account numbers to ***1234 immediately and creates PendingConfirm entries for balance verification.
+/// 100% On-Device Zero-Trust Bank Notification Parser & Balance Reconciler for iPhone & iPad.
+/// Supports both +/- signed alerts AND natural-language push alerts ("thanh toán 85.000 VND", "trừ 120,000đ", "nhận 500.000 VND").
 enum VcbMbAlertParserMobile {
 
-    static func parse(_ raw: String) -> LedgerTransactionDto? {
+    static func parse(_ raw: String, autoConfirm: Bool = false) -> LedgerTransactionDto? {
         let clean = raw
             .replacingOccurrences(of: "\r", with: " ")
             .replacingOccurrences(of: "\n", with: " ")
@@ -13,18 +13,31 @@ enum VcbMbAlertParserMobile {
         guard !clean.isEmpty else { return nil }
         let lower = clean.lowercased()
 
-        guard let amtMatch = matchWithOffset(
+        var amount: Int64 = 0
+        var isIncome = false
+        var endOffset = 0
+
+        if let signed = matchWithOffset(
             pattern: "(?:GD\\s*:\\s*)?([+\\-−])\\s*(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,13})\\s*(?:VND|VNĐ|đ|d\\b)?",
             in: clean
-        ), amtMatch.groups.count >= 3 else { return nil }
+        ), signed.groups.count >= 3 {
+            amount = digitsToInt64(signed.groups[2])
+            isIncome = (signed.groups[1] == "+")
+            endOffset = signed.endOffset
+        } else if let kw = matchWithOffset(
+            pattern: "(?:thanh\\s*toán|thanh\\s*toan|trừ|tru|giảm|giam|chuyển\\s*đi|chuyển\\s*thành\\s*công|rút|chi|cộng|cong|nhận|nhan|tăng|tang|nạp)\\s*[:\\-]?\\s*(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,13})\\s*(?:VND|VNĐ|đ|d\\b)",
+            in: clean
+        ), kw.groups.count >= 2 {
+            amount = digitsToInt64(kw.groups[1])
+            let matchedHead = kw.groups[0].lowercased()
+            isIncome = ["cộng", "cong", "nhận", "nhan", "tăng", "tang", "nạp"].contains(where: matchedHead.contains)
+            endOffset = kw.endOffset
+        }
 
-        let amount = digitsToInt64(amtMatch.groups[2])
         guard amount > 0 else { return nil }
-        let isIncome = (amtMatch.groups[1] == "+")
 
-        // Extract post-transaction balance (SD: / Số dư) occurring AFTER the amount match
         var postBalance: Int64? = nil
-        let tailStart = clean.index(clean.startIndex, offsetBy: min(clean.count, amtMatch.endOffset))
+        let tailStart = clean.index(clean.startIndex, offsetBy: min(clean.count, endOffset))
         let tailText = String(clean[tailStart...])
         if let balMatch = matchWithOffset(
             pattern: "(?:Số\\s*dư|So\\s*du|\\bSD)\\s*[:\\-]?\\s*(\\d{1,3}(?:[.,]\\d{3})+|\\d{4,14})",
@@ -42,7 +55,7 @@ enum VcbMbAlertParserMobile {
             accountKind = 2
             sourceTag = "mb_auto"
         } else {
-            accountKind = 3
+            accountKind = 1 // Default primary card/bank wallet to VCB if bank name omitted in short SMS/push
             sourceTag = "bank_auto"
         }
 
@@ -76,7 +89,7 @@ enum VcbMbAlertParserMobile {
             Source: sourceTag,
             ReferenceCode: "",
             DedupSha256: dedup,
-            Status: 0, // PendingConfirm!
+            Status: autoConfirm ? 1 : 0,
             IsDeleted: false,
             Version: 1
         )
@@ -92,7 +105,7 @@ enum VcbMbAlertParserMobile {
     }
 
     private static func extractMaskedAccount(_ text: String) -> String {
-        guard let m = matchWithOffset(pattern: "(?:TK|Tài\\s*khoản)\\s*(?:VCB|MB)?\\s*[:\\-]?\\s*([0-9xX*]{4,19})", in: text),
+        guard let m = matchWithOffset(pattern: "(?:TK|Tài\\s*khoản|Tai\\s*khoan)\\s*(?:VCB|MB)?\\s*[:\\-]?\\s*([0-9xX*]{4,19})", in: text),
               m.groups.count >= 2 else { return "" }
         let digits = m.groups[1].filter { $0.isNumber }
         if digits.count >= 4 { return "***" + String(digits.suffix(4)) }
@@ -100,7 +113,7 @@ enum VcbMbAlertParserMobile {
     }
 
     private static func extractCleanNote(_ text: String) -> String {
-        if let m = matchWithOffset(pattern: "(?:\\|?\\s*ND|Nội\\s*dung|Ref)\\s*[:\\-]\\s*(.+)$", in: text), m.groups.count >= 2 {
+        if let m = matchWithOffset(pattern: "(?:\\|?\\s*ND|Nội\\s*dung|Noi\\s*dung|Ref)\\s*[:\\-]\\s*(.+)$", in: text), m.groups.count >= 2 {
             return String(m.groups[1].trimmingCharacters(in: .whitespacesAndNewlines).prefix(150))
         }
         return String(redactDigits(text).prefix(130))
@@ -111,7 +124,7 @@ enum VcbMbAlertParserMobile {
             if lower.contains("luong") || lower.contains("lương") || lower.contains("thuong") { return "Lương & Thưởng" }
             return "Thu nhập khác"
         }
-        if ["highlands", "cafe", "coffee", "grabfood", "shopeefood", "com ", "phở", "winmart"].contains(where: lower.contains) { return "Ăn uống" }
+        if ["highlands", "cafe", "coffee", "grabfood", "shopeefood", "com ", "cơm", "phở", "winmart", "ăn"].contains(where: lower.contains) { return "Ăn uống" }
         if ["grab", "xanh sm", "xăng", "petrolimex", "vetc", "epass"].contains(where: lower.contains) { return "Di chuyển" }
         if ["shopee", "lazada", "tiktok", "cellphones"].contains(where: lower.contains) { return "Mua sắm" }
         if ["evn", "tiền điện", "internet", "viettel", "fpt", "thuê nhà"].contains(where: lower.contains) { return "Hóa đơn & Nhà" }

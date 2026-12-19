@@ -5,16 +5,40 @@ import UIKit
 
 struct PersistedMobileVault: Codable {
     var sequence: Int64 = 1
-    var otaVersion: String = "4.1.0"
+    var otaVersion: String = "4.3.0"
     var verifiedOtaHtml: String = ""
     var pcName: String = ""
     var lanBaseUrl: String = ""
     var tsBaseUrl: String = ""
     var lastSyncSummary: String = "Chưa đồng bộ 3 thiết bị"
+    var autoConfirmBankAlerts: Bool = true
     var openingBalances: [String: Int64] = ["Vcb": 0, "Mb": 0, "Cash": 0]
     var transactions: [LedgerTransactionDto] = []
     var masteredTerms: Set<String> = []
     var completedLessons: Set<String> = []
+
+    enum CodingKeys: String, CodingKey {
+        case sequence, otaVersion, verifiedOtaHtml, pcName, lanBaseUrl, tsBaseUrl, lastSyncSummary
+        case autoConfirmBankAlerts, openingBalances, transactions, masteredTerms, completedLessons
+    }
+
+    init() {}
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        sequence = (try? c.decode(Int64.self, forKey: .sequence)) ?? 1
+        otaVersion = (try? c.decode(String.self, forKey: .otaVersion)) ?? "4.3.0"
+        verifiedOtaHtml = (try? c.decode(String.self, forKey: .verifiedOtaHtml)) ?? ""
+        pcName = (try? c.decode(String.self, forKey: .pcName)) ?? ""
+        lanBaseUrl = (try? c.decode(String.self, forKey: .lanBaseUrl)) ?? ""
+        tsBaseUrl = (try? c.decode(String.self, forKey: .tsBaseUrl)) ?? ""
+        lastSyncSummary = (try? c.decode(String.self, forKey: .lastSyncSummary)) ?? "Chưa đồng bộ 3 thiết bị"
+        autoConfirmBankAlerts = (try? c.decode(Bool.self, forKey: .autoConfirmBankAlerts)) ?? true
+        openingBalances = (try? c.decode([String: Int64].self, forKey: .openingBalances)) ?? ["Vcb": 0, "Mb": 0, "Cash": 0]
+        transactions = (try? c.decode([LedgerTransactionDto].self, forKey: .transactions)) ?? []
+        masteredTerms = (try? c.decode(Set<String>.self, forKey: .masteredTerms)) ?? []
+        completedLessons = (try? c.decode(Set<String>.self, forKey: .completedLessons)) ?? []
+    }
 }
 
 @MainActor
@@ -35,18 +59,31 @@ final class MobileAppState: ObservableObject {
         let isPad = UIDevice.current.userInterfaceIdiom == .pad
         deviceRoleId = isPad ? "ipad" : "iphone"
         ownMailboxFileName = isPad ? "ipad_mailbox.vdupk" : "iphone_mailbox.vdupk"
-
-        let docDir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        vaultFileUrl = docDir.appendingPathComponent("vietdung_mobile_vault_v4.json")
+        vaultFileUrl = BankVaultBackgroundWriter.vaultUrl
 
         loadLocalVault()
         loadEmbeddedSeed()
         OfflineDictionaryEngine.shared.preloadAsync()
+
+        NotificationCenter.default.addObserver(
+            forName: .vietDungVaultUpdatedInBackground,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                self.loadLocalVault()
+                self.toastBanner = "⚡ Đã tự động cập nhật biến động số dư ngân hàng!"
+                await self.performThreeDeviceSync()
+            }
+        }
     }
 
     var localShortcutToken: String { KeychainVault.getOrCreateShortcutToken() }
     var activeTransactions: [LedgerTransactionDto] {
-        vault.transactions.filter { !$0.IsDeleted }.sorted { $0.DateKey == $1.DateKey ? $0.UpdatedAtUtc > $1.UpdatedAtUtc : $0.DateKey > $1.DateKey }
+        vault.transactions.filter { !$0.IsDeleted }.sorted {
+            $0.DateKey == $1.DateKey ? $0.UpdatedAtUtc > $1.UpdatedAtUtc : $0.DateKey > $1.DateKey
+        }
     }
     var pendingBankAlerts: [LedgerTransactionDto] {
         activeTransactions.filter { $0.Status == 0 }
@@ -57,12 +94,9 @@ final class MobileAppState: ObservableObject {
         var bal = vault.openingBalances[key] ?? 0
         for t in vault.transactions where !t.IsDeleted && t.Status == 1 {
             if t.Account == kind {
-                if t.Direction == 1 { bal += t.AmountVnd }
-                else { bal -= t.AmountVnd }
+                if t.Direction == 1 { bal += t.AmountVnd } else { bal -= t.AmountVnd }
             }
-            if t.Direction == 2 && t.TargetAccount == kind {
-                bal += t.AmountVnd
-            }
+            if t.Direction == 2 && t.TargetAccount == kind { bal += t.AmountVnd }
         }
         return bal
     }
@@ -71,7 +105,7 @@ final class MobileAppState: ObservableObject {
         let ctx = LAContext()
         var err: NSError?
         if ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &err) {
-            ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Mở khóa dữ liệu tài chính VCB/MB & Học tập") { ok, _ in
+            ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Mở khóa dữ liệu VCB/MB & Học tập") { ok, _ in
                 Task { @MainActor in if ok { self.isUnlocked = true } }
             }
         } else {
@@ -81,37 +115,30 @@ final class MobileAppState: ObservableObject {
 
     func handleIncomingUrl(_ url: URL) {
         guard url.scheme?.lowercased() == "vietdung",
-              url.host?.lowercased() == "bank-ingest",
               let comp = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
         let token = comp.queryItems?.first(where: { $0.name == "token" })?.value ?? ""
-        let rawText = comp.queryItems?.first(where: { $0.name == "text" })?.value ?? ""
-        guard token == localShortcutToken else {
-            toastBanner = "⚠ Đã chặn URL không hợp lệ (Sai khóa bảo mật Shortcuts nội bộ)!"
+        if !token.isEmpty && token != localShortcutToken {
+            toastBanner = "⚠ Sai khóa bảo mật URL nội bộ!"
             return
         }
+        let rawText = comp.queryItems?.first(where: { $0.name == "text" })?.value ?? ""
         let count = ingestRawBankNotifications(rawText)
         if count > 0 {
-            toastBanner = "⚡ Đã bắt \(count) biến động VCB/MB vào Hộp thư Chờ Xác Nhận!"
+            toastBanner = vault.autoConfirmBankAlerts
+                ? "⚡ Đã tự động cộng/trừ \(count) biến động ngân hàng vào số dư!"
+                : "⚡ Đã nhận \(count) biến động vào hàng đợi đối soát!"
             Task { await performThreeDeviceSync() }
         }
     }
 
     @discardableResult
     func ingestRawBankNotifications(_ multiLine: String) -> Int {
-        var added = 0
-        for line in multiLine.components(separatedBy: .newlines) {
-            if let tx = VcbMbAlertParserMobile.parse(line),
-               !vault.transactions.contains(where: { !$0.IsDeleted && !$0.DedupSha256.isEmpty && $0.DedupSha256 == tx.DedupSha256 }) {
-                vault.transactions.append(tx)
-                added += 1
-            }
-        }
-        if added == 0, let single = VcbMbAlertParserMobile.parse(multiLine),
-           !vault.transactions.contains(where: { !$0.IsDeleted && $0.DedupSha256 == single.DedupSha256 }) {
-            vault.transactions.append(single)
-            added = 1
-        }
-        if added > 0 { saveLocalVault() }
+        saveLocalVault()
+        let added = BankVaultBackgroundWriter.ingestAndAutoReconcile(
+            rawText: multiLine,
+            autoConfirm: vault.autoConfirmBankAlerts
+        )
+        if added > 0 { loadLocalVault() }
         return added
     }
 
@@ -128,7 +155,7 @@ final class MobileAppState: ObservableObject {
                 CreatedAtUtc: nowUtc, UpdatedAtUtc: nowUtc, Account: tx.Account, TargetAccount: tx.Account,
                 Direction: chk.delta > 0 ? 1 : 0, AmountVnd: abs(chk.delta), ReportedBalanceAfterVnd: nil,
                 MaskedAccountNumber: tx.MaskedAccountNumber, Category: "Đối soát số dư",
-                Note: "Bút toán tự cân bằng số dư \(tx.accountLabel)", Source: "reconcile_auto",
+                Note: "Tự cân bằng số dư \(tx.accountLabel)", Source: "reconcile_auto",
                 ReferenceCode: "", DedupSha256: "", Status: 1, IsDeleted: false, Version: 1))
         }
         tx.Status = 1
@@ -183,7 +210,7 @@ final class MobileAppState: ObservableObject {
         if let data = try? JSONEncoder().encode(vault) { try? data.write(to: vaultFileUrl, options: .atomic) }
     }
 
-    private func loadLocalVault() {
+    func loadLocalVault() {
         if let data = try? Data(contentsOf: vaultFileUrl),
            let decoded = try? JSONDecoder().decode(PersistedMobileVault.self, from: data) { vault = decoded }
     }

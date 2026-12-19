@@ -69,17 +69,17 @@ jobs:
         working-directory: ios_app/dist
         run: |
           SHA_VAL=$(cat SHA256SUMS.txt | awk '{print $1}')
-          NOTES="### 📱 Việt Dũng v4.2.0 — Logo VD Navy-Gold • Tiếng Anh Chi Tiết + Piano Zero→Nâng Cao + Fix Âm Thanh iPad (.ipa)
-          - **Logo VD Navy-Gold mới**: Sắc nét chuẩn `1024x1024` trên iPhone & iPad.
-          - **1. Học Tập (Tiếng Anh + Piano 60 Bài)**: Bổ sung mục **Danh sách toàn bộ từ vựng & giải thích chi tiết mỗi ngày** kèm phát âm chuẩn trên iPad (`AVAudioSession .playback`), cộng lộ trình **60 Bài Học Piano từ Số 0 đến Nâng cao** có **Đàn Piano Ảo phát âm thanh thật**.
-          - **2. Quản Lý Thu Chi & Đối Soát VCB / MB Bank Bảo Mật Nhất** + **3. Đồng Bộ 3 Thiết Bị & Update Không Dây 1-Click**.
+          NOTES="### 📱 Việt Dũng v4.3.0 — Đủ 360 Ngày Tiếng Anh 4 Phần • Không Vỡ Ô iPhone/iPad • Tự Động Ngầm Biến Động Ngân Hàng (.ipa)
+          - **Sửa triệt để giao diện iPhone & iPad**: Không còn cắt chữ \`...\`, không ép dọc nút \`Nghe\`, hộp chọn bài Piano rộng toàn khung.
+          - **Đủ 100% nội dung 360 Ngày Tiếng Anh**: Từ Vựng giải thích sạch đẹp + Bài Học (Ngữ pháp, Reading, Listening) + Thẻ Từ SRS + Bài Tập Trắc nghiệm & Luyện viết/nói.
+          - **Tự động nhận biến động ngân hàng ngầm (AppIntents)**: Xuất hiện sẵn khối \`Tự Động Ghi Biến Động Ngân Hàng\` trong Phím Tắt iOS (chạy ngầm 100%, không cần mở app, không copy thủ công, tự cộng/trừ & khớp số dư SD).
           - **Mã kiểm tra toàn vẹn SHA-256**: \`${SHA_VAL}\`"
 
-          if gh release view v4.2.0 >/dev/null 2>&1; then
-            gh release upload v4.2.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
-            gh release edit v4.2.0 --notes "$NOTES"
+          if gh release view v4.3.0 >/dev/null 2>&1; then
+            gh release upload v4.3.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
+            gh release edit v4.3.0 --notes "$NOTES"
           else
-            gh release create v4.2.0 VietDungMobile.ipa SHA256SUMS.txt \
-              --title "Việt Dũng v4.2.0 (Logo Mới • Tiếng Anh + Piano + Fix Giọng Đọc iPad .IPA)" \
+            gh release create v4.3.0 VietDungMobile.ipa SHA256SUMS.txt \
+              --title "Việt Dũng v4.3.0 (Đủ 360 Bài Tiếng Anh • Không Cắt Chữ • Tự Động Ngân Hàng .IPA)" \
               --notes "$NOTES"
           fi
