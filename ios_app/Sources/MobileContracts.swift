@@ -67,7 +67,7 @@ struct QrPairingPayloadDto: Codable {
 }
 
 // =========================================================================
-// STANDALONE LEARNING SEED MODELS (ENGLISH + MECHANICAL + MOLD)
+// STANDALONE LEARNING SEED MODELS (ENGLISH + PIANO ZERO -> ADVANCED)
 // =========================================================================
 
 struct SeedVocabWord: Codable, Identifiable {
@@ -77,6 +77,7 @@ struct SeedVocabWord: Codable, Identifiable {
     let pos: String?
     let cefr: String?
     let meaningVi: String
+    let detailedExplanation: String?
     let exampleEn: String
     let exampleVi: String?
 }
@@ -102,16 +103,17 @@ struct SeedPaperItem: Codable, Identifiable {
     let glossary: [SeedGlossaryItem]?
 }
 
-struct SeedEngQuiz: Codable {
+struct SeedQuizItem: Codable {
     let q: String
     let opts: [String]
     let ans: String
     let exp: String
 }
 
-struct SeedEngLesson: Codable, Identifiable {
+struct SeedPianoLesson: Codable, Identifiable {
     let id: String
     let day: Int
+    let phaseIndex: Int?
     let phaseTitle: String?
     let title: String
     let goal: String
@@ -123,15 +125,14 @@ struct SeedEngLesson: Codable, Identifiable {
     let modelAnswer: String?
     let rubric: String?
     let vocabs: [SeedVocabWord]?
-    let quizzes: [SeedEngQuiz]?
+    let quizzes: [SeedQuizItem]?
 }
 
 struct StandaloneSeedRoot: Codable {
     let version: String
     var vocabDays: [SeedDayVocab]
     var papers: [SeedPaperItem]
-    var machineLessons: [SeedEngLesson]
-    var moldLessons: [SeedEngLesson]
+    var pianoLessons: [SeedPianoLesson]
 }
 
 struct MobileDictSense: Identifiable {

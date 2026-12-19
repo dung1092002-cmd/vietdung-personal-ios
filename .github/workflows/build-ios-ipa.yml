@@ -69,17 +69,17 @@ jobs:
         working-directory: ios_app/dist
         run: |
           SHA_VAL=$(cat SHA256SUMS.txt | awk '{print $1}')
-          NOTES="### 📱 Việt Dũng v4.1.0 — Bản Cài 1 Lần Duy Nhất Cho iPhone & iPad (.ipa)
-          - **1. Học Tập 100% Offline**: Tiếng Anh Oxford 3000, Từ điển Cambridge 51.177 từ Offline, 36+ Bài báo song ngữ 2 cột, 30 Chuyên đề Thiết kế Cơ khí/JIG & 30 Chuyên đề Thiết kế Khuôn.
-          - **2. Quản Lý Thu Chi & Đối Soát VCB / MB Bank Bảo Mật Nhất**: Xử lý 100% trên thiết bị, tự che số tài khoản \`***1234\`, hàng đợi đối soát số dư thực tế & biểu đồ xu hướng dòng tiền.
-          - **3. Đồng Bộ 3 Thiết Bị & Update Không Dây 1-Click**: Nhận tính năng OTA ký số \`HMAC-SHA256\` và đồng bộ hộp thư mã hóa \`AES-256-CBC + HMAC-SHA256 (.vdupk)\` giữa iPhone ↔ iPad ↔ Máy tính.
+          NOTES="### 📱 Việt Dũng v4.2.0 — Logo VD Navy-Gold • Tiếng Anh Chi Tiết + Piano Zero→Nâng Cao + Fix Âm Thanh iPad (.ipa)
+          - **Logo VD Navy-Gold mới**: Sắc nét chuẩn `1024x1024` trên iPhone & iPad.
+          - **1. Học Tập (Tiếng Anh + Piano 60 Bài)**: Bổ sung mục **Danh sách toàn bộ từ vựng & giải thích chi tiết mỗi ngày** kèm phát âm chuẩn trên iPad (`AVAudioSession .playback`), cộng lộ trình **60 Bài Học Piano từ Số 0 đến Nâng cao** có **Đàn Piano Ảo phát âm thanh thật**.
+          - **2. Quản Lý Thu Chi & Đối Soát VCB / MB Bank Bảo Mật Nhất** + **3. Đồng Bộ 3 Thiết Bị & Update Không Dây 1-Click**.
           - **Mã kiểm tra toàn vẹn SHA-256**: \`${SHA_VAL}\`"
 
-          if gh release view v4.1.0 >/dev/null 2>&1; then
-            gh release upload v4.1.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
-            gh release edit v4.1.0 --notes "$NOTES"
+          if gh release view v4.2.0 >/dev/null 2>&1; then
+            gh release upload v4.2.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
+            gh release edit v4.2.0 --notes "$NOTES"
           else
-            gh release create v4.1.0 VietDungMobile.ipa SHA256SUMS.txt \
-              --title "Việt Dũng v4.1.0 (iPhone & iPad Universal .IPA)" \
+            gh release create v4.2.0 VietDungMobile.ipa SHA256SUMS.txt \
+              --title "Việt Dũng v4.2.0 (Logo Mới • Tiếng Anh + Piano + Fix Giọng Đọc iPad .IPA)" \
               --notes "$NOTES"
           fi

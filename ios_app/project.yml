@@ -8,8 +8,8 @@ settings:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
     SUPPORTS_MACCATALYST: NO
-    MARKETING_VERSION: "4.1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "4.2.0"
+    CURRENT_PROJECT_VERSION: "2"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 targets:
   VietDungMobile:
@@ -27,8 +27,8 @@ targets:
       path: Info.plist
       properties:
         CFBundleDisplayName: "Việt Dũng"
-        CFBundleShortVersionString: "4.1.0"
-        CFBundleVersion: "1"
+        CFBundleShortVersionString: "4.2.0"
+        CFBundleVersion: "2"
         CFBundleURLTypes:
           - CFBundleURLName: com.vietdung.financeacademy
             CFBundleURLSchemes:
