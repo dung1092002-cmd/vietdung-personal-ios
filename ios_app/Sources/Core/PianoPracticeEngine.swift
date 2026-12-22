@@ -215,8 +215,10 @@ final class PianoPracticeEngine: ObservableObject {
         let missing = (al?.missing ?? []).map { targetSlice[$0] }
         let extra = (al?.extra ?? []).map { events[$0].note }
         let beatMs = 60_000.0 / Double(max(20, bpm))
-        let beatHits = (!freePlayMode && selectedExercise.scoreTiming && matched > 0 && al != nil)
-            ? al!.matched.filter { Self.isOnBeat(bpm: bpm, offsetMs: Double(events[$0.played].offsetMs) - Double($0.expected) * beatMs) }.count : nil
+        var beatHits: Int? = nil
+        if !freePlayMode, selectedExercise.scoreTiming, matched > 0, let validAl = al {
+            beatHits = validAl.matched.filter { Self.isOnBeat(bpm: bpm, offsetMs: Double(events[$0.played].offsetMs) - Double($0.expected) * beatMs) }.count
+        }
         let id = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
         let take = PianoTakeRecord(
             id: id, exerciseId: freePlayMode ? "FREE" : selectedExercise.id,

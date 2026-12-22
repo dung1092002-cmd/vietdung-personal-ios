@@ -60,11 +60,7 @@ struct InteractiveGrandKeyboardView: View {
             mini88KeyRadar(bounds: bounds, targets: guidedTargets)
 
             HStack {
-                Text(heldSorted.isEmpty
-                     ? (piano.guidedWaitMode && !guidedTargets.isEmpty
-                        ? "Cần bấm: \(guidedTargets.sorted().map(PitchHelper.bilingual).joined(separator: " + "))"
-                        : "Đàn giả lập đồng bộ 1:1 — bấm phím trên P-45B hoặc chạm trực tiếp")
-                     : "Đang nhấn: \(heldSorted.map(PitchHelper.bilingual).joined(separator: " + "))")
+                Text(hudText(heldSorted: heldSorted, targets: guidedTargets))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(heldSorted.isEmpty ? .secondary : AppllamaTokens.Semantic.positive)
                     .lineLimit(1)
@@ -109,6 +105,22 @@ struct InteractiveGrandKeyboardView: View {
         }
     }
 
+    private func hudText(heldSorted: [UInt8], targets: Set<UInt8>) -> String {
+        if !heldSorted.isEmpty {
+            return "Đang nhấn: " + heldSorted.map(PitchHelper.bilingual).joined(separator: " + ")
+        }
+        if piano.guidedWaitMode && !targets.isEmpty {
+            return "Cần bấm: " + targets.sorted().map(PitchHelper.bilingual).joined(separator: " + ")
+        }
+        return "Đàn giả lập đồng bộ 1:1 — bấm phím trên P-45B hoặc chạm trực tiếp"
+    }
+
+    private func radarColor(held: Bool, isTarget: Bool, inBounds: Bool) -> Color {
+        if held { return AppllamaTokens.Semantic.positive }
+        if isTarget { return AppllamaTokens.Primitive.goldBrand }
+        return inBounds ? AppllamaTokens.Semantic.surfaceElevated : AppllamaTokens.Semantic.surfaceSubtle
+    }
+
     private func mini88KeyRadar(bounds: ClosedRange<UInt8>, targets: Set<UInt8>) -> some View {
         let allWhites = (UInt8(21)...UInt8(108)).filter { !PitchHelper.isBlackKey($0) }
         return GeometryReader { geo in
@@ -118,9 +130,7 @@ struct InteractiveGrandKeyboardView: View {
                     let rect = CGRect(x: CGFloat(i) * w, y: 0, width: max(1, w - 0.6), height: size.height)
                     let held = piano.activeHeldNotes[note] != nil || piano.activeHeldNotes[note + 1] != nil
                     let isTarget = targets.contains(note) || targets.contains(note + 1)
-                    let color: Color = held
-                        ? AppllamaTokens.Semantic.positive
-                        : (isTarget ? AppllamaTokens.Primitive.goldBrand : (bounds.contains(note) ? AppllamaTokens.Semantic.surfaceElevated : AppllamaTokens.Semantic.surfaceSubtle))
+                    let color = radarColor(held: held, isTarget: isTarget, inBounds: bounds.contains(note))
                     ctx.fill(Path(rect), with: .color(color))
                 }
             }
@@ -180,15 +190,22 @@ private struct TouchPianoKeyCell: View {
 
     @State private var fingerActive: Bool = false
 
-    var body: some View {
-        let fill: Color = isPressed
-            ? (isTarget ? AppllamaTokens.Semantic.positive : AppllamaTokens.Primitive.goldBrand)
-            : (isTarget ? (isBlack ? AppllamaTokens.Primitive.navyBrand : AppllamaTokens.Primitive.goldBrand.opacity(0.38))
-                        : (isBlack ? AppllamaTokens.Primitive.obsidian950 : Color.white))
-        let textCol: Color = isPressed
-            ? AppllamaTokens.Primitive.obsidian950
-            : (isBlack ? .white : AppllamaTokens.Primitive.obsidian950)
+    private var keyFill: Color {
+        if isPressed {
+            return isTarget ? AppllamaTokens.Semantic.positive : AppllamaTokens.Primitive.goldBrand
+        }
+        if isTarget {
+            return isBlack ? AppllamaTokens.Primitive.navyBrand : AppllamaTokens.Primitive.goldBrand.opacity(0.38)
+        }
+        return isBlack ? AppllamaTokens.Primitive.obsidian950 : Color.white
+    }
 
+    private var keyText: Color {
+        if isPressed { return AppllamaTokens.Primitive.obsidian950 }
+        return isBlack ? Color.white : AppllamaTokens.Primitive.obsidian950
+    }
+
+    var body: some View {
         VStack(spacing: 1) {
             Spacer()
             if showLabel {
@@ -200,8 +217,8 @@ private struct TouchPianoKeyCell: View {
         }
         .padding(.bottom, isBlack ? 5 : 7)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(fill)
-        .foregroundStyle(textCol)
+        .background(keyFill)
+        .foregroundStyle(keyText)
         .clipShape(RoundedRectangle(cornerRadius: isBlack ? 5 : 7, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: isBlack ? 5 : 7, style: .continuous)
             .stroke(isTarget ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.hairline, lineWidth: isTarget ? 1.6 : 1.0))

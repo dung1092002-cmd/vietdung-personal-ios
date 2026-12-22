@@ -113,7 +113,9 @@ struct FiveLineStaffCardView: View {
                     for note in step.rightHand {
                         let y = (top + 4 * gap) - CGFloat(Int(note) - 64) * (gap * 0.30)
                         let rect = CGRect(x: x - 6, y: min(size.height - 18, max(6, y)) - 4.5, width: 12, height: 9)
-                        let fill: Color = piano.activeHeldNotes[note] != nil ? AppllamaTokens.Semantic.positive : (isCurrent ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.accent)
+                        var fill = AppllamaTokens.Semantic.accent
+                        if piano.activeHeldNotes[note] != nil { fill = AppllamaTokens.Semantic.positive }
+                        else if isCurrent { fill = AppllamaTokens.Primitive.goldBrand }
                         ctx.fill(Path(ellipseIn: rect), with: .color(fill))
                     }
                     for bass in step.leftHand {
