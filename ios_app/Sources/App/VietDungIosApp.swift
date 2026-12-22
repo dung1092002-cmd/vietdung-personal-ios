@@ -46,11 +46,13 @@ struct VietDungIosApp: App {
         WindowGroup {
             AdaptiveRootShellView(study: study, ai: ai, midi: midi, piano: piano, ledger: ledger, sync: sync)
                 .onAppear {
+                    piano.midiOut = midi
                     midi.onEvent = { [weak piano] ev in
                         Task { @MainActor in piano?.handleMIDIEvent(ev) }
                     }
                     midi.onDisconnect = { [weak piano] in
                         Task { @MainActor in
+                            piano?.stopAllPlaybackAndNotes()
                             if piano?.armed == true { piano?.finishTake(interrupted: true) }
                         }
                     }
@@ -95,6 +97,7 @@ struct AdaptiveRootShellView: View {
         .onChange(of: scenePhase) { nextPhase in
             if nextPhase != .active {
                 ledger.lockImmediately()
+                piano.stopAllPlaybackAndNotes()
                 if piano.armed { piano.finishTake(interrupted: true) }
             }
         }

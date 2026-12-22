@@ -68,24 +68,24 @@ jobs:
             ios_app/dist/VietDung2.ipa.sha256.txt
           retention-days: 90
 
-      - name: Publish Direct Download Release (v2.1.0)
+      - name: Publish Direct Download Release (v2.2.0)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: ios_app/dist
         run: |
           SHA_VAL=$(awk '{print $1}' VietDung2.ipa.sha256.txt)
-          NOTES="### Việt Dũng v2.1.0 — Bản Universal iPad & iPhone (Logo VD mới • Học tập Offline • Piano USB MIDI • Sổ Thu Chi Face ID)
-          - **Thiết bị hỗ trợ**: Universal iPhone & iPad (iOS / iPadOS 16.0+), tự động chuyển giao diện 2 cột trên iPad và 5 tab trên iPhone.
-          - **Logo mới**: Biểu tượng **VD** xanh - vàng sắc nét (1024x1024 RGB chuẩn Apple SpringBoard).
-          - **Học tập 100% Offline**: Đóng gói sẵn 360 ngày IELTS, 3.000+ từ Oxford có phát âm Cambridge trên cả iPad & iPhone, 39 bài báo song ngữ và 60 bài Piano hỗ trợ cáp USB Yamaha P-45B.
-          - **Thu chi & Ngân sách**: Khóa Face ID, tự động nhận biến động ngân hàng qua Phím tắt iOS, biểu đồ 7 ngày chuẩn UTC+7 và tiến độ ngân sách tháng.
+          NOTES="### Việt Dũng v2.2.0 — Nâng Cấp Phòng Đàn Piano iPad & iPhone (Đa Âm 24 Giọng • Tăng Âm Trầm • Bluetooth/Loa Đàn • Đàn Giả Lập 88 Phím & 12 Bản Nhạc)
+          - **Nguồn phát linh hoạt**: Chuyển 1 chạm giữa \`Âm thanh Đàn P-45B\` (tắt tiếng đè từ iPad, truyền nhạc mẫu qua USB MIDI Out ra loa đàn), \`iPad / Bluetooth / Thiết bị kết nối\` (chọn trực tiếp qua nút chọn loa hệ thống \`AVRoutePickerView\`) và \`Im lặng\`.
+          - **Triệt tiêu 100% tiếng lụp bụp & Tái tạo âm trầm**: Bộ tổng hợp thời gian thực 24 giọng (\`AVAudioEngine\` 44.1 kHz) kèm đường bao ADSR mượt và bù họa âm trầm \`A0–G3\` nghe rõ trên cả loa iPad lẫn loa Bluetooth.
+          - **Đàn giả lập 88 phím đồng bộ 1:1**: Bấm phím nào trên đàn thật thì phím tương ứng trên iPad lún và sáng theo tức thì, hỗ trợ Pedal vang và tự trượt theo tay đàn.
+          - **12 Bản nhạc nổi tiếng đỡ chán**: *Ode to Joy, Twinkle, Jingle Bells, Happy Birthday, Für Elise, Canon in D, Auld Lang Syne, Minuet in G, River Flows in You, Mariage d'Amour, Greensleeves, Nocturne Chopin* kèm chế độ **Nghe cả bài chạy phím** và **Tập từng bước (đợi bấm đúng phím)**.
           - **SHA-256**: \`${SHA_VAL}\`"
 
-          if gh release view v2.1.0 >/dev/null 2>&1; then
-            gh release upload v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
-            gh release edit v2.1.0 --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" --notes "$NOTES"
+          if gh release view v2.2.0 >/dev/null 2>&1; then
+            gh release upload v2.2.0 VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
+            gh release edit v2.2.0 --title "Việt Dũng v2.2.0 Universal (Piano Đa Âm • Bluetooth • Đàn Giả Lập 88 Phím & 12 Bản Nhạc .IPA)" --notes "$NOTES"
           else
-            gh release create v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt \
-              --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" \
+            gh release create v2.2.0 VietDung2.ipa VietDung2.ipa.sha256.txt \
+              --title "Việt Dũng v2.2.0 Universal (Piano Đa Âm • Bluetooth • Đàn Giả Lập 88 Phím & 12 Bản Nhạc .IPA)" \
               --notes "$NOTES"
           fi
