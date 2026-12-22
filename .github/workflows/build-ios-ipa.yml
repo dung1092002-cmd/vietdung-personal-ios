@@ -1,85 +1,84 @@
-name: Build & Publish VietDung Personal iOS / iPadOS (.ipa)
+name: Build VietDung2 Universal iOS & iPadOS IPA
 
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [ main, master ]
     paths:
-      - 'ios_app/**'
-      - '.github/workflows/build-ios-ipa.yml'
+      - "ios_app/**"
+      - ".github/workflows/build-ios-ipa.yml"
 
 permissions:
   contents: write
 
 jobs:
   build-ipa:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
-      - name: Checkout repository
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
       - name: Ensure XcodeGen
         run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
 
-      - name: Generate Xcode Project
+      - name: Generate Universal Xcode Project (iPhone + iPad)
         working-directory: ios_app
         run: xcodegen generate
 
-      - name: Build Unsigned Universal Release App (iPhone + iPad • Learning + VCB/MB Finance + 1-Click Signed OTA)
+      - name: Build Unsigned Release .app Bundle (iOS / iPadOS 16.0+)
         working-directory: ios_app
         run: |
           xcodebuild \
-            -project VietDungMobile.xcodeproj \
-            -scheme VietDungMobile \
+            -project VietDung2.xcodeproj \
+            -scheme VietDung2 \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
             AD_HOC_CODE_SIGNING_ALLOWED=YES \
             build
 
-      - name: Package VietDungMobile.ipa & Generate SHA-256 Checksum
+      - name: Package VietDung2.ipa & SHA-256 Checksum
         working-directory: ios_app
         run: |
           mkdir -p dist/Payload
-          cp -R build/Build/Products/Release-iphoneos/VietDungMobile.app dist/Payload/
+          cp -R build/Build/Products/Release-iphoneos/VietDung2.app dist/Payload/
           cd dist
-          zip -r -9 -q VietDungMobile.ipa Payload
+          zip -r -9 -q VietDung2.ipa Payload
           rm -rf Payload
-          shasum -a 256 VietDungMobile.ipa > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-          ls -lh VietDungMobile.ipa
+          shasum -a 256 VietDung2.ipa > VietDung2.ipa.sha256.txt
+          cat VietDung2.ipa.sha256.txt
+          ls -lh VietDung2.ipa
 
-      - name: Upload Build Artifact
+      - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VietDungMobile-Universal-IPA
+          name: VietDung2-Universal-iOS-iPadOS-IPA
           path: |
-            ios_app/dist/VietDungMobile.ipa
-            ios_app/dist/SHA256SUMS.txt
+            ios_app/dist/VietDung2.ipa
+            ios_app/dist/VietDung2.ipa.sha256.txt
           retention-days: 90
 
-      - name: Publish Direct Download Release (VietDungMobile.ipa)
+      - name: Publish Direct Download Release (v2.1.0)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         working-directory: ios_app/dist
         run: |
-          SHA_VAL=$(cat SHA256SUMS.txt | awk '{print $1}')
-          NOTES="### 📱 Việt Dũng v4.3.0 — Đủ 360 Ngày Tiếng Anh 4 Phần • Không Vỡ Ô iPhone/iPad • Tự Động Ngầm Biến Động Ngân Hàng (.ipa)
-          - **Sửa triệt để giao diện iPhone & iPad**: Không còn cắt chữ \`...\`, không ép dọc nút \`Nghe\`, hộp chọn bài Piano rộng toàn khung.
-          - **Đủ 100% nội dung 360 Ngày Tiếng Anh**: Từ Vựng giải thích sạch đẹp + Bài Học (Ngữ pháp, Reading, Listening) + Thẻ Từ SRS + Bài Tập Trắc nghiệm & Luyện viết/nói.
-          - **Tự động nhận biến động ngân hàng ngầm (AppIntents)**: Xuất hiện sẵn khối \`Tự Động Ghi Biến Động Ngân Hàng\` trong Phím Tắt iOS (chạy ngầm 100%, không cần mở app, không copy thủ công, tự cộng/trừ & khớp số dư SD).
-          - **Mã kiểm tra toàn vẹn SHA-256**: \`${SHA_VAL}\`"
+          SHA_VAL=$(awk '{print $1}' VietDung2.ipa.sha256.txt)
+          NOTES="### Việt Dũng v2.1.0 — Bản Universal iPad & iPhone (Logo VD mới • Học tập Offline • Piano USB MIDI • Sổ Thu Chi Face ID)
+          - **Thiết bị hỗ trợ**: Universal iPhone & iPad (iOS / iPadOS 16.0+), tự động chuyển giao diện 2 cột trên iPad và 5 tab trên iPhone.
+          - **Logo mới**: Biểu tượng **VD** xanh - vàng sắc nét (1024x1024 RGB chuẩn Apple SpringBoard).
+          - **Học tập 100% Offline**: Đóng gói sẵn 360 ngày IELTS, 3.000+ từ Oxford có phát âm Cambridge trên cả iPad & iPhone, 39 bài báo song ngữ và 60 bài Piano hỗ trợ cáp USB Yamaha P-45B.
+          - **Thu chi & Ngân sách**: Khóa Face ID, tự động nhận biến động ngân hàng qua Phím tắt iOS, biểu đồ 7 ngày chuẩn UTC+7 và tiến độ ngân sách tháng.
+          - **SHA-256**: \`${SHA_VAL}\`"
 
-          if gh release view v4.4.0 >/dev/null 2>&1; then
-            gh release upload v4.4.0 VietDungMobile.ipa SHA256SUMS.txt --clobber
-            gh release edit v4.4.0 --notes "$NOTES"
+          if gh release view v2.1.0 >/dev/null 2>&1; then
+            gh release upload v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
+            gh release edit v2.1.0 --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" --notes "$NOTES"
           else
-            gh release create v4.4.0 VietDungMobile.ipa SHA256SUMS.txt \
-              --title "Việt Dũng v4.4.0 (Mở Khóa Google Drive 5G • Chọn Ổ Lưu Đồng Bộ • Đủ 360 Bài .IPA)" \
+            gh release create v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt \
+              --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" \
               --notes "$NOTES"
           fi

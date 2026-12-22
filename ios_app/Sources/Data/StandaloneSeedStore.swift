@@ -1,0 +1,155 @@
+import Foundation
+
+/// Asynchronous offline loader for standalone_seed.json (360 English days, 3000+ Oxford words, 39 papers, 60 Piano lessons).
+@MainActor
+final class StandaloneSeedStore: ObservableObject {
+    @Published private(set) var screenState: AppllamaScreenState = .skeleton
+    @Published private(set) var englishLessons: [SeedEnglishLesson] = []
+    @Published private(set) var vocabDays: [SeedVocabDay] = []
+    @Published private(set) var pianoLessons: [SeedPianoLesson] = []
+    @Published private(set) var papers: [SeedScientificPaper] = []
+    @Published private(set) var allDictionaryWords: [SeedVocabWord] = []
+    @Published var progress = PersistedStudyProgress()
+
+    private var exactLexicon: [String: SeedVocabWord] = [:]
+    private let progressURL: URL
+
+    init() {
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        let dir = base.appendingPathComponent("VietDung2", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        self.progressURL = dir.appendingPathComponent("study-progress.json")
+        loadProgress()
+        Task { await loadBundledSeed() }
+    }
+
+    func loadBundledSeed() async {
+        screenState = .skeleton
+        let loaded: Result<(StandaloneSeedRoot, [SeedVocabWord], [String: SeedVocabWord]), Error> = await Task.detached(priority: .userInitiated) {
+            guard let url = Bundle.main.url(forResource: "standalone_seed", withExtension: "json") else {
+                throw NSError(domain: "VietDung2", code: 404, userInfo: [NSLocalizedDescriptionKey: "Không tìm thấy gói học liệu offline standalone_seed.json."])
+            }
+            let data = try Data(contentsOf: url, options: [.mappedIfSafe])
+            let root = try JSONDecoder().decode(StandaloneSeedRoot.self, from: data)
+            var dictMap: [String: SeedVocabWord] = [:]
+            var ordered: [SeedVocabWord] = []
+            for vDay in root.vocabDays {
+                for w in vDay.words {
+                    let key = w.term.lowercased()
+                    if dictMap[key] == nil {
+                        dictMap[key] = w
+                        ordered.append(w)
+                    }
+                }
+            }
+            ordered.sort { $0.term.localizedCaseInsensitiveCompare($1.term) == .orderedAscending }
+            return .success((root, ordered, dictMap))
+        }.value
+
+        switch loaded {
+        case let .success((root, orderedWords, dictMap)):
+            self.englishLessons = root.englishLessons.sorted { $0.day < $1.day }
+            self.vocabDays = root.vocabDays.sorted { $0.day < $1.day }
+            self.pianoLessons = root.pianoLessons.sorted { $0.day < $1.day }
+            self.papers = root.papers
+            self.allDictionaryWords = orderedWords
+            self.exactLexicon = dictMap
+            self.screenState = .populated
+        case let .failure(err):
+            self.screenState = .error(message: err.localizedDescription)
+        }
+    }
+
+    var activeEnglishLesson: SeedEnglishLesson? {
+        englishLessons.first(where: { $0.day == progress.currentDay }) ?? englishLessons.first
+    }
+
+    var activeDayWords: [SeedVocabWord] {
+        vocabDays.first(where: { $0.day == progress.currentDay })?.words ?? []
+    }
+
+    func selectDay(_ day: Int) {
+        progress.currentDay = min(360, max(1, day))
+        AppllamaHaptics.selection()
+        saveProgress()
+    }
+
+    func toggleMasteredWord(_ term: String) {
+        let key = term.lowercased()
+        if progress.masteredTerms.contains(key) { progress.masteredTerms.remove(key) }
+        else { progress.masteredTerms.insert(key) }
+        AppllamaHaptics.selection()
+        saveProgress()
+    }
+
+    func markEnglishDayComplete(_ day: Int) {
+        progress.completedEnglishDays.insert(day)
+        AppllamaHaptics.success()
+        saveProgress()
+    }
+
+    func togglePianoLessonComplete(_ day: Int) {
+        if progress.completedPianoDays.contains(day) { progress.completedPianoDays.remove(day) }
+        else { progress.completedPianoDays.insert(day) }
+        AppllamaHaptics.success()
+        saveProgress()
+    }
+
+    func saveEssayDraft(day: Int, text: String) {
+        progress.savedEssays[day] = text
+        saveProgress()
+    }
+
+    func suggestWords(query: String, limit: Int = 40) -> [SeedVocabWord] {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard !q.isEmpty else { return Array(allDictionaryWords.prefix(limit)) }
+        var prefixes: [SeedVocabWord] = []
+        var contains: [SeedVocabWord] = []
+        for w in allDictionaryWords {
+            let lower = w.term.lowercased()
+            if lower.hasPrefix(q) {
+                prefixes.append(w)
+                if prefixes.count >= limit { break }
+            } else if contains.count < limit && (lower.contains(q) || w.meaningVi.lowercased().contains(q)) {
+                contains.append(w)
+            }
+        }
+        return Array((prefixes + contains).prefix(limit))
+    }
+
+    func lookupTappedToken(_ rawToken: String) -> SeedVocabWord? {
+        let cleaned = rawToken.lowercased().trimmingCharacters(in: CharacterSet.letters.inverted)
+        guard !cleaned.isEmpty else { return nil }
+        if let hit = exactLexicon[cleaned] { return hit }
+        for suffix in ["s", "es", "ed", "d", "ing", "ly"] where cleaned.count > suffix.count + 2 && cleaned.hasSuffix(suffix) {
+            let stem = String(cleaned.dropLast(suffix.count))
+            if let hit = exactLexicon[stem] { return hit }
+            if let hit = exactLexicon[stem + "e"] { return hit }
+        }
+        return suggestWords(query: cleaned, limit: 1).first
+    }
+
+    func applyImportedProgress(_ incoming: PersistedStudyProgress) {
+        progress.completedEnglishDays.formUnion(incoming.completedEnglishDays)
+        progress.completedPianoDays.formUnion(incoming.completedPianoDays)
+        progress.masteredTerms.formUnion(incoming.masteredTerms)
+        for (k, v) in incoming.savedEssays where (progress.savedEssays[k] ?? "").count < v.count {
+            progress.savedEssays[k] = v
+        }
+        progress.currentDay = max(progress.currentDay, incoming.currentDay)
+        saveProgress()
+    }
+
+    private func loadProgress() {
+        guard let data = try? Data(contentsOf: progressURL),
+              let p = try? JSONDecoder().decode(PersistedStudyProgress.self, from: data) else { return }
+        progress = p
+    }
+
+    private func saveProgress() {
+        if let data = try? JSONEncoder().encode(progress) {
+            try? data.write(to: progressURL, options: .atomic)
+        }
+    }
+}

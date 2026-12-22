@@ -1,40 +1,41 @@
-name: VietDungMobile
+name: VietDung2
 options:
   bundleIdPrefix: com.vietdung
   deploymentTarget:
     iOS: "16.0"
+  xcodeVersion: "15.0"
+  generateEmptyDirectories: true
+
 settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
-    SUPPORTS_MACCATALYST: NO
-    MARKETING_VERSION: "4.4.0"
-    CURRENT_PROJECT_VERSION: "4"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    MARKETING_VERSION: "2.1.0"
+    CURRENT_PROJECT_VERSION: "210"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
 targets:
-  VietDungMobile:
+  VietDung2:
     type: application
     platform: iOS
+    deploymentTarget: "16.0"
     sources:
       - path: Sources
         excludes:
           - "Resources/**"
       - path: Sources/Resources/standalone_seed.json
         buildPhase: resources
-      - path: Sources/Resources/cambridge_bilingual_51k.tsv
-        buildPhase: resources
     info:
-      path: Info.plist
+      path: Sources/Info.plist
       properties:
         CFBundleDisplayName: "Việt Dũng"
-        CFBundleShortVersionString: "4.4.0"
-        CFBundleVersion: "4"
-        CFBundleURLTypes:
-          - CFBundleURLName: com.vietdung.financeacademy
-            CFBundleURLSchemes:
-              - vietdung
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSRequiresIPhoneOS: true
         UILaunchScreen:
-          UIColorName: ""
+          UIColorName: AccentColor
         UIRequiresFullScreen: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -45,16 +46,21 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSCameraUsageDescription: "Quét mã QR ghép đôi bảo mật 1 lần với máy tính Việt Dũng để đồng bộ 3 thiết bị và nhận Update không dây."
-        NSFaceIDUsageDescription: "Bảo vệ dữ liệu tài chính VCB/MB và tài khoản cá nhân bằng Face ID / Touch ID."
-        NSLocalNetworkUsageDescription: "Đồng bộ và nhận bản cập nhật OTA 1-Click không dây trực tiếp từ máy tính trong mạng Wi-Fi / Tailscale."
-        NSAppTransportSecurity:
-          NSAllowsArbitraryLoads: true
+        NSFaceIDUsageDescription: "Mở khóa bảo mật Sổ thu chi cá nhân Việt Dũng bằng Face ID."
+        NSLocalNetworkUsageDescription: "Kết nối mạng nội bộ LAN / Tailscale để đồng bộ dữ liệu hai chiều với máy tính của bạn."
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.vietdung.v2.webhook
+            CFBundleURLSchemes:
+              - vietdung
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.vietdung.financeacademy
-        PRODUCT_NAME: VietDungMobile
-        GENERATE_INFOPLIST_FILE: NO
-        CODE_SIGNING_ALLOWED: NO
-        CODE_SIGNING_REQUIRED: NO
-        CODE_SIGN_IDENTITY: ""
+        PRODUCT_BUNDLE_IDENTIFIER: com.vietdung.personal.v2
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: NO
+    frameworks:
+      - framework: CoreMIDI.framework
+      - framework: LocalAuthentication.framework
+      - framework: AVFoundation.framework
+      - framework: Security.framework
