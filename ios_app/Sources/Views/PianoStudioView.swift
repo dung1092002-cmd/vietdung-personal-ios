@@ -17,29 +17,40 @@ struct PianoStudioView: View {
         let isRegular = sizeClass == .regular
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-                midiStatusHeader
-                PianoAudioOutputCardView(piano: piano, synth: piano.synth, midi: midi)
-                FiveLineStaffCardView(piano: piano)
+                VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
+                    midiStatusHeader
+                    PianoAudioOutputCardView(piano: piano, synth: piano.synth, midi: midi)
+                    FiveLineStaffCardView(piano: piano)
+                }
+                .padding(.horizontal, isRegular ? 14 : 12)
+
+                // Full-screen edge-to-edge 88-key Yamaha P-45B Grand Keyboard
                 InteractiveGrandKeyboardView(piano: piano)
-                guidedPracticeBar
+                    .padding(.horizontal, 6)
 
-                Picker("Chuyên mục Piano", selection: $activeTab) {
-                    Text("Bản nhạc hay (12)").tag(0)
-                    Text("Giáo trình (60)").tag(1)
-                    Text("Lịch sử (\(piano.history.count))").tag(2)
-                    Text("Hướng dẫn").tag(3)
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: activeTab) { _ in AppllamaHaptics.selection() }
+                VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
+                    guidedPracticeBar
 
-                switch activeTab {
-                case 0: featuredSongsSection(isRegular: isRegular)
-                case 1: curriculumSection
-                case 2: historySection
-                default: usbAndAudioGuideSection
+                    Picker("Chuyên mục Piano", selection: $activeTab) {
+                        Text("Bản nhạc hay (12)").tag(0)
+                        Text("Giáo trình (60)").tag(1)
+                        Text("Lịch sử (\(piano.history.count))").tag(2)
+                        Text("Hướng dẫn").tag(3)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: activeTab) { _ in AppllamaHaptics.selection() }
+
+                    switch activeTab {
+                    case 0: featuredSongsSection(isRegular: isRegular)
+                    case 1: curriculumSection
+                    case 2: historySection
+                    default: usbAndAudioGuideSection
+                    }
                 }
+                .padding(.horizontal, isRegular ? 14 : 12)
             }
-            .appllamaReadableColumn(isRegular: isRegular, maxWidth: 1040)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
         .background(AppllamaTokens.Semantic.canvas)
         .navigationTitle("Piano P-45B")

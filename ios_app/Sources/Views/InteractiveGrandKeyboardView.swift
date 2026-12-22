@@ -1,16 +1,16 @@
 import SwiftUI
 
 enum VirtualKeyboardSpan: Int, CaseIterable, Identifiable {
-    case twoOctaves = 0
+    case full88Keys = 0
     case fourOctaves = 1
-    case full88Keys = 2
+    case twoOctaves = 2
 
     var id: Int { rawValue }
     var label: String {
         switch self {
-        case .twoOctaves: return "2 Quãng"
-        case .fourOctaves: return "4 Quãng (2 tay)"
-        case .full88Keys: return "88 Phím P-45B"
+        case .full88Keys: return "Đủ 88 Phím (A0–C8)"
+        case .fourOctaves: return "4 Quãng (C2–B5)"
+        case .twoOctaves: return "2 Quãng (C4–B5)"
         }
     }
 }
@@ -19,21 +19,19 @@ struct InteractiveGrandKeyboardView: View {
     @ObservedObject var piano: PianoPracticeEngine
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    @State private var span: VirtualKeyboardSpan = .fourOctaves
+    @State private var span: VirtualKeyboardSpan = .full88Keys
     @State private var baseOctaveMidi: UInt8 = 36
-    @State private var autoFollow: Bool = true
-    @State private var didInitSpan: Bool = false
 
     private var rangeBounds: ClosedRange<UInt8> {
         switch span {
-        case .twoOctaves:
-            let start = min(84, max(24, baseOctaveMidi))
-            return start...min(108, start + 23)
+        case .full88Keys:
+            return 21...108
         case .fourOctaves:
             let start = min(60, max(24, baseOctaveMidi))
             return start...min(108, start + 47)
-        case .full88Keys:
-            return 21...108
+        case .twoOctaves:
+            let start = min(84, max(24, baseOctaveMidi))
+            return start...min(108, start + 23)
         }
     }
 
@@ -44,138 +42,108 @@ struct InteractiveGrandKeyboardView: View {
         if piano.guidedWaitMode && !guidedTargets.isEmpty {
             return "Cần bấm: " + guidedTargets.sorted().map(PitchHelper.bilingual).joined(separator: " + ")
         }
-        return "Đàn giả lập đồng bộ 1:1 — bấm phím trên P-45B hoặc chạm trực tiếp"
+        return "Đàn 88 phím Yamaha P-45B (A0–C8) đồng bộ 1:1 thời gian thực"
     }
 
     var body: some View {
         let bounds = rangeBounds
         let guidedTargets = piano.currentGuidedTargetNotes
         let heldSorted = piano.activeHeldNotes.keys.sorted()
+        let keyHeight: CGFloat = sizeClass == .regular ? 178 : 136
 
-        VStack(alignment: .leading, spacing: AppllamaTokens.Space.s8) {
-            HStack(spacing: AppllamaTokens.Space.s8) {
-                Picker("Khung đàn", selection: $span) {
-                    ForEach(VirtualKeyboardSpan.allCases) { s in Text(s.label).tag(s) }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: span) { next in
-                    if next == .twoOctaves { baseOctaveMidi = 60 }
-                    else if next == .fourOctaves { baseOctaveMidi = 36 }
-                }
-                if span != .full88Keys {
-                    Toggle("Tự trượt", isOn: $autoFollow).font(.caption.weight(.semibold)).fixedSize()
-                }
-            }
-
-            mini88KeyRadar(bounds: bounds, targets: guidedTargets)
-
-            HStack {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
                 Text(headlineText(heldSorted: heldSorted, guidedTargets: guidedTargets))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(heldSorted.isEmpty ? Color.secondary : AppllamaTokens.Semantic.positive)
                     .lineLimit(1)
-                Spacer()
+                Spacer(minLength: 6)
                 Text(piano.sustainPedalDown ? "Pedal: Vang" : "Pedal: Nhả")
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(piano.sustainPedalDown ? AppllamaTokens.Semantic.positive : Color.secondary)
                     .appllamaTabular()
+                Picker("Khung đàn", selection: $span) {
+                    ForEach(VirtualKeyboardSpan.allCases) { s in Text(s.label).tag(s) }
+                }
+                .pickerStyle(.segmented)
+                .frame(maxWidth: sizeClass == .regular ? 360 : 240)
             }
+            .padding(.horizontal, 10)
 
             GeometryReader { geo in
-                let whiteNotes = bounds.filter { !PitchHelper.isBlackKey($0) }
-                let minWhiteW: CGFloat = sizeClass == .regular ? (span == .full88Keys ? 24 : 30) : 38
-                let fittedW = max(minWhiteW, (geo.size.width - 4) / CGFloat(max(1, whiteNotes.count)))
-                let totalW = fittedW * CGFloat(whiteNotes.count)
-                let whiteH: CGFloat = sizeClass == .regular ? 146 : 124
-
-                ScrollView(.horizontal, showsIndicators: totalW > geo.size.width + 4) {
-                    layeredPianoBed(bounds: bounds, whiteNotes: whiteNotes, whiteW: fittedW, whiteH: whiteH, targets: guidedTargets)
-                        .frame(width: totalW, height: whiteH)
-                }
+                let totalWidth = max(100, geo.size.width)
+                fullWidthPianoBed(bounds: bounds, totalWidth: totalWidth, whiteH: keyHeight, targets: guidedTargets)
+                    .frame(width: totalWidth, height: keyHeight, alignment: .topLeading)
             }
-            .frame(height: sizeClass == .regular ? 152 : 130)
+            .frame(height: keyHeight)
         }
-        .appllamaCard(padding: AppllamaTokens.Space.s12)
-        .onAppear {
-            if !didInitSpan {
-                didInitSpan = true
-                span = sizeClass == .regular ? .fourOctaves : .twoOctaves
-                baseOctaveMidi = sizeClass == .regular ? 36 : 60
-            }
-        }
+        .padding(.vertical, 10)
+        .padding(.horizontal, 4)
+        .frame(maxWidth: .infinity)
+        .background(AppllamaTokens.Semantic.surfaceElevated)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(AppllamaTokens.Semantic.hairline, lineWidth: AppllamaTokens.hairlineWidth)
+        )
         .onChange(of: piano.lastPressedNote) { note in
-            guard autoFollow, span != .full88Keys, let n = note else { return }
+            guard span != .full88Keys, let n = note else { return }
             let cur = rangeBounds
             if n < cur.lowerBound || n > cur.upperBound {
                 let octStart = UInt8(max(24, Int(n / 12) * 12))
-                let nextBase: UInt8 = span == .twoOctaves ? min(84, octStart) : min(60, max(24, octStart > 12 ? octStart - 12 : octStart))
-                withAnimation(.easeOut(duration: 0.16)) { baseOctaveMidi = nextBase }
+                baseOctaveMidi = span == .twoOctaves ? min(84, octStart) : min(60, max(24, octStart > 12 ? octStart - 12 : octStart))
             }
         }
     }
 
-    private func radarColor(note: UInt8, bounds: ClosedRange<UInt8>, targets: Set<UInt8>) -> Color {
-        if piano.activeHeldNotes[note] != nil || piano.activeHeldNotes[note + 1] != nil {
-            return AppllamaTokens.Semantic.positive
-        }
-        if targets.contains(note) || targets.contains(note + 1) {
-            return AppllamaTokens.Primitive.goldBrand
-        }
-        return bounds.contains(note) ? AppllamaTokens.Semantic.surfaceElevated : AppllamaTokens.Semantic.surfaceSubtle
-    }
-
-    private func mini88KeyRadar(bounds: ClosedRange<UInt8>, targets: Set<UInt8>) -> some View {
-        let allWhites = (UInt8(21)...UInt8(108)).filter { !PitchHelper.isBlackKey($0) }
-        return GeometryReader { geo in
-            let w = geo.size.width / CGFloat(allWhites.count)
-            Canvas { ctx, size in
-                for (i, note) in allWhites.enumerated() {
-                    let rect = CGRect(x: CGFloat(i) * w, y: 0, width: max(1, w - 0.6), height: size.height)
-                    ctx.fill(Path(rect), with: .color(radarColor(note: note, bounds: bounds, targets: targets)))
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).stroke(AppllamaTokens.Semantic.hairline))
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).onChanged { val in
-                guard span != .full88Keys else { return }
-                let ratio = min(1, max(0, val.location.x / max(1, geo.size.width)))
-                let snapped = UInt8(max(24, (Int(21 + ratio * 87) / 12) * 12))
-                baseOctaveMidi = span == .twoOctaves ? min(84, snapped) : min(60, snapped)
-            })
-        }
-        .frame(height: 20)
-    }
-
-    private func layeredPianoBed(bounds: ClosedRange<UInt8>, whiteNotes: [UInt8], whiteW: CGFloat, whiteH: CGFloat, targets: Set<UInt8>) -> some View {
+    private func fullWidthPianoBed(bounds: ClosedRange<UInt8>, totalWidth: CGFloat, whiteH: CGFloat, targets: Set<UInt8>) -> some View {
+        let whiteNotes = bounds.filter { !PitchHelper.isBlackKey($0) }
+        let whiteCount = max(1, whiteNotes.count)
+        let whiteW = max(4, (totalWidth - CGFloat(whiteCount - 1)) / CGFloat(whiteCount))
+        let pitchStride = whiteW + 1.0
         let whiteIndex = Dictionary(uniqueKeysWithValues: whiteNotes.enumerated().map { ($0.element, $0.offset) })
         let blackNotes = bounds.filter { PitchHelper.isBlackKey($0) }
-        let blackW = whiteW * 0.62; let blackH = whiteH * 0.60
+        let blackW = max(7.5, whiteW * 0.66)
+        let blackH = whiteH * 0.60
 
         return ZStack(alignment: .topLeading) {
-            ForEach(whiteNotes, id: \.self) { note in
-                TouchPianoKeyCell(
-                    note: note, isBlack: false, isPressed: piano.activeHeldNotes[note] != nil,
-                    isTarget: targets.contains(note), showLabel: Int(note) % 12 == 0 || whiteW >= 36,
-                    onDown: { piano.virtualNoteDown(note: note) }, onUp: { piano.virtualNoteUp(note: note) }
-                )
-                .frame(width: whiteW - 1.5, height: whiteH)
-                .offset(x: CGFloat(whiteIndex[note] ?? 0) * whiteW)
-                .zIndex(1)
+            HStack(spacing: 1) {
+                ForEach(whiteNotes, id: \.self) { note in
+                    let pressed = piano.activeHeldNotes[note] != nil
+                    let targeted = targets.contains(note)
+                    let isAnchor = Int(note) % 12 == 0 || note == 21
+                    TouchPianoKeyCell(
+                        note: note, isBlack: false, isPressed: pressed, isTarget: targeted,
+                        showLabel: isAnchor || pressed || targeted || whiteW >= 34,
+                        isMiddleC: note == 60,
+                        onDown: { piano.virtualNoteDown(note: note) },
+                        onUp: { piano.virtualNoteUp(note: note) }
+                    )
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
             }
+            .frame(width: totalWidth, height: whiteH, alignment: .topLeading)
+            .zIndex(1)
+
             ForEach(blackNotes, id: \.self) { note in
                 if let leftIdx = whiteIndex[note - 1] {
+                    let pressed = piano.activeHeldNotes[note] != nil
+                    let targeted = targets.contains(note)
+                    let centerX = CGFloat(leftIdx + 1) * pitchStride - 0.5
                     TouchPianoKeyCell(
-                        note: note, isBlack: true, isPressed: piano.activeHeldNotes[note] != nil,
-                        isTarget: targets.contains(note), showLabel: blackW >= 24,
-                        onDown: { piano.virtualNoteDown(note: note) }, onUp: { piano.virtualNoteUp(note: note) }
+                        note: note, isBlack: true, isPressed: pressed, isTarget: targeted,
+                        showLabel: pressed || targeted || blackW >= 22,
+                        isMiddleC: false,
+                        onDown: { piano.virtualNoteDown(note: note) },
+                        onUp: { piano.virtualNoteUp(note: note) }
                     )
                     .frame(width: blackW, height: blackH)
-                    .offset(x: CGFloat(leftIdx + 1) * whiteW - (blackW * 0.5))
+                    .offset(x: centerX - (blackW * 0.5), y: 0)
                     .zIndex(2)
                 }
             }
         }
+        .frame(width: totalWidth, height: whiteH, alignment: .topLeading)
     }
 }
 
@@ -185,6 +153,7 @@ private struct TouchPianoKeyCell: View {
     let isPressed: Bool
     let isTarget: Bool
     let showLabel: Bool
+    let isMiddleC: Bool
     let onDown: () -> Void
     let onUp: () -> Void
 
@@ -195,7 +164,7 @@ private struct TouchPianoKeyCell: View {
             return isTarget ? AppllamaTokens.Semantic.positive : AppllamaTokens.Primitive.goldBrand
         }
         if isTarget {
-            return isBlack ? AppllamaTokens.Primitive.navyBrand : AppllamaTokens.Primitive.goldBrand.opacity(0.38)
+            return isBlack ? AppllamaTokens.Primitive.navyBrand : AppllamaTokens.Primitive.goldBrand.opacity(0.42)
         }
         return isBlack ? AppllamaTokens.Primitive.obsidian950 : Color.white
     }
@@ -206,24 +175,40 @@ private struct TouchPianoKeyCell: View {
     }
 
     var body: some View {
-        let radius: CGFloat = isBlack ? 5 : 7
+        let radius: CGFloat = isBlack ? 3.5 : 5.0
         let yOffset: CGFloat = isPressed ? (isBlack ? 2.5 : 4.0) : 0
         VStack(spacing: 1) {
             Spacer()
+            if isMiddleC && !isPressed {
+                Circle()
+                    .fill(AppllamaTokens.Primitive.navyBrand)
+                    .frame(width: 5, height: 5)
+            }
             if showLabel {
-                Text(PitchHelper.latin(note)).font(.system(size: isBlack ? 8 : 10, weight: .bold)).appllamaTabular()
+                Text(PitchHelper.latin(note))
+                    .font(.system(size: isBlack ? 7 : 9, weight: .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .appllamaTabular()
                 if !isBlack && Int(note) % 12 == 0 {
-                    Text(PitchHelper.solfege(note)).font(.system(size: 8, weight: .medium)).opacity(0.75)
+                    Text(PitchHelper.solfege(note))
+                        .font(.system(size: 7.5, weight: .medium))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .opacity(0.75)
                 }
             }
         }
-        .padding(.bottom, isBlack ? 5 : 7)
+        .padding(.bottom, isBlack ? 4 : 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(keyFill)
         .foregroundStyle(keyText)
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
-            .stroke(isTarget ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.hairline, lineWidth: isTarget ? 1.6 : 1.0))
+        .overlay(
+            RoundedRectangle(cornerRadius: radius, style: .continuous)
+                .stroke(isTarget ? AppllamaTokens.Primitive.goldBrand : Color.black.opacity(isBlack ? 0.45 : 0.16),
+                        lineWidth: isTarget ? 1.5 : 0.6)
+        )
         .offset(y: yOffset)
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { _ in if !fingerActive { fingerActive = true; onDown() } }
