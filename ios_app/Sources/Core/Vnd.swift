@@ -112,9 +112,3 @@ enum BankNotificationParser {
         return ParsedAlert(walletId: wallet, accountLast4: last4, signedAmount: signed, summary: String(text.prefix(140)))
     }
 }
-
-#if QA_WIRE
-let qaInput = FileHandle.standardInput.readDataToEndOfFile()
-let qaAmount = try JSONDecoder().decode(Vnd.self, from: qaInput)
-FileHandle.standardOutput.write(try JSONEncoder().encode(qaAmount))
-#endif

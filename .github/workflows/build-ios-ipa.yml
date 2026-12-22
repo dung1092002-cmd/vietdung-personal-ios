@@ -18,8 +18,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Ensure XcodeGen
-        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Ensure XcodeGen (Prebuilt Universal Binary)
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip -o /tmp/xcodegen.zip
+            unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-pkg
+            sudo bash /tmp/xcodegen-pkg/xcodegen/install.sh
+          fi
+          xcodegen --version
 
       - name: Generate Universal Xcode Project (iPhone + iPad)
         working-directory: ios_app
@@ -33,6 +39,7 @@ jobs:
             -scheme VietDung2 \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \

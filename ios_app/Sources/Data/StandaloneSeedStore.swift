@@ -26,7 +26,7 @@ final class StandaloneSeedStore: ObservableObject {
 
     func loadBundledSeed() async {
         screenState = .skeleton
-        let loaded: Result<(StandaloneSeedRoot, [SeedVocabWord], [String: SeedVocabWord]), Error> = await Task.detached(priority: .userInitiated) {
+        let loaded = await Task.detached(priority: .userInitiated) { () throws -> (StandaloneSeedRoot, [SeedVocabWord], [String: SeedVocabWord]) in
             guard let url = Bundle.main.url(forResource: "standalone_seed", withExtension: "json") else {
                 throw NSError(domain: "VietDung2", code: 404, userInfo: [NSLocalizedDescriptionKey: "Không tìm thấy gói học liệu offline standalone_seed.json."])
             }
@@ -44,8 +44,8 @@ final class StandaloneSeedStore: ObservableObject {
                 }
             }
             ordered.sort { $0.term.localizedCaseInsensitiveCompare($1.term) == .orderedAscending }
-            return .success((root, ordered, dictMap))
-        }.value
+            return (root, ordered, dictMap)
+        }.result
 
         switch loaded {
         case let .success((root, orderedWords, dictMap)):
