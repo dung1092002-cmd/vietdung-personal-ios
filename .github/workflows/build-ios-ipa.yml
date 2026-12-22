@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-15
+    runs-on: macos-15-intel-intel
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -67,18 +67,18 @@ jobs:
         working-directory: ios_app/dist
         run: |
           SHA_VAL=$(awk '{print $1}' VietDung2.ipa.sha256.txt)
-          NOTES="### Việt Dũng v2.1.0 — Bản Universal iPad & iPhone (Logo VD mới • Học tập Offline • Piano USB MIDI • Sổ Thu Chi Face ID)
-          - **Thiết bị hỗ trợ**: Universal iPhone & iPad (iOS / iPadOS 16.0+), tự động chuyển giao diện 2 cột trên iPad và 5 tab trên iPhone.
-          - **Logo mới**: Biểu tượng **VD** xanh - vàng sắc nét (1024x1024 RGB chuẩn Apple SpringBoard).
-          - **Học tập 100% Offline**: Đóng gói sẵn 360 ngày IELTS, 3.000+ từ Oxford có phát âm Cambridge trên cả iPad & iPhone, 39 bài báo song ngữ và 60 bài Piano hỗ trợ cáp USB Yamaha P-45B.
-          - **Thu chi & Ngân sách**: Khóa Face ID, tự động nhận biến động ngân hàng qua Phím tắt iOS, biểu đồ 7 ngày chuẩn UTC+7 và tiến độ ngân sách tháng.
+          NOTES="### Viá»‡t DÅ©ng v2.1.0 â€” Báº£n Universal iPad & iPhone (Logo VD má»›i â€¢ Há»c táº­p Offline â€¢ Piano USB MIDI â€¢ Sá»• Thu Chi Face ID)
+          - **Thiáº¿t bá»‹ há»— trá»£**: Universal iPhone & iPad (iOS / iPadOS 16.0+), tá»± Ä‘á»™ng chuyá»ƒn giao diá»‡n 2 cá»™t trĂªn iPad vĂ  5 tab trĂªn iPhone.
+          - **Logo má»›i**: Biá»ƒu tÆ°á»£ng **VD** xanh - vĂ ng sáº¯c nĂ©t (1024x1024 RGB chuáº©n Apple SpringBoard).
+          - **Há»c táº­p 100% Offline**: ÄĂ³ng gĂ³i sáºµn 360 ngĂ y IELTS, 3.000+ tá»« Oxford cĂ³ phĂ¡t Ă¢m Cambridge trĂªn cáº£ iPad & iPhone, 39 bĂ i bĂ¡o song ngá»¯ vĂ  60 bĂ i Piano há»— trá»£ cĂ¡p USB Yamaha P-45B.
+          - **Thu chi & NgĂ¢n sĂ¡ch**: KhĂ³a Face ID, tá»± Ä‘á»™ng nháº­n biáº¿n Ä‘á»™ng ngĂ¢n hĂ ng qua PhĂ­m táº¯t iOS, biá»ƒu Ä‘á»“ 7 ngĂ y chuáº©n UTC+7 vĂ  tiáº¿n Ä‘á»™ ngĂ¢n sĂ¡ch thĂ¡ng.
           - **SHA-256**: \`${SHA_VAL}\`"
 
           if gh release view v2.1.0 >/dev/null 2>&1; then
             gh release upload v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
-            gh release edit v2.1.0 --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" --notes "$NOTES"
+            gh release edit v2.1.0 --title "Viá»‡t DÅ©ng v2.1.0 Universal (iPad & iPhone .IPA)" --notes "$NOTES"
           else
             gh release create v2.1.0 VietDung2.ipa VietDung2.ipa.sha256.txt \
-              --title "Việt Dũng v2.1.0 Universal (iPad & iPhone .IPA)" \
+              --title "Viá»‡t DÅ©ng v2.1.0 Universal (iPad & iPhone .IPA)" \
               --notes "$NOTES"
           fi
