@@ -20,7 +20,7 @@ struct InteractiveGrandKeyboardView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var span: VirtualKeyboardSpan = .fourOctaves
-    @State private var baseOctaveMidi: UInt8 = 36 // C2..B5 default on iPad
+    @State private var baseOctaveMidi: UInt8 = 36
     @State private var autoFollow: Bool = true
     @State private var didInitSpan: Bool = false
 
@@ -35,6 +35,16 @@ struct InteractiveGrandKeyboardView: View {
         case .full88Keys:
             return 21...108
         }
+    }
+
+    private func headlineText(heldSorted: [UInt8], guidedTargets: Set<UInt8>) -> String {
+        if !heldSorted.isEmpty {
+            return "Đang nhấn: " + heldSorted.map(PitchHelper.bilingual).joined(separator: " + ")
+        }
+        if piano.guidedWaitMode && !guidedTargets.isEmpty {
+            return "Cần bấm: " + guidedTargets.sorted().map(PitchHelper.bilingual).joined(separator: " + ")
+        }
+        return "Đàn giả lập đồng bộ 1:1 — bấm phím trên P-45B hoặc chạm trực tiếp"
     }
 
     var body: some View {
@@ -60,14 +70,14 @@ struct InteractiveGrandKeyboardView: View {
             mini88KeyRadar(bounds: bounds, targets: guidedTargets)
 
             HStack {
-                Text(hudText(heldSorted: heldSorted, targets: guidedTargets))
+                Text(headlineText(heldSorted: heldSorted, guidedTargets: guidedTargets))
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(heldSorted.isEmpty ? .secondary : AppllamaTokens.Semantic.positive)
+                    .foregroundStyle(heldSorted.isEmpty ? Color.secondary : AppllamaTokens.Semantic.positive)
                     .lineLimit(1)
                 Spacer()
                 Text(piano.sustainPedalDown ? "Pedal: Vang" : "Pedal: Nhả")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(piano.sustainPedalDown ? AppllamaTokens.Semantic.positive : .secondary)
+                    .foregroundStyle(piano.sustainPedalDown ? AppllamaTokens.Semantic.positive : Color.secondary)
                     .appllamaTabular()
             }
 
@@ -98,27 +108,20 @@ struct InteractiveGrandKeyboardView: View {
             let cur = rangeBounds
             if n < cur.lowerBound || n > cur.upperBound {
                 let octStart = UInt8(max(24, Int(n / 12) * 12))
-                withAnimation(.easeOut(duration: 0.16)) {
-                    baseOctaveMidi = span == .twoOctaves ? min(84, octStart) : min(60, max(24, octStart > 12 ? octStart - 12 : octStart))
-                }
+                let nextBase: UInt8 = span == .twoOctaves ? min(84, octStart) : min(60, max(24, octStart > 12 ? octStart - 12 : octStart))
+                withAnimation(.easeOut(duration: 0.16)) { baseOctaveMidi = nextBase }
             }
         }
     }
 
-    private func hudText(heldSorted: [UInt8], targets: Set<UInt8>) -> String {
-        if !heldSorted.isEmpty {
-            return "Đang nhấn: " + heldSorted.map(PitchHelper.bilingual).joined(separator: " + ")
+    private func radarColor(note: UInt8, bounds: ClosedRange<UInt8>, targets: Set<UInt8>) -> Color {
+        if piano.activeHeldNotes[note] != nil || piano.activeHeldNotes[note + 1] != nil {
+            return AppllamaTokens.Semantic.positive
         }
-        if piano.guidedWaitMode && !targets.isEmpty {
-            return "Cần bấm: " + targets.sorted().map(PitchHelper.bilingual).joined(separator: " + ")
+        if targets.contains(note) || targets.contains(note + 1) {
+            return AppllamaTokens.Primitive.goldBrand
         }
-        return "Đàn giả lập đồng bộ 1:1 — bấm phím trên P-45B hoặc chạm trực tiếp"
-    }
-
-    private func radarColor(held: Bool, isTarget: Bool, inBounds: Bool) -> Color {
-        if held { return AppllamaTokens.Semantic.positive }
-        if isTarget { return AppllamaTokens.Primitive.goldBrand }
-        return inBounds ? AppllamaTokens.Semantic.surfaceElevated : AppllamaTokens.Semantic.surfaceSubtle
+        return bounds.contains(note) ? AppllamaTokens.Semantic.surfaceElevated : AppllamaTokens.Semantic.surfaceSubtle
     }
 
     private func mini88KeyRadar(bounds: ClosedRange<UInt8>, targets: Set<UInt8>) -> some View {
@@ -128,10 +131,7 @@ struct InteractiveGrandKeyboardView: View {
             Canvas { ctx, size in
                 for (i, note) in allWhites.enumerated() {
                     let rect = CGRect(x: CGFloat(i) * w, y: 0, width: max(1, w - 0.6), height: size.height)
-                    let held = piano.activeHeldNotes[note] != nil || piano.activeHeldNotes[note + 1] != nil
-                    let isTarget = targets.contains(note) || targets.contains(note + 1)
-                    let color = radarColor(held: held, isTarget: isTarget, inBounds: bounds.contains(note))
-                    ctx.fill(Path(rect), with: .color(color))
+                    ctx.fill(Path(rect), with: .color(radarColor(note: note, bounds: bounds, targets: targets)))
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -206,6 +206,8 @@ private struct TouchPianoKeyCell: View {
     }
 
     var body: some View {
+        let radius: CGFloat = isBlack ? 5 : 7
+        let yOffset: CGFloat = isPressed ? (isBlack ? 2.5 : 4.0) : 0
         VStack(spacing: 1) {
             Spacer()
             if showLabel {
@@ -219,10 +221,10 @@ private struct TouchPianoKeyCell: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(keyFill)
         .foregroundStyle(keyText)
-        .clipShape(RoundedRectangle(cornerRadius: isBlack ? 5 : 7, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: isBlack ? 5 : 7, style: .continuous)
+        .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: radius, style: .continuous)
             .stroke(isTarget ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.hairline, lineWidth: isTarget ? 1.6 : 1.0))
-        .offset(y: isPressed ? (isBlack ? 2.5 : 4.0) : 0)
+        .offset(y: yOffset)
         .gesture(DragGesture(minimumDistance: 0)
             .onChanged { _ in if !fingerActive { fingerActive = true; onDown() } }
             .onEnded { _ in if fingerActive { fingerActive = false; onUp() } })
