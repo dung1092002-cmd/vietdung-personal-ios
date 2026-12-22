@@ -49,22 +49,24 @@ final class MobileSyncClient: ObservableObject {
     private let bookmarkKey = "vd2.sync.folderBookmark"
 
     init() {
-        let ud = UserDefaults.standard
-        self.hostAddress = ud.string(forKey: "vd2.sync.host") ?? "https://192.168.1.10:5186"
-        self.deviceId = ud.string(forKey: "vd2.sync.deviceId") ?? "apple-vietdung"
-        self.accessToken = AppllamaKeychain.read(key: "pc_pair_token")
-        self.pairedServerIdentity = ud.string(forKey: "vd2.sync.serverIdentity")
-        if let name = ud.string(forKey: "vd2.sync.folderName"), !name.isEmpty {
-            self.selectedFolderName = name
-        }
-        if let server = pairedServerIdentity, accessToken != nil {
-            self.connectionStatus = "Đã nhớ phiên ghép 1 lần với \(server)."
-        }
-
         let cfg = URLSessionConfiguration.ephemeral
         cfg.timeoutIntervalForRequest = 6
         cfg.waitsForConnectivity = false
         self.session = URLSession(configuration: cfg)
+
+        let ud = UserDefaults.standard
+        let token = AppllamaKeychain.read(key: "pc_pair_token")
+        let server = ud.string(forKey: "vd2.sync.serverIdentity")
+        self.hostAddress = ud.string(forKey: "vd2.sync.host") ?? "https://192.168.1.10:5186"
+        self.deviceId = ud.string(forKey: "vd2.sync.deviceId") ?? "apple-vietdung"
+        self.accessToken = token
+        self.pairedServerIdentity = server
+        if let name = ud.string(forKey: "vd2.sync.folderName"), !name.isEmpty {
+            self.selectedFolderName = name
+        }
+        if let server = server, token != nil {
+            self.connectionStatus = "Đã nhớ phiên ghép 1 lần với \(server)."
+        }
     }
 
     var isPairedOnce: Bool {
