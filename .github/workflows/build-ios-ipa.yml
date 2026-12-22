@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ macos-26-intel, macos-15-intel, macos-26 ]
+        runner: [ xcode-27, macos-15, macos-26-intel, macos-15-intel, macos-26 ]
     runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout Repository
