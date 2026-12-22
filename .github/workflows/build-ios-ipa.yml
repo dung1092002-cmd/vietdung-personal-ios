@@ -13,7 +13,11 @@ permissions:
 
 jobs:
   build-ipa:
-    runs-on: macos-26-intel
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ macos-15-intel, macos-26-intel ]
+    runs-on: ${{ matrix.runner }}
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -64,7 +68,7 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VietDung2-Universal-iOS-iPadOS-IPA
+          name: VietDung2-Universal-IPA-${{ matrix.runner }}
           path: |
             ios_app/dist/VietDung2.ipa
             ios_app/dist/VietDung2.ipa.sha256.txt
