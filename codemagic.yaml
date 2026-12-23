@@ -1,0 +1,53 @@
+workflows:
+  vietdung2-universal-ipa:
+    name: Build VietDung2 Universal iOS & iPadOS IPA (M2 Fast)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+      cancel_previous_builds: true
+    scripts:
+      - name: Ensure XcodeGen (Prebuilt Universal Binary)
+        script: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.42.0/xcodegen.zip -o /tmp/xcodegen.zip
+            unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-pkg
+            sudo bash /tmp/xcodegen-pkg/xcodegen/install.sh
+          fi
+          xcodegen --version
+      - name: Generate Universal Xcode Project & Build Unsigned IPA
+        script: |
+          cd ios_app
+          xcodegen generate
+          xcodebuild \
+            -project VietDung2.xcodeproj \
+            -scheme VietDung2 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=YES \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            build
+          mkdir -p dist/Payload
+          cp -R build/Build/Products/Release-iphoneos/VietDung2.app dist/Payload/
+          cd dist
+          zip -r -9 -q VietDung2.ipa Payload
+          rm -rf Payload
+          shasum -a 256 VietDung2.ipa > VietDung2.ipa.sha256.txt
+          cat VietDung2.ipa.sha256.txt
+          ls -lh VietDung2.ipa
+    artifacts:
+      - ios_app/dist/VietDung2.ipa
+      - ios_app/dist/VietDung2.ipa.sha256.txt
