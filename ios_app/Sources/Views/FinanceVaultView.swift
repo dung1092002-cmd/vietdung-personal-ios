@@ -30,7 +30,7 @@ struct FinanceVaultView: View {
                             .appllamaCard(padding: AppllamaTokens.Space.s12)
                     }
                     walletOverviewBento(isRegular: isRegular)
-                    sevenDayExpenseChartCard
+                    FinanceDualBarChartCard(ledger: ledger, isRegular: isRegular)
                     pendingBankAlertsSection
                     budgetAndAutoBankSection
                     transactionHistorySection
@@ -111,36 +111,6 @@ struct FinanceVaultView: View {
                     }
                     .appllamaSubPanel()
                 }
-            }
-        }
-        .appllamaCard()
-    }
-
-    private var sevenDayExpenseChartCard: some View {
-        let series = ledger.lastSevenDaysExpenses()
-        let peak = max(1, series.map { max(0, $0.amount) }.max() ?? 1)
-        let hasRefundDay = series.contains { $0.amount < 0 }
-        return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            Label("Nhịp chi tiêu 7 ngày lịch UTC+7", systemImage: "chart.bar.xaxis")
-                .font(.subheadline.weight(.semibold))
-            HStack(alignment: .bottom, spacing: 10) {
-                ForEach(series, id: \.dayLabel) { pt in
-                    VStack(spacing: 6) {
-                        if pt.amount > 0 {
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .fill(AppllamaTokens.Semantic.accent)
-                                .frame(height: max(4, CGFloat(Double(pt.amount) / Double(peak)) * 76))
-                        } else {
-                            Rectangle().fill(AppllamaTokens.Semantic.hairline).frame(height: 1)
-                        }
-                        Text(pt.dayLabel).font(.caption2).foregroundStyle(.secondary).appllamaTabular()
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(height: 102, alignment: .bottom)
-            if hasRefundDay {
-                Text("Ngày có hoàn chi lớn hơn chi mới được ghi nhận chi ròng âm.").font(.caption2).foregroundStyle(.secondary)
             }
         }
         .appllamaCard()

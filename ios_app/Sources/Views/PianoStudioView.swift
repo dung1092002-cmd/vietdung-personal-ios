@@ -12,6 +12,7 @@ struct PianoStudioView: View {
     @State private var phaseFilter: Int = 0
     @State private var selectedLessonIdx: Int = 0
     @State private var shareTakeItem: PianoTakeRecord?
+    @State private var fallingCoverExercise: PianoExerciseSpec?
 
     var body: some View {
         let isRegular = sizeClass == .regular
@@ -25,25 +26,25 @@ struct PianoStudioView: View {
                 .padding(.horizontal, isRegular ? 14 : 12)
 
                 // Full-screen edge-to-edge 88-key Yamaha P-45B Grand Keyboard
-                InteractiveGrandKeyboardView(piano: piano)
-                    .padding(.horizontal, 6)
+                InteractiveGrandKeyboardView(piano: piano).padding(.horizontal, 6)
 
                 VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
                     guidedPracticeBar
-
                     Picker("Chuyên mục Piano", selection: $activeTab) {
-                        Text("Bản nhạc hay (12)").tag(0)
-                        Text("Giáo trình (60)").tag(1)
-                        Text("Lịch sử (\(piano.history.count))").tag(2)
-                        Text("Hướng dẫn").tag(3)
+                        Text("Bản nhạc (12)").tag(0)
+                        Text("Đọc sheet (5)").tag(1)
+                        Text("Giáo trình (60)").tag(2)
+                        Text("Lịch sử (\(piano.history.count))").tag(3)
+                        Text("Hướng dẫn").tag(4)
                     }
                     .pickerStyle(.segmented)
                     .onChange(of: activeTab) { _ in AppllamaHaptics.selection() }
 
                     switch activeTab {
                     case 0: featuredSongsSection(isRegular: isRegular)
-                    case 1: curriculumSection
-                    case 2: historySection
+                    case 1: PianoSheetReaderView(piano: piano, isRegular: isRegular) { fallingCoverExercise = $0 }
+                    case 2: curriculumSection
+                    case 3: historySection
                     default: usbAndAudioGuideSection
                     }
                 }
@@ -58,6 +59,9 @@ struct PianoStudioView: View {
         .safeAreaInset(edge: .bottom) { transportBottomBar }
         .sheet(item: $shareTakeItem) { take in
             PianoAiReviewSheet(take: take, ai: ai).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+        }
+        .fullScreenCover(item: $fallingCoverExercise) { spec in
+            FallingNotesFullScreenView(piano: piano, exercise: spec)
         }
     }
 
@@ -214,19 +218,21 @@ struct PianoStudioView: View {
     }
 
     private var usbAndAudioGuideSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Label("Kết nối Đàn Yamaha P-45B & Loa / Tai nghe Bluetooth", systemImage: "cable.connector").font(.headline)
-            Text("• Nghe tiếng gốc của đàn P-45B: Cắm cáp USB TO HOST vào iPad và chọn 'Âm thanh Đàn' — iPad không phát đè tiếng mà chỉ lún phím 1:1 theo tay đàn và truyền nhạc mẫu ra loa đàn.\n• Nghe qua Loa/Tai nghe Bluetooth hoặc cổng âm thanh kết nối: Chọn 'iPad / Bluetooth' rồi bấm 'Chọn loa / BT' ở góc phải thẻ Âm thanh.")
+            Text("• Nghe tiếng gốc của đàn P-45B: Cắm cáp USB TO HOST vào iPad và chọn 'Âm thanh Đàn' — iPad không phát đè tiếng mà chỉ lún phím 1:1 theo tay đàn và truyền nhạc mẫu ra loa đàn.\n• Nghe qua Loa/Tai nghe Bluetooth: Chọn 'iPad / Bluetooth' rồi bấm 'Chọn loa / BT' ở góc phải thẻ Âm thanh.")
                 .font(.subheadline).foregroundStyle(.secondary)
             Button("Quét lại cổng USB MIDI & Thiết bị âm thanh") { midi.refreshSources(); piano.synth.refreshRouteInfo() }.buttonStyle(.borderedProminent)
-        }
-        .appllamaCard()
+        }.appllamaCard()
     }
 
     private var transportBottomBar: some View {
         HStack(spacing: AppllamaTokens.Space.s12) {
             Button { piano.toggleSongDemo() } label: {
-                Label(piano.isPlayingDemo ? "Dừng mẫu" : "Nghe cả bài", systemImage: piano.isPlayingDemo ? "stop.circle.fill" : "play.circle.fill")
+                Label(piano.isPlayingDemo ? "Dừng mẫu" : "Nghe mẫu", systemImage: piano.isPlayingDemo ? "stop.circle.fill" : "play.circle.fill")
+            }.buttonStyle(.bordered).fixedSize()
+            Button { fallingCoverExercise = piano.selectedExercise } label: {
+                Label("Thác nốt", systemImage: "sparkles.tv.fill")
             }.buttonStyle(.bordered).fixedSize()
             Stepper("\(piano.bpm) BPM", value: $piano.bpm, in: 40...180, step: 4).font(.caption.weight(.semibold)).appllamaTabular()
             Spacer(minLength: 4)

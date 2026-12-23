@@ -2,11 +2,21 @@ name: Build VietDung2 Universal iOS & iPadOS IPA
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
-    paths:
-      - "ios_app/**"
-      - ".github/workflows/build-ios-ipa.yml"
+    inputs:
+      publish_release:
+        description: "Publish to GitHub Release (keep false for artifact-only build; v2.2.1 is write-protected)"
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: "Target release tag when publish_release is true (must NOT be v2.2.1)"
+        required: false
+        default: "v2.3.0"
+        type: string
+
+concurrency:
+  group: vietdung2-ios-ipa-build
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -14,6 +24,7 @@ permissions:
 jobs:
   build-ipa:
     runs-on: macos-26-intel
+    timeout-minutes: 20
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -70,24 +81,23 @@ jobs:
             ios_app/dist/VietDung2.ipa.sha256.txt
           retention-days: 90
 
-      - name: Publish Direct Download Release (v2.2.0)
+      - name: Optional Guarded Release Publish (Never overwrites v2.2.1)
+        if: ${{ inputs.publish_release == true }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_TAG: ${{ inputs.release_tag }}
         working-directory: ios_app/dist
         run: |
+          if [ -z "$TARGET_TAG" ] || [ "$TARGET_TAG" = "v2.2.1" ]; then
+            echo "ERROR: Release tag v2.2.1 is write-protected to preserve baseline Piano 2.2.1 IPA."
+            exit 1
+          fi
           SHA_VAL=$(awk '{print $1}' VietDung2.ipa.sha256.txt)
-          NOTES="### Việt Dũng v2.2.0 — Nâng Cấp Phòng Đàn Piano iPad & iPhone (Đa Âm 24 Giọng • Tăng Âm Trầm • Bluetooth/Loa Đàn • Đàn Giả Lập 88 Phím & 12 Bản Nhạc)
-          - **Nguồn phát linh hoạt**: Chuyển 1 chạm giữa \`Âm thanh Đàn P-45B\` (tắt tiếng đè từ iPad, truyền nhạc mẫu qua USB MIDI Out ra loa đàn), \`iPad / Bluetooth / Thiết bị kết nối\` (chọn trực tiếp qua nút chọn loa hệ thống \`AVRoutePickerView\`) và \`Im lặng\`.
-          - **Triệt tiêu 100% tiếng lụp bụp & Tái tạo âm trầm**: Bộ tổng hợp thời gian thực 24 giọng (\`AVAudioEngine\` 44.1 kHz) kèm đường bao ADSR mượt và bù họa âm trầm \`A0–G3\` nghe rõ trên cả loa iPad lẫn loa Bluetooth.
-          - **Đàn giả lập 88 phím đồng bộ 1:1**: Bấm phím nào trên đàn thật thì phím tương ứng trên iPad lún và sáng theo tức thì, hỗ trợ Pedal vang và tự trượt theo tay đàn.
-          - **12 Bản nhạc nổi tiếng đỡ chán**: *Ode to Joy, Twinkle, Jingle Bells, Happy Birthday, Für Elise, Canon in D, Auld Lang Syne, Minuet in G, River Flows in You, Mariage d'Amour, Greensleeves, Nocturne Chopin* kèm chế độ **Nghe cả bài chạy phím** và **Tập từng bước (đợi bấm đúng phím)**.
-          - **SHA-256**: \`${SHA_VAL}\`"
-
-          if gh release view v2.2.1 >/dev/null 2>&1; then
-            gh release upload v2.2.1 VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
-            gh release edit v2.2.1 --title "Việt Dũng v2.2.1 Universal (Đàn 88 Phím Full Màn Hình • Đa Âm • Bluetooth & 12 Bản Nhạc .IPA)" --notes "$NOTES"
+          NOTES="Việt Dũng ${TARGET_TAG} Universal iOS/iPadOS IPA • SHA-256: \`${SHA_VAL}\`"
+          if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
+            gh release upload "$TARGET_TAG" VietDung2.ipa VietDung2.ipa.sha256.txt --clobber
           else
-            gh release create v2.2.1 VietDung2.ipa VietDung2.ipa.sha256.txt \
-              --title "Việt Dũng v2.2.1 Universal (Đàn 88 Phím Full Màn Hình • Đa Âm • Bluetooth & 12 Bản Nhạc .IPA)" \
+            gh release create "$TARGET_TAG" VietDung2.ipa VietDung2.ipa.sha256.txt \
+              --title "Việt Dũng ${TARGET_TAG} Universal (.IPA)" \
               --notes "$NOTES"
           fi

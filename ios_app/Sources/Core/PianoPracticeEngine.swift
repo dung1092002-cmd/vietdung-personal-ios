@@ -172,6 +172,9 @@ final class PianoPracticeEngine: ObservableObject {
         }
     }
 
+    func emitPreviewSoundOn(note: UInt8, velocity: UInt8) { emitSoundOn(note: note, velocity: velocity, fromPhysicalMIDI: false) }
+    func emitPreviewSoundOff(note: UInt8) { emitSoundOff(note: note, fromPhysicalMIDI: false) }
+
     private func emitSoundOn(note: UInt8, velocity: UInt8, fromPhysicalMIDI: Bool) {
         switch audioMode {
         case .silentPractice: return

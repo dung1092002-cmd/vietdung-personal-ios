@@ -36,6 +36,7 @@ struct SyncAndSecurityView: View {
         let isRegular = sizeClass == .regular
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
+                AppUpdateSettingsCard { prepareExportBundle() }
                 syncStatusCard
                 multiDeviceDriveSyncCard
                 pcOneTimePairingCard
@@ -47,7 +48,7 @@ struct SyncAndSecurityView: View {
             await sync.syncAll(ledger: ledger, study: study)
         }
         .background(AppllamaTokens.Semantic.canvas)
-        .navigationTitle("Đồng bộ & Bảo mật")
+        .navigationTitle("Cài đặt & Đồng bộ")
         .navigationBarTitleDisplayMode(.large)
         .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { res in
             if case let .success(url) = res {

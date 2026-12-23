@@ -1,0 +1,28 @@
+# Paths OpenEZ should not index. Same syntax as .gitignore; edit freely.
+# Already skipped without listing: .gitignore matches, hidden directories,
+# node_modules, dist, build, coverage, target, lock files, and common secret
+# files (.env, keys, credentials). Re-include one with a ! line, e.g.
+# !docker-compose.yml
+# Keep files indexed but rank them lower in results with a ~ line, e.g.
+# ~tests/fixtures/
+
+# Vendored dependencies
+vendor/
+venv/
+Pods/
+bower_components/
+
+# Build output and generated code
+out/
+obj/
+*.min.js
+*.min.css
+*.pb.go
+*_pb2.py
+*.generated.*
+
+# Test snapshots
+__snapshots__/
+
+# Archived agent plans describe superseded designs
+docs/agent-devkit/changes/archive/

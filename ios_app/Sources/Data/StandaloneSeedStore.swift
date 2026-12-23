@@ -77,27 +77,59 @@ final class StandaloneSeedStore: ObservableObject {
 
     func toggleMasteredWord(_ term: String) {
         let key = term.lowercased()
-        if progress.masteredTerms.contains(key) { progress.masteredTerms.remove(key) }
-        else { progress.masteredTerms.insert(key) }
+        let today = MobileLedgerStore.currentVietnamBookDay()
+        if progress.masteredTerms.contains(key) {
+            progress.masteredTerms.remove(key)
+            progress.dailyActivity[today]?.masteredWords.remove(key)
+        } else {
+            progress.masteredTerms.insert(key)
+            var rec = progress.dailyActivity[today] ?? StudyDayActivityRecord()
+            rec.masteredWords.insert(key)
+            progress.dailyActivity[today] = rec
+        }
         AppllamaHaptics.selection()
         saveProgress()
     }
 
     func markEnglishDayComplete(_ day: Int) {
         progress.completedEnglishDays.insert(day)
+        let today = MobileLedgerStore.currentVietnamBookDay()
+        var rec = progress.dailyActivity[today] ?? StudyDayActivityRecord()
+        rec.englishDays.insert(day)
+        progress.dailyActivity[today] = rec
         AppllamaHaptics.success()
         saveProgress()
     }
 
     func togglePianoLessonComplete(_ day: Int) {
-        if progress.completedPianoDays.contains(day) { progress.completedPianoDays.remove(day) }
-        else { progress.completedPianoDays.insert(day) }
+        let today = MobileLedgerStore.currentVietnamBookDay()
+        if progress.completedPianoDays.contains(day) {
+            progress.completedPianoDays.remove(day)
+            progress.dailyActivity[today]?.pianoLessons.remove(day)
+        } else {
+            progress.completedPianoDays.insert(day)
+            var rec = progress.dailyActivity[today] ?? StudyDayActivityRecord()
+            rec.pianoLessons.insert(day)
+            progress.dailyActivity[today] = rec
+        }
         AppllamaHaptics.success()
         saveProgress()
     }
 
     func saveEssayDraft(day: Int, text: String) {
         progress.savedEssays[day] = text
+        if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            let today = MobileLedgerStore.currentVietnamBookDay()
+            var rec = progress.dailyActivity[today] ?? StudyDayActivityRecord()
+            rec.essayDays.insert(day)
+            progress.dailyActivity[today] = rec
+        }
+        saveProgress()
+    }
+
+    func updateDailyGoalTarget(_ target: Int?) {
+        progress.dailyGoalTarget = (target ?? 0) > 0 ? target : nil
+        AppllamaHaptics.selection()
         saveProgress()
     }
 
@@ -136,6 +168,14 @@ final class StandaloneSeedStore: ObservableObject {
         progress.masteredTerms.formUnion(incoming.masteredTerms)
         for (k, v) in incoming.savedEssays where (progress.savedEssays[k] ?? "").count < v.count {
             progress.savedEssays[k] = v
+        }
+        for (dayKey, incomingRec) in incoming.dailyActivity {
+            var cur = progress.dailyActivity[dayKey] ?? StudyDayActivityRecord()
+            cur.formUnion(incomingRec)
+            progress.dailyActivity[dayKey] = cur
+        }
+        if progress.dailyGoalTarget == nil, let t = incoming.dailyGoalTarget, t > 0 {
+            progress.dailyGoalTarget = t
         }
         progress.currentDay = max(progress.currentDay, incoming.currentDay)
         saveProgress()

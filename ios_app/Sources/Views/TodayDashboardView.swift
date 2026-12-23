@@ -24,6 +24,8 @@ struct TodayDashboardView: View {
                     onAction: { openSection(.english) }
                 )
 
+                StudyActivityChartCard(study: study, pianoTakes: piano.history)
+
                 let columns = isRegular
                     ? [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
                     : [GridItem(.flexible())]

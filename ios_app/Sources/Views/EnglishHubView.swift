@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EnglishHubView: View {
     @ObservedObject var study: StandaloneSeedStore
+    @ObservedObject var piano: PianoPracticeEngine
     @ObservedObject var ai: IndependentAiClient
     let openDictionary: () -> Void
 
@@ -27,6 +28,7 @@ struct EnglishHubView: View {
                         Task { await study.loadBundledSeed() }
                     }
                 default:
+                    StudyActivityChartCard(study: study, pianoTakes: piano.history)
                     dayHeaderBar
                     Picker("Chế độ học", selection: $mode) {
                         Text("Từ vựng").tag(0)

@@ -68,30 +68,25 @@ final class MobileLedgerStore: ObservableObject {
     }
 
     var totalIncomeVnd: Int64 {
-        let inc = entries.filter { $0.kind == "income" }.compactMap { Vnd(canonical: $0.amountVnd)?.value }.reduce(0, +)
-        let revNeg = entries.filter { $0.kind == "reversal" }.compactMap { Vnd(canonical: $0.amountVnd)?.value }.filter { $0 < 0 }.reduce(0, +)
-        return max(0, inc + revNeg)
+        var seen = Set<String>()
+        var sum: Int64 = 0
+        for e in entries where e.status == "posted" && !e.entryId.isEmpty && seen.insert(e.entryId).inserted {
+            guard let v = Vnd(canonical: e.amountVnd)?.value else { continue }
+            if e.kind == "income" && v > 0 { sum += v }
+            else if e.kind == "reversal" && v < 0 { sum += v }
+        }
+        return max(0, sum)
     }
 
     var totalExpenseVnd: Int64 {
-        let exp = entries.filter { $0.kind == "expense" }.compactMap { Vnd(canonical: $0.amountVnd)?.value }.map { abs($0) }.reduce(0, +)
-        let revPos = entries.filter { $0.kind == "reversal" }.compactMap { Vnd(canonical: $0.amountVnd)?.value }.filter { $0 > 0 }.reduce(0, +)
-        return max(0, exp - revPos)
-    }
-
-    func lastSevenDaysExpenses() -> [(dayLabel: String, amount: Int64)] {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 7 * 3600)!
-        let now = Date()
-        return (0..<7).reversed().map { offset in
-            let d = cal.date(byAdding: .day, value: -offset, to: now) ?? now
-            let key = Self.currentVietnamBookDay(d)
-            let exp = entries.filter { $0.bookDay == key && $0.kind == "expense" }
-                .compactMap { Vnd(canonical: $0.amountVnd)?.value }.map { abs($0) }.reduce(0, +)
-            let refund = entries.filter { $0.bookDay == key && $0.kind == "reversal" }
-                .compactMap { Vnd(canonical: $0.amountVnd)?.value }.filter { $0 > 0 }.reduce(0, +)
-            return (String(key.suffix(5)), exp - refund)
+        var seen = Set<String>()
+        var sum: Int64 = 0
+        for e in entries where e.status == "posted" && !e.entryId.isEmpty && seen.insert(e.entryId).inserted {
+            guard let v = Vnd(canonical: e.amountVnd)?.value else { continue }
+            if e.kind == "expense" && v < 0 { sum += abs(v) }
+            else if e.kind == "reversal" && v > 0 { sum -= v }
         }
+        return max(0, sum)
     }
 
     func monthlyNetExpenseSummary(month: String) -> (netSpent: Int64, crossPeriodRefund: Int64) {

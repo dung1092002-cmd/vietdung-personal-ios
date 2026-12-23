@@ -17,7 +17,7 @@ enum VietDungSection: Int, CaseIterable, Identifiable {
         case .dictionary: return "Từ điển"
         case .piano: return "Piano"
         case .finance: return "Thu chi"
-        case .sync: return "Đồng bộ"
+        case .sync: return "Cài đặt"
         }
     }
 
@@ -157,7 +157,7 @@ struct AdaptiveRootShellView: View {
             TodayDashboardView(study: study, piano: piano, midi: midi, ledger: ledger, sync: sync,
                                openSection: { activeSection = $0 }, openCommand: { showCommandSheet = true })
         case .english:
-            EnglishHubView(study: study, ai: ai, openDictionary: { activeSection = .dictionary })
+            EnglishHubView(study: study, piano: piano, ai: ai, openDictionary: { activeSection = .dictionary })
         case .dictionary:
             DictionaryAndPapersView(study: study)
         case .piano:
