@@ -12,7 +12,7 @@ struct PianoStudioView: View {
     @State private var phaseFilter: Int = 0
     @State private var selectedLessonIdx: Int = 0
     @State private var shareTakeItem: PianoTakeRecord?
-    @State private var fallingCoverExercise: PianoExerciseSpec?
+    @State private var fallingCoverTarget: FallingNotesLaunchTarget?
 
     var body: some View {
         let isRegular = sizeClass == .regular
@@ -42,7 +42,7 @@ struct PianoStudioView: View {
 
                     switch activeTab {
                     case 0: featuredSongsSection(isRegular: isRegular)
-                    case 1: PianoSheetReaderView(piano: piano, isRegular: isRegular) { fallingCoverExercise = $0 }
+                    case 1: PianoSheetReaderView(piano: piano, isRegular: isRegular) { sc, startM in fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: startM) }
                     case 2: curriculumSection
                     case 3: historySection
                     default: usbAndAudioGuideSection
@@ -60,8 +60,8 @@ struct PianoStudioView: View {
         .sheet(item: $shareTakeItem) { take in
             PianoAiReviewSheet(take: take, ai: ai).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
-        .fullScreenCover(item: $fallingCoverExercise) { spec in
-            FallingNotesFullScreenView(piano: piano, exercise: spec)
+        .fullScreenCover(item: $fallingCoverTarget) { target in
+            FallingNotesFullScreenView(piano: piano, score: target.score, initialMeasure: target.startMeasure)
         }
     }
 
@@ -231,7 +231,7 @@ struct PianoStudioView: View {
             Button { piano.toggleSongDemo() } label: {
                 Label(piano.isPlayingDemo ? "Dừng mẫu" : "Nghe mẫu", systemImage: piano.isPlayingDemo ? "stop.circle.fill" : "play.circle.fill")
             }.buttonStyle(.bordered).fixedSize()
-            Button { fallingCoverExercise = piano.selectedExercise } label: {
+            Button { fallingCoverTarget = FallingNotesLaunchTarget(score: MusicXmlScoreParser.fromSimpleExercise(piano.selectedExercise), startMeasure: 1) } label: {
                 Label("Thác nốt", systemImage: "sparkles.tv.fill")
             }.buttonStyle(.bordered).fixedSize()
             Stepper("\(piano.bpm) BPM", value: $piano.bpm, in: 40...180, step: 4).font(.caption.weight(.semibold)).appllamaTabular()

@@ -2,11 +2,13 @@ import SwiftUI
 
 struct FallingNotesFullScreenView: View {
     @ObservedObject var piano: PianoPracticeEngine
-    let exercise: PianoExerciseSpec
+    let score: CompiledPianoScore
+    let initialMeasure: Int
     @Environment(\.dismiss) private var dismiss
 
     @State private var isPlaying: Bool = false
     @State private var waitMode: Bool = false
+    @State private var usePedal: Bool = true
     @State private var handFilter: FallingHandFilter = .both
     @State private var speedScale: Double = 1.0
     @State private var playheadSec: Double = -0.9
@@ -14,13 +16,15 @@ struct FallingNotesFullScreenView: View {
     @State private var triggeredIds: Set<Int> = []
     @State private var activeAutoNotes: Set<UInt8> = []
     @State private var satisfiedWaitNotes: Set<UInt8> = []
+    @State private var nextPedalIdx: Int = 0
+    @State private var currentMeasure: Int = 1
 
     private let lookaheadSec: Double = 3.6
     private let keyBounds: ClosedRange<UInt8> = 21...108
 
     var body: some View {
-        let bars = WaterfallTimelineGeometry.buildBars(exercise: exercise, handFilter: handFilter, speedScale: speedScale)
-        let totalSec = (bars.map { $0.startSec + $0.durationSec }.max() ?? 1.0) + 1.2
+        let bars = WaterfallTimelineGeometry.buildBars(score: score, handFilter: handFilter)
+        let totalSec = score.totalSec + 1.4
 
         ZStack {
             LinearGradient(
@@ -38,9 +42,9 @@ struct FallingNotesFullScreenView: View {
                     let fallH = max(120, h - topBarH - keyH)
 
                     VStack(spacing: 0) {
-                        topControlStrip
+                        topControlStrip(bars: bars)
                             .frame(height: topBarH)
-                            .padding(.horizontal, 14)
+                            .padding(.horizontal, 12)
 
                         waterfallCanvas(bars: bars, height: fallH)
                             .frame(width: w, height: fallH)
@@ -57,7 +61,7 @@ struct FallingNotesFullScreenView: View {
         .onAppear {
             guard keyBounds.count == 88 else { return }
             piano.stopAllPlaybackAndNotes()
-            restartFromTop(autoStart: true)
+            seekMeasure(initialMeasure, bars: bars, autoStart: true)
         }
         .onDisappear { stopAndSilence() }
         .onChange(of: piano.activeHeldNotes) { held in
@@ -66,49 +70,52 @@ struct FallingNotesFullScreenView: View {
         }
     }
 
-    private var topControlStrip: some View {
-        HStack(spacing: 10) {
+    private func topControlStrip(bars: [WaterfallNoteBar]) -> some View {
+        HStack(spacing: 8) {
             Button { stopAndSilence(); dismiss() } label: {
                 Label("Thoát", systemImage: "arrow.down.right.and.arrow.up.left").font(.caption.weight(.semibold))
-            }
-            .buttonStyle(.bordered).tint(AppllamaTokens.Primitive.goldBrand)
+            }.buttonStyle(.bordered).tint(AppllamaTokens.Primitive.goldBrand)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text(exercise.title).font(.subheadline.weight(.bold)).foregroundStyle(.white).lineLimit(1)
-                Text(waitMode ? "Đợi phím: Bấm đúng phím sáng ở vạch đàn để rơi tiếp" : "Thác nốt mẫu • Vàng: Tay phải • Bạc: Tay trái")
-                    .font(.caption2).foregroundStyle(AppllamaTokens.Primitive.goldBrand)
+                Text(score.title).font(.caption.weight(.bold)).foregroundStyle(.white).lineLimit(1)
+                Text(waitMode ? "Đợi phím: bấm đúng phím sáng để rơi tiếp" : "Ô \(currentMeasure)/\(score.totalMeasures) • Vàng: Phải • Bạc: Trái")
+                    .font(.caption2).foregroundStyle(AppllamaTokens.Primitive.goldBrand).appllamaTabular()
             }
-            Spacer(minLength: 6)
+            Spacer(minLength: 4)
+
+            Button { seekMeasure(currentMeasure - 1, bars: bars, autoStart: isPlaying) } label: {
+                Image(systemName: "backward.frame.fill")
+            }.buttonStyle(.bordered).tint(.white)
+
+            Button { seekMeasure(currentMeasure + 1, bars: bars, autoStart: isPlaying) } label: {
+                Image(systemName: "forward.frame.fill")
+            }.buttonStyle(.bordered).tint(.white)
 
             Picker("Tay", selection: $handFilter) {
                 ForEach(FallingHandFilter.allCases) { f in Text(f.rawValue).tag(f) }
-            }
-            .pickerStyle(.menu).tint(AppllamaTokens.Primitive.goldBrand)
+            }.pickerStyle(.menu).tint(AppllamaTokens.Primitive.goldBrand)
 
             Menu {
                 ForEach([0.5, 0.75, 1.0, 1.25], id: \.self) { s in
-                    Button("\(Int(s * 100))% (\(Int(Double(exercise.defaultBpm) * s)) BPM)") {
-                        speedScale = s; restartFromTop(autoStart: isPlaying)
-                    }
+                    Button("\(Int(s * 100))% (\(Int(score.baseBpm * s)) BPM)") { speedScale = s }
                 }
             } label: {
                 Text("\(Int(speedScale * 100))%").font(.caption.weight(.bold)).appllamaTabular()
-                    .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(AppllamaTokens.Primitive.obsidian800).foregroundStyle(.white)
-                    .clipShape(Capsule(style: .continuous))
+                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .background(AppllamaTokens.Primitive.obsidian800).foregroundStyle(.white).clipShape(Capsule(style: .continuous))
             }
 
-            Toggle("Đợi phím", isOn: $waitMode)
-                .toggleStyle(.button).font(.caption.weight(.semibold))
-                .tint(AppllamaTokens.Primitive.goldBrand)
+            Toggle("Pedal", isOn: $usePedal)
+                .toggleStyle(.button).font(.caption2.weight(.semibold)).tint(AppllamaTokens.Primitive.goldBrand)
+                .onChange(of: usePedal) { on in if !on { piano.emitPreviewSustainPedal(false) } }
 
-            Button { restartFromTop(autoStart: true) } label: { Image(systemName: "backward.end.fill") }
-                .buttonStyle(.bordered).tint(.white)
+            Toggle("Đợi", isOn: $waitMode)
+                .toggleStyle(.button).font(.caption2.weight(.semibold)).tint(AppllamaTokens.Primitive.goldBrand)
 
             Button {
                 if isPlaying { stopAndSilence() } else { lastTickDate = Date(); isPlaying = true }
             } label: {
-                Label(isPlaying ? "Tạm dừng" : "Chạy thác nốt", systemImage: isPlaying ? "pause.fill" : "play.fill")
+                Label(isPlaying ? "Dừng" : "Chạy", systemImage: isPlaying ? "pause.fill" : "play.fill")
                     .font(.caption.weight(.bold))
             }
             .buttonStyle(.borderedProminent)
@@ -119,15 +126,6 @@ struct FallingNotesFullScreenView: View {
 
     private func waterfallCanvas(bars: [WaterfallNoteBar], height: CGFloat) -> some View {
         Canvas { ctx, size in
-            for i in 1...3 {
-                var wave = Path()
-                let baseY = size.height * CGFloat(i) * 0.26
-                wave.move(to: CGPoint(x: 0, y: baseY))
-                wave.addCurve(to: CGPoint(x: size.width, y: baseY - 14),
-                              control1: CGPoint(x: size.width * 0.33, y: baseY - 28),
-                              control2: CGPoint(x: size.width * 0.66, y: baseY + 24))
-                ctx.stroke(wave, with: .color(AppllamaTokens.Primitive.goldBrand.opacity(0.11)), lineWidth: 1)
-            }
             let pxPerSec = size.height / CGFloat(lookaheadSec)
             for bar in bars {
                 let dtStart = bar.startSec - playheadSec
@@ -140,69 +138,78 @@ struct FallingNotesFullScreenView: View {
                 let rect = CGRect(x: nx, y: bottomY - barH, width: nw, height: barH)
                 let fill = bar.isRightHand ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Primitive.stone100
                 ctx.fill(Path(roundedRect: rect, cornerRadius: min(7, nw * 0.45)), with: .color(fill.opacity(0.92)))
-                let label = Text(PitchHelper.latin(bar.note).filter { !$0.isNumber })
-                    .font(.system(size: min(11, max(7.5, nw * 0.52)), weight: .bold))
-                    .foregroundColor(AppllamaTokens.Primitive.obsidian950)
-                ctx.draw(label, at: CGPoint(x: rect.midX, y: max(rect.minY + 8, rect.maxY - 9)))
+                if nw >= 8 {
+                    let label = Text(PitchHelper.latin(bar.note).filter { !$0.isNumber })
+                        .font(.system(size: min(11, max(7.5, nw * 0.52)), weight: .bold))
+                        .foregroundColor(AppllamaTokens.Primitive.obsidian950)
+                    ctx.draw(label, at: CGPoint(x: rect.midX, y: max(rect.minY + 8, rect.maxY - 9)))
+                }
             }
             ctx.fill(Path(CGRect(x: 0, y: size.height - 3, width: size.width, height: 3)),
-                     with: .color(AppllamaTokens.Primitive.goldBrand.opacity(0.68)))
+                     with: .color(AppllamaTokens.Primitive.goldBrand.opacity(0.72)))
         }
     }
 
     private func advanceTimeline(now: Date, bars: [WaterfallNoteBar], totalSec: Double) {
         guard isPlaying else { return }
-        let dt = min(0.08, max(0.0, now.timeIntervalSince(lastTickDate ?? now)))
+        let dt = min(0.08, max(0.0, now.timeIntervalSince(lastTickDate ?? now))) * speedScale
         lastTickDate = now
         let targetSec = playheadSec + dt
 
         if waitMode {
             let blocking = bars.filter { !triggeredIds.contains($0.id) && $0.startSec <= targetSec }
-            let requiredNotes = Set(blocking.map(\.note))
-            if !requiredNotes.isEmpty && !satisfiedWaitNotes.isSuperset(of: requiredNotes) {
+            let required = Set(blocking.map(\.note))
+            if !required.isEmpty && !satisfiedWaitNotes.isSuperset(of: required) {
                 playheadSec = blocking.map(\.startSec).min() ?? playheadSec
                 return
             }
-            if !requiredNotes.isEmpty {
-                for b in blocking { triggeredIds.insert(b.id) }
-                satisfiedWaitNotes.subtract(requiredNotes)
-            }
+            for b in blocking { triggeredIds.insert(b.id) }
+            satisfiedWaitNotes.subtract(required)
             playheadSec = targetSec
         } else {
             playheadSec = targetSec
+            if usePedal {
+                while nextPedalIdx < score.pedals.count && score.pedals[nextPedalIdx].sec <= playheadSec {
+                    piano.emitPreviewSustainPedal(score.pedals[nextPedalIdx].down)
+                    nextPedalIdx += 1
+                }
+            }
             for b in bars where !triggeredIds.contains(b.id) && b.startSec <= playheadSec {
                 triggeredIds.insert(b.id)
                 activeAutoNotes.insert(b.note)
-                piano.emitPreviewSoundOn(note: b.note, velocity: b.isRightHand ? 92 : 76)
+                piano.emitPreviewSoundOn(note: b.note, velocity: b.velocity)
             }
             for n in Array(activeAutoNotes) {
-                let stillOn = bars.contains { $0.note == n && playheadSec >= $0.startSec && playheadSec <= ($0.startSec + $0.durationSec) }
-                if !stillOn {
-                    activeAutoNotes.remove(n)
-                    piano.emitPreviewSoundOff(note: n)
-                }
+                let held = bars.contains { $0.note == n && playheadSec >= $0.startSec && playheadSec <= ($0.startSec + $0.durationSec) }
+                if !held { activeAutoNotes.remove(n); piano.emitPreviewSoundOff(note: n) }
             }
         }
-        if playheadSec >= totalSec { restartFromTop(autoStart: false) }
+        if let m = score.measures.first(where: { playheadSec >= $0.startSec && playheadSec < $0.endSec }) {
+            currentMeasure = m.measureNumber
+        }
+        if playheadSec >= totalSec { seekMeasure(1, bars: bars, autoStart: false) }
     }
 
-    private func restartFromTop(autoStart: Bool) {
+    private func seekMeasure(_ targetM: Int, bars: [WaterfallNoteBar], autoStart: Bool) {
         silenceAutoNotes()
-        triggeredIds.removeAll()
-        satisfiedWaitNotes.removeAll()
-        playheadSec = -0.9
-        lastTickDate = Date()
-        isPlaying = autoStart
+        triggeredIds.removeAll(); satisfiedWaitNotes.removeAll()
+        let m = score.measures.first(where: { $0.measureNumber == targetM })
+            ?? (targetM <= 1 ? score.measures.first : score.measures.last)
+        currentMeasure = m?.measureNumber ?? 1
+        let startS = m?.startSec ?? 0
+        playheadSec = startS - 0.9
+        for b in bars where b.startSec < startS - 0.005 { triggeredIds.insert(b.id) }
+        nextPedalIdx = 0
+        while nextPedalIdx < score.pedals.count && score.pedals[nextPedalIdx].sec < startS - 0.005 { nextPedalIdx += 1 }
+        lastTickDate = Date(); isPlaying = autoStart
     }
 
-    private func stopAndSilence() {
-        isPlaying = false
-        silenceAutoNotes()
-    }
+    private func stopAndSilence() { isPlaying = false; silenceAutoNotes() }
 
     private func silenceAutoNotes() {
         for n in activeAutoNotes { piano.emitPreviewSoundOff(note: n) }
         activeAutoNotes.removeAll()
+        piano.emitPreviewSustainPedal(false)
         piano.stopAllPlaybackAndNotes()
     }
 }

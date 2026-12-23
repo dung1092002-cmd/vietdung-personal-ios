@@ -7,38 +7,38 @@ enum FallingHandFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+struct FallingNotesLaunchTarget: Identifiable {
+    let id = UUID()
+    let score: CompiledPianoScore
+    let startMeasure: Int
+}
+
 struct WaterfallNoteBar: Identifiable {
     let id: Int
     let note: UInt8
     let isRightHand: Bool
     let startSec: Double
     let durationSec: Double
+    let velocity: UInt8
 }
 
 enum WaterfallTimelineGeometry {
     static let keyBounds: ClosedRange<UInt8> = 21...108
 
-    static func buildBars(exercise: PianoExerciseSpec, handFilter: FallingHandFilter, speedScale: Double) -> [WaterfallNoteBar] {
-        let effBpm = max(25.0, Double(exercise.defaultBpm) * speedScale)
-        let secPerBeat = 60.0 / effBpm
-        var cursor: Double = 0.0
+    static func buildBars(score: CompiledPianoScore, handFilter: FallingHandFilter) -> [WaterfallNoteBar] {
         var bars: [WaterfallNoteBar] = []
-        var uid = 0
-        for step in exercise.steps {
-            let dur = max(0.18, step.beats * secPerBeat * 0.88)
-            if handFilter != .leftOnly {
-                for n in step.rightHand where keyBounds.contains(n) {
-                    uid += 1
-                    bars.append(WaterfallNoteBar(id: uid, note: n, isRightHand: true, startSec: cursor, durationSec: dur))
-                }
-            }
-            if handFilter != .rightOnly {
-                for n in step.leftHand where keyBounds.contains(n) {
-                    uid += 1
-                    bars.append(WaterfallNoteBar(id: uid, note: n, isRightHand: false, startSec: cursor, durationSec: dur))
-                }
-            }
-            cursor += max(0.20, step.beats * secPerBeat)
+        bars.reserveCapacity(score.events.count)
+        for ev in score.events where keyBounds.contains(ev.midiNote) {
+            if handFilter == .rightOnly && !ev.isRightHand { continue }
+            if handFilter == .leftOnly && ev.isRightHand { continue }
+            bars.append(WaterfallNoteBar(
+                id: ev.id,
+                note: ev.midiNote,
+                isRightHand: ev.isRightHand,
+                startSec: ev.startSec,
+                durationSec: max(0.08, ev.durationSec),
+                velocity: ev.velocity
+            ))
         }
         return bars
     }

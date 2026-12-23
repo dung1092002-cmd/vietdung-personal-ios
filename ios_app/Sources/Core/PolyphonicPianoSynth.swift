@@ -31,7 +31,7 @@ final class PolyphonicPianoSynth: ObservableObject {
     @Published private(set) var activeRouteName: String = "Loa thiết bị"
     @Published private(set) var isBluetoothRoute: Bool = false
 
-    private static let voiceCapacity = 24
+    private static let voiceCapacity = 48
     private static let sampleRate: Double = 44_100.0
     private let lockPtr: UnsafeMutablePointer<os_unfair_lock_s>
     private let voicesPtr: UnsafeMutablePointer<PolyVoiceSlot>

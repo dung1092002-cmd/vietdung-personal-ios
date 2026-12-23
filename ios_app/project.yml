@@ -30,6 +30,9 @@ targets:
       - path: Sources/Resources/SheetPages
         type: folder
         buildPhase: resources
+      - path: Sources/Resources/Scores
+        type: folder
+        buildPhase: resources
     info:
       path: Sources/Info.plist
       properties:

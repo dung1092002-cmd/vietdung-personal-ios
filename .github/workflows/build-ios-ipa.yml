@@ -13,6 +13,11 @@ on:
         required: false
         default: "v2.3.0"
         type: string
+      runner_os:
+        description: "macOS runner label (e.g. macos-15 or macos-26-intel)"
+        required: false
+        default: "macos-15"
+        type: string
 
 concurrency:
   group: vietdung2-ios-ipa-build
@@ -23,12 +28,8 @@ permissions:
 
 jobs:
   build-ipa:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ macos-15, macos-15-intel, macos-26, macos-26-intel ]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    runs-on: ${{ inputs.runner_os || 'macos-15' }}
+    timeout-minutes: 45
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -79,7 +80,7 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: VietDung2-Universal-iOS-iPadOS-IPA-${{ matrix.os }}
+          name: VietDung2-Universal-iOS-iPadOS-IPA
           path: |
             ios_app/dist/VietDung2.ipa
             ios_app/dist/VietDung2.ipa.sha256.txt

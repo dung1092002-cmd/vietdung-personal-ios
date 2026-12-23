@@ -174,6 +174,8 @@ final class PianoPracticeEngine: ObservableObject {
 
     func emitPreviewSoundOn(note: UInt8, velocity: UInt8) { emitSoundOn(note: note, velocity: velocity, fromPhysicalMIDI: false) }
     func emitPreviewSoundOff(note: UInt8) { emitSoundOff(note: note, fromPhysicalMIDI: false) }
+    func emitPreviewSustainPedal(_ down: Bool) { sustainPedalDown = down; synth.setSustainPedal(down); if audioMode == .hardwarePianoOnly { midiOut?.sendSustainPedal(down) } }
+    func setPreviewVisualNote(_ note: UInt8, velocity: UInt8?) { if let v = velocity { activeHeldNotes[note] = v; lastPressedNote = note } else { activeHeldNotes.removeValue(forKey: note) } }
 
     private func emitSoundOn(note: UInt8, velocity: UInt8, fromPhysicalMIDI: Bool) {
         switch audioMode {

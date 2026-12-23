@@ -100,6 +100,10 @@ final class CoreMIDIService: ObservableObject {
         sendShortMessage(0xB0 | (channel & 0x0F), 123, 0)
     }
 
+    func sendSustainPedal(_ down: Bool, channel: UInt8 = 0) {
+        sendShortMessage(0xB0 | (channel & 0x0F), 64, down ? 127 : 0)
+    }
+
     private func sendShortMessage(_ b0: UInt8, _ b1: UInt8, _ b2: UInt8) {
         #if canImport(CoreMIDI)
         guard outputPort != 0, !destinationEndpoints.isEmpty else { return }
