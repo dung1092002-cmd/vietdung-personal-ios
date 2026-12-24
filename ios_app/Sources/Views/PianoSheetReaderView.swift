@@ -6,7 +6,7 @@ struct PianoSheetReaderView: View {
     var contentRevision: Int = 0
     let openFallingFullScreen: (CompiledPianoScore, Int) -> Void
 
-    @StateObject private var scorePlayer = ExpressiveScorePlayer()
+    @ObservedObject private var scorePlayer = ExpressiveScorePlayer.shared
     @State private var selectedEntryIdx: Int = 0
     @State private var isFullMode: Bool = true
     @State private var showRawCompare: Bool = false
@@ -50,7 +50,6 @@ struct PianoSheetReaderView: View {
                 selectedPage = m.page
             }
         }
-        .onDisappear { scorePlayer.stop() }
     }
 
     private var scoreSelectorStrip: some View {

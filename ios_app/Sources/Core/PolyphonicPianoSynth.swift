@@ -31,6 +31,8 @@ final class PolyphonicPianoSynth: ObservableObject {
 
     private static let voiceCapacity = 48
     private static let sampleRate: Double = 44_100.0
+    private static var sharedHpIn: Float = 0
+    private static var sharedHpOut: Float = 0
     private let lockPtr: UnsafeMutablePointer<os_unfair_lock_s>
     private let voicesPtr: UnsafeMutablePointer<PolyVoiceSlot>
     private let pedalPtr: UnsafeMutablePointer<Bool>
@@ -75,18 +77,27 @@ final class PolyphonicPianoSynth: ObservableObject {
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             guard let firstBuf = abl.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             let frames = Int(frameCount)
+            let hpAlpha: Float = 0.9954 // ~32 Hz sub-bass block
             os_unfair_lock_lock(lPtr)
-            let headroomMult: Float = hPtr.pointee ? 0.75 : 1.0
+            let clean = hPtr.pointee
+            let ceiling: Float = clean ? 0.7071 : 0.94 // -3.0 dBFS True-Peak headroom
             var smoothG = gPtr.pointee
+            var hpIn = Self.sharedHpIn
+            var hpOut = Self.sharedHpOut
             for f in 0..<frames {
-                var sum: Float = 0
-                for idx in 0..<cap where vPtr[idx].active { sum += Self.stepVoice(&vPtr[idx]) }
-                let raw = sum * 0.24
+                var sum: Float = 0; var active = 0
+                for idx in 0..<cap where vPtr[idx].active { active &+= 1; sum += Self.stepVoice(&vPtr[idx]) }
+                let polyScale: Float = active > 4 ? (1.0 / (1.0 + 0.055 * Float(active - 4))) : 1.0
+                var raw = sum * 0.23 * polyScale
+                if clean {
+                    let h = hpAlpha * (hpOut + raw - hpIn); hpIn = raw; hpOut = h; raw = h
+                }
                 let peak = abs(raw)
-                let target: Float = peak > 0.94 ? (0.94 / peak) : 1.0
-                if target < smoothG { smoothG = target } else { smoothG += (target - smoothG) * 0.0007 }
-                firstBuf[f] = max(-1.0, min(1.0, raw * smoothG * headroomMult))
+                let target: Float = peak > 0.72 ? (0.72 / peak) : 1.0
+                smoothG = target < smoothG ? (smoothG + (target - smoothG) * 0.18) : (smoothG + (target - smoothG) * 0.00035)
+                firstBuf[f] = ceiling * tanhf((raw * smoothG) / ceiling)
             }
+            Self.sharedHpIn = hpIn; Self.sharedHpOut = hpOut
             gPtr.pointee = smoothG
             os_unfair_lock_unlock(lPtr)
             if abl.count > 1 {
@@ -110,7 +121,8 @@ final class PolyphonicPianoSynth: ObservableObject {
     private func configureSessionOnce() {
         #if canImport(AVFoundation) && !os(macOS)
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        let mix = UserDefaults.standard.bool(forKey: "vd2.audio.mixWithOthers")
+        try? session.setCategory(.playback, mode: .default, options: mix ? [.mixWithOthers] : [])
         try? session.setPreferredSampleRate(Self.sampleRate)
         try? session.setPreferredIOBufferDuration(0.0058)
         try? session.setActive(true)

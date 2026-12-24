@@ -1,0 +1,36 @@
+{
+  "name": "Việt Dũng App Source",
+  "identifier": "com.vietdung.personal.source",
+  "subtitle": "Nguồn cập nhật không dây 1 chạm qua SideStore / AltStore (giữ nguyên dữ liệu).",
+  "sourceURL": "https://raw.githubusercontent.com/dung1092002-cmd/vietdung-personal-ios/main/sidestore-source.json",
+  "apps": [
+    {
+      "name": "Việt Dũng",
+      "bundleIdentifier": "com.vietdung.personal.v2",
+      "developerName": "VietDung Personal",
+      "subtitle": "Tiếng Anh • Piano 88 phím • Nhạc Sạch Chống Rè • Sổ Thu Chi",
+      "localizedDescription": "Ứng dụng cá nhân chạy nền ổn định, trình phát nhạc Sạch chống rè (A/B) cho Sony WF-1000XM5 / WH-XB910N, 5 bản Full MusicXML + 20 trang SMuFL và cập nhật không dây giữ nguyên dữ liệu.",
+      "iconURL": "https://raw.githubusercontent.com/dung1092002-cmd/vietdung-personal-ios/main/ios_app/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
+      "tintColor": "#C5A059",
+      "versions": [
+        {
+          "version": "2.4.0",
+          "buildVersion": "240",
+          "date": "2026-12-24",
+          "localizedDescription": "v2.4.0 (build 240): Chạy nền (UIBackgroundModes audio) + điều khiển Màn hình khóa & tai nghe; Trình phát nhạc Sạch chống rè A/B (nhúng sẵn bài mẫu Không Đáng); nâng DSP Piano 32 Hz HPF & Soft-Limiter -3 dBFS; khóa chạm tai trái Sony WF-1000XM5; cập nhật không dây 1 chạm SideStore.",
+          "downloadURL": "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.4.0/VietDung2.ipa",
+          "size": 28500000,
+          "minOSVersion": "16.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSFaceIDUsageDescription": "Mở khóa bảo mật Sổ thu chi cá nhân Việt Dũng bằng Face ID.",
+          "NSLocalNetworkUsageDescription": "Kết nối mạng nội bộ LAN / Tailscale để đồng bộ dữ liệu hai chiều với máy tính của bạn."
+        }
+      }
+    }
+  ],
+  "news": []
+}

@@ -33,6 +33,9 @@ targets:
       - path: Sources/Resources/Scores
         type: folder
         buildPhase: resources
+      - path: Sources/Resources/Music
+        type: folder
+        buildPhase: resources
     info:
       path: Sources/Info.plist
       properties:
@@ -56,6 +59,8 @@ targets:
         NSLocalNetworkUsageDescription: "Kết nối mạng nội bộ LAN / Tailscale để đồng bộ dữ liệu hai chiều với máy tính của bạn."
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
+        UIBackgroundModes:
+          - audio
         CFBundleURLTypes:
           - CFBundleURLName: com.vietdung.v2.webhook
             CFBundleURLSchemes:
@@ -71,3 +76,5 @@ targets:
       - framework: AVFoundation.framework
       - framework: AVKit.framework
       - framework: Security.framework
+      - framework: MediaPlayer.framework
+      - framework: CoreMedia.framework

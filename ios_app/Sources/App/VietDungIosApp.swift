@@ -100,7 +100,9 @@ struct AdaptiveRootShellView: View {
             setIdleTimerDisabled(nextPhase == .active)
             if nextPhase != .active {
                 ledger.lockImmediately()
-                piano.stopAllPlaybackAndNotes()
+                if !piano.isPlayingDemo && !ExpressiveScorePlayer.shared.isPlaying && !IOSCleanMusicPlayer.shared.isPlaying {
+                    piano.stopAllPlaybackAndNotes()
+                }
                 if piano.armed { piano.finishTake(interrupted: true) }
             }
         }

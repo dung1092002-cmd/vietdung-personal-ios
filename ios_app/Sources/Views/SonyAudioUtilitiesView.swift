@@ -24,6 +24,8 @@ struct SonyAudioUtilitiesView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
                     routeBannerCard
+                    IOSCleanMusicCardView()
+                    SonyTouchLockCardView()
                     pianoHighKeyAbCard
                     sonyNvramGrid(useTwoCols: useTwoCols)
                     iosChecklistAndAncCard

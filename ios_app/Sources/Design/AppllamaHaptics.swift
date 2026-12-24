@@ -59,8 +59,11 @@ final class AppllamaSpeechService: ObservableObject {
         guard !trimmed.isEmpty else { return }
         #if canImport(AVFoundation)
         #if !os(macOS)
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
-        try? AVAudioSession.sharedInstance().setActive(true)
+        BackgroundAudioCoordinator.shared.configurePlaybackSession(spoken: true)
+        BackgroundAudioCoordinator.shared.publishNowPlaying(
+            title: "Đọc phát âm Tiếng Anh", subtitle: "Việt Dũng • Cambridge TTS",
+            duration: 0, elapsed: 0, isPlaying: true
+        )
         #endif
         if synthesizer.isSpeaking {
             synthesizer.stopSpeaking(at: .immediate)
