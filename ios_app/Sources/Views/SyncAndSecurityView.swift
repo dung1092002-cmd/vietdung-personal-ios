@@ -18,7 +18,10 @@ struct SyncAndSecurityView: View {
     @ObservedObject var ledger: MobileLedgerStore
     @ObservedObject var study: StandaloneSeedStore
     @ObservedObject var ai: IndependentAiClient
+    var openUtilities: (() -> Void)? = nil
 
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
+    @AppStorage("vd2.settings.keepScreenAwake") private var keepScreenAwake: Bool = true
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var pinInput: String = ""
     @State private var spkiInput: String = ""
@@ -33,6 +36,7 @@ struct SyncAndSecurityView: View {
         let isRegular = sizeClass == .regular
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
+                displayAndAwakeCard
                 AppUpdateSettingsCard { prepareExportBundle() }
                 ContentUpdateCardView(study: study)
                 syncStatusCard
@@ -48,48 +52,37 @@ struct SyncAndSecurityView: View {
         .background(AppllamaTokens.Semantic.canvas)
         .navigationTitle("Cài đặt & Đồng bộ")
         .navigationBarTitleDisplayMode(.large)
-        .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { res in
-            if case let .success(url) = res {
-                sync.bindSyncFolder(url: url, ledger: ledger, study: study)
-            }
-        }
-        .fileImporter(isPresented: $showJsonImporter, allowedContentTypes: [.json]) { res in
-            if case let .success(url) = res { importPortableBundle(from: url) }
-        }
-        .fileExporter(isPresented: $showJsonExporter, document: exportDocument, contentType: .json, defaultFilename: "vietdung-sync-v2.json") { res in
-            if case .success = res {
-                fileNotice = "Đã xuất tệp đồng bộ an toàn lên ổ bạn chọn (Google Drive / iCloud)."
-                AppllamaHaptics.success()
-            }
-        }
+        .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { if case let .success(u) = $0 { sync.bindSyncFolder(url: u, ledger: ledger, study: study) } }
+        .fileImporter(isPresented: $showJsonImporter, allowedContentTypes: [.json]) { if case let .success(u) = $0 { importPortableBundle(from: u) } }
+        .fileExporter(isPresented: $showJsonExporter, document: exportDocument, contentType: .json, defaultFilename: "vietdung-sync-v2.json") { if case .success = $0 { fileNotice = "Đã xuất tệp đồng bộ an toàn lên ổ bạn chọn (Google Drive / iCloud)."; AppllamaHaptics.success() } }
         .confirmationDialog("Hủy ghép đôi 1 lần với máy tính này?", isPresented: $confirmRevoke, titleVisibility: .visible) {
             Button("Thu hồi phiên ghép PC", role: .destructive) { sync.revokeLocalPairing() }
             Button("Giữ nguyên", role: .cancel) {}
         }
     }
 
+    private var displayAndAwakeCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Giao diện & Giữ sáng màn hình", systemImage: "sun.max.fill").font(.headline)
+            Picker("Chế độ màu", selection: $themeMode) {
+                Text("Theo máy").tag("system")
+                Text("Nền sáng").tag("light")
+                Text("Nền tối").tag("dark")
+            }.pickerStyle(.segmented)
+            Toggle("Giữ màn hình luôn sáng khi mở app", isOn: $keepScreenAwake).font(.subheadline)
+            if let openUtilities {
+                Button { openUtilities() } label: { Label("Mở mục Tiện ích", systemImage: "slider.horizontal.3").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
+            }
+        }.appllamaCard(padding: AppllamaTokens.Space.s12)
+    }
+
     private var syncStatusCard: some View {
         VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            HStack {
-                Label("Trạng thái Đồng bộ 3 Thiết bị (PC • iPhone • iPad)", systemImage: "arrow.triangle.2.circlepath.circle.fill")
-                    .font(.headline)
-                Spacer()
-                if sync.isSyncing { ProgressView() }
-            }
+            Text("Trạng thái Đồng bộ 3 Thiết bị").font(.headline)
             Text(sync.connectionStatus).font(.subheadline).foregroundStyle(.secondary)
             HStack {
-                Button {
-                    Task { await sync.syncAll(ledger: ledger, study: study) }
-                } label: {
-                    Label("Đồng bộ ngay", systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(sync.isSyncing)
-
-                Button("Kiểm tra PC") {
-                    Task { await sync.probePC() }
-                }
-                .buttonStyle(.bordered)
+                Button { Task { await sync.syncAll(ledger: ledger, study: study) } } label: { Label("Đồng bộ ngay", systemImage: "arrow.clockwise") }.buttonStyle(.borderedProminent).disabled(sync.isSyncing)
+                Button("Kiểm tra PC") { Task { await sync.probePC() } }.buttonStyle(.bordered)
             }
         }
         .appllamaCard()

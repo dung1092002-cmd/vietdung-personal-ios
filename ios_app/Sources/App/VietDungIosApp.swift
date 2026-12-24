@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -26,7 +27,7 @@ enum VietDungSection: Int, CaseIterable, Identifiable {
         case .dictionary: return selected ? "character.book.closed.fill" : "character.book.closed"
         case .piano: return "pianokeys.inverse"
         case .finance: return selected ? "chart.bar.doc.horizontal.fill" : "chart.bar.doc.horizontal"
-        case .sync: return selected ? "checkmark.shield.fill" : "checkmark.shield"
+        case .sync: return selected ? "gearshape.fill" : "gearshape"
         case .utilities: return "slider.horizontal.3"
         }
     }
@@ -46,9 +47,7 @@ struct VietDungIosApp: App {
             AdaptiveRootShellView(study: study, ai: ai, midi: midi, piano: piano, ledger: ledger, sync: sync)
                 .onAppear {
                     piano.midiOut = midi
-                    midi.onEvent = { [weak piano] ev in
-                        Task { @MainActor in piano?.handleMIDIEvent(ev) }
-                    }
+                    midi.onEvent = { [weak piano] ev in Task { @MainActor in piano?.handleMIDIEvent(ev) } }
                     midi.onDisconnect = { [weak piano] in
                         Task { @MainActor in
                             piano?.stopAllPlaybackAndNotes()
@@ -69,6 +68,8 @@ struct AdaptiveRootShellView: View {
     @ObservedObject var ledger: MobileLedgerStore
     @ObservedObject var sync: MobileSyncClient
 
+    @AppStorage("vd2.settings.keepScreenAwake") private var keepScreenAwake: Bool = true
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     @State private var activeSection: VietDungSection = .today
@@ -76,28 +77,35 @@ struct AdaptiveRootShellView: View {
     @State private var splitVisibility: NavigationSplitViewVisibility = .all
 
     private static let compactTabs: [VietDungSection] = [.today, .english, .piano, .finance, .sync]
+    private let keepAwakeTimer = Timer.publish(every: 25, on: .main, in: .common).autoconnect()
+
+    private var resolvedColorScheme: ColorScheme? {
+        switch themeMode {
+        case "light": return .light
+        case "dark": return .dark
+        default: return nil
+        }
+    }
 
     var body: some View {
         GeometryReader { geo in
             let useWideSplit = sizeClass == .regular && geo.size.width >= 860 && geo.size.width > geo.size.height
             Group {
-                if useWideSplit {
-                    ipadSplitShell
-                } else {
-                    portraitTabShell
-                }
+                if useWideSplit { ipadSplitShell } else { portraitTabShell }
             }
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .background(AppllamaTokens.Semantic.canvas.ignoresSafeArea())
+        .preferredColorScheme(resolvedColorScheme)
         .sheet(isPresented: $showCommandSheet) {
             QuickCommandSheet(activeSection: $activeSection, study: study)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .onAppear { setIdleTimerDisabled(true) }
+        .onAppear { applyKeepAwake() }
+        .onChange(of: keepScreenAwake) { _ in applyKeepAwake() }
         .onChange(of: scenePhase) { nextPhase in
-            setIdleTimerDisabled(nextPhase == .active)
+            applyKeepAwake(isActive: nextPhase == .active)
             if nextPhase != .active {
                 ledger.lockImmediately()
                 if !piano.isPlayingDemo && !ExpressiveScorePlayer.shared.isPlaying && !IOSCleanMusicPlayer.shared.isPlaying {
@@ -106,12 +114,22 @@ struct AdaptiveRootShellView: View {
                 if piano.armed { piano.finishTake(interrupted: true) }
             }
         }
+        .onReceive(keepAwakeTimer) { _ in applyKeepAwake() }
+        #if canImport(UIKit)
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            applyKeepAwake(isActive: true)
+        }
+        #endif
         .background(keyboardShortcutsBridge)
     }
 
-    private func setIdleTimerDisabled(_ disabled: Bool) {
+    private func applyKeepAwake(isActive: Bool? = nil) {
         #if canImport(UIKit)
-        UIApplication.shared.isIdleTimerDisabled = disabled
+        let active = isActive ?? (scenePhase == .active)
+        let wantAwake = keepScreenAwake && active
+        if UIApplication.shared.isIdleTimerDisabled != wantAwake {
+            UIApplication.shared.isIdleTimerDisabled = wantAwake
+        }
         #endif
     }
 
@@ -145,45 +163,19 @@ struct AdaptiveRootShellView: View {
 
     private var portraitTabShell: some View {
         let mappedTab: VietDungSection = activeSection == .dictionary ? .english : (activeSection == .utilities ? .sync : activeSection)
-        return VStack(spacing: 0) {
-            portraitTopSwitcher
-            TabView(selection: Binding(
-                get: { mappedTab },
-                set: { next in
-                    guard next != mappedTab else { return }
-                    AppllamaHaptics.selection(); activeSection = next
-                }
-            )) {
-                ForEach(Self.compactTabs) { tab in
-                    NavigationStack { destinationView(for: tabContent(for: tab)) }
-                        .tabItem { Label(tab.shortLabel, systemImage: tab.symbol(selected: mappedTab == tab)) }
-                        .tag(tab)
-                }
+        return TabView(selection: Binding(
+            get: { mappedTab },
+            set: { next in
+                guard next != mappedTab else { return }
+                AppllamaHaptics.selection(); activeSection = next
+            }
+        )) {
+            ForEach(Self.compactTabs) { tab in
+                NavigationStack { destinationView(for: tabContent(for: tab)) }
+                    .tabItem { Label(tab.shortLabel, systemImage: tab.symbol(selected: mappedTab == tab)) }
+                    .tag(tab)
             }
         }
-    }
-
-    private var portraitTopSwitcher: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(VietDungSection.allCases) { sec in
-                    let active = activeSection == sec
-                    Button { AppllamaHaptics.selection(); activeSection = sec } label: {
-                        Label(sec.shortLabel, systemImage: sec.symbol(selected: active))
-                            .font(.caption.weight(.semibold))
-                            .padding(.horizontal, 12).frame(minHeight: 36)
-                            .background(active ? AppllamaTokens.Semantic.accent : AppllamaTokens.Semantic.surfaceElevated)
-                            .foregroundStyle(active ? AppllamaTokens.Semantic.accentForeground : .primary)
-                            .clipShape(Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).stroke(AppllamaTokens.Semantic.hairline, lineWidth: AppllamaTokens.hairlineWidth))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(.horizontal, 12).padding(.vertical, 6)
-        }
-        .background(AppllamaTokens.Semantic.surfaceSubtle)
-        .overlay(alignment: .bottom) { Divider() }
     }
 
     private func tabContent(for tab: VietDungSection) -> VietDungSection {
@@ -207,7 +199,7 @@ struct AdaptiveRootShellView: View {
         case .finance:
             FinanceVaultView(ledger: ledger)
         case .sync:
-            SyncAndSecurityView(sync: sync, ledger: ledger, study: study, ai: ai)
+            SyncAndSecurityView(sync: sync, ledger: ledger, study: study, ai: ai, openUtilities: { activeSection = .utilities })
         case .utilities:
             SonyAudioUtilitiesView(synth: piano.synth, piano: piano)
         }
