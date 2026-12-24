@@ -1,13 +1,10 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum VietDungSection: Int, CaseIterable, Identifiable {
-    case today = 0
-    case english = 1
-    case dictionary = 2
-    case piano = 3
-    case finance = 4
-    case sync = 5
-
+    case today = 0, english = 1, dictionary = 2, piano = 3, finance = 4, sync = 5, utilities = 6
     var id: Int { rawValue }
 
     var shortLabel: String {
@@ -18,6 +15,7 @@ enum VietDungSection: Int, CaseIterable, Identifiable {
         case .piano: return "Piano"
         case .finance: return "Thu chi"
         case .sync: return "Cài đặt"
+        case .utilities: return "Tiện ích"
         }
     }
 
@@ -29,6 +27,7 @@ enum VietDungSection: Int, CaseIterable, Identifiable {
         case .piano: return "pianokeys.inverse"
         case .finance: return selected ? "chart.bar.doc.horizontal.fill" : "chart.bar.doc.horizontal"
         case .sync: return selected ? "checkmark.shield.fill" : "checkmark.shield"
+        case .utilities: return "slider.horizontal.3"
         }
     }
 }
@@ -57,9 +56,7 @@ struct VietDungIosApp: App {
                         }
                     }
                 }
-                .onOpenURL { url in
-                    _ = ledger.handleIncomingWebhookUrl(url)
-                }
+                .onOpenURL { url in _ = ledger.handleIncomingWebhookUrl(url) }
         }
     }
 }
@@ -74,19 +71,23 @@ struct AdaptiveRootShellView: View {
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
-
     @State private var activeSection: VietDungSection = .today
     @State private var showCommandSheet: Bool = false
+    @State private var splitVisibility: NavigationSplitViewVisibility = .all
 
     private static let compactTabs: [VietDungSection] = [.today, .english, .piano, .finance, .sync]
 
     var body: some View {
-        Group {
-            if sizeClass == .regular {
-                ipadSplitShell
-            } else {
-                iphoneTabShell
+        GeometryReader { geo in
+            let useWideSplit = sizeClass == .regular && geo.size.width >= 860 && geo.size.width > geo.size.height
+            Group {
+                if useWideSplit {
+                    ipadSplitShell
+                } else {
+                    portraitTabShell
+                }
             }
+            .frame(width: geo.size.width, height: geo.size.height)
         }
         .background(AppllamaTokens.Semantic.canvas.ignoresSafeArea())
         .sheet(isPresented: $showCommandSheet) {
@@ -94,7 +95,9 @@ struct AdaptiveRootShellView: View {
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
+        .onAppear { setIdleTimerDisabled(true) }
         .onChange(of: scenePhase) { nextPhase in
+            setIdleTimerDisabled(nextPhase == .active)
             if nextPhase != .active {
                 ledger.lockImmediately()
                 piano.stopAllPlaybackAndNotes()
@@ -104,12 +107,18 @@ struct AdaptiveRootShellView: View {
         .background(keyboardShortcutsBridge)
     }
 
+    private func setIdleTimerDisabled(_ disabled: Bool) {
+        #if canImport(UIKit)
+        UIApplication.shared.isIdleTimerDisabled = disabled
+        #endif
+    }
+
     private var ipadSplitShell: some View {
         let selectionBinding = Binding<VietDungSection?>(
             get: { activeSection },
             set: { if let next = $0 { activeSection = next } }
         )
-        return NavigationSplitView {
+        return NavigationSplitView(columnVisibility: $splitVisibility) {
             List(VietDungSection.allCases, selection: selectionBinding) { sec in
                 Label(sec.shortLabel, systemImage: sec.symbol(selected: activeSection == sec))
                     .symbolRenderingMode(.hierarchical)
@@ -118,36 +127,67 @@ struct AdaptiveRootShellView: View {
             .navigationTitle("Việt Dũng")
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Image("BrandLogo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 28, height: 28)
+                    Image("BrandLogo").resizable().scaledToFit().frame(width: 28, height: 28)
                         .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        AppllamaHaptics.selection()
-                        showCommandSheet = true
-                    } label: { Image(systemName: "command") }
-                    .accessibilityLabel("Bảng lệnh nhanh")
+                    Button { AppllamaHaptics.selection(); showCommandSheet = true } label: { Image(systemName: "command") }
+                        .accessibilityLabel("Bảng lệnh nhanh")
                 }
             }
         } detail: {
             NavigationStack { destinationView(for: activeSection) }
         }
+        .navigationSplitViewStyle(.balanced)
     }
 
-    private var iphoneTabShell: some View {
-        TabView(selection: Binding(
-            get: { activeSection == .dictionary ? .english : activeSection },
-            set: { AppllamaHaptics.selection(); activeSection = $0 }
-        )) {
-            ForEach(Self.compactTabs) { tab in
-                NavigationStack { destinationView(for: tab) }
-                    .tabItem { Label(tab.shortLabel, systemImage: tab.symbol(selected: activeSection == tab)) }
-                    .tag(tab)
+    private var portraitTabShell: some View {
+        let mappedTab: VietDungSection = activeSection == .dictionary ? .english : (activeSection == .utilities ? .sync : activeSection)
+        return VStack(spacing: 0) {
+            portraitTopSwitcher
+            TabView(selection: Binding(
+                get: { mappedTab },
+                set: { next in
+                    guard next != mappedTab else { return }
+                    AppllamaHaptics.selection(); activeSection = next
+                }
+            )) {
+                ForEach(Self.compactTabs) { tab in
+                    NavigationStack { destinationView(for: tabContent(for: tab)) }
+                        .tabItem { Label(tab.shortLabel, systemImage: tab.symbol(selected: mappedTab == tab)) }
+                        .tag(tab)
+                }
             }
         }
+    }
+
+    private var portraitTopSwitcher: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(VietDungSection.allCases) { sec in
+                    let active = activeSection == sec
+                    Button { AppllamaHaptics.selection(); activeSection = sec } label: {
+                        Label(sec.shortLabel, systemImage: sec.symbol(selected: active))
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12).frame(minHeight: 36)
+                            .background(active ? AppllamaTokens.Semantic.accent : AppllamaTokens.Semantic.surfaceElevated)
+                            .foregroundStyle(active ? AppllamaTokens.Semantic.accentForeground : .primary)
+                            .clipShape(Capsule(style: .continuous))
+                            .overlay(Capsule(style: .continuous).stroke(AppllamaTokens.Semantic.hairline, lineWidth: AppllamaTokens.hairlineWidth))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 12).padding(.vertical, 6)
+        }
+        .background(AppllamaTokens.Semantic.surfaceSubtle)
+        .overlay(alignment: .bottom) { Divider() }
+    }
+
+    private func tabContent(for tab: VietDungSection) -> VietDungSection {
+        if tab == .english && activeSection == .dictionary { return .dictionary }
+        if tab == .sync && activeSection == .utilities { return .utilities }
+        return tab
     }
 
     @ViewBuilder
@@ -166,6 +206,8 @@ struct AdaptiveRootShellView: View {
             FinanceVaultView(ledger: ledger)
         case .sync:
             SyncAndSecurityView(sync: sync, ledger: ledger, study: study, ai: ai)
+        case .utilities:
+            SonyAudioUtilitiesView(synth: piano.synth, piano: piano)
         }
     }
 
@@ -177,6 +219,8 @@ struct AdaptiveRootShellView: View {
             Button("") { activeSection = .dictionary }.keyboardShortcut("3", modifiers: .command)
             Button("") { activeSection = .piano }.keyboardShortcut("4", modifiers: .command)
             Button("") { activeSection = .finance }.keyboardShortcut("5", modifiers: .command)
+            Button("") { activeSection = .sync }.keyboardShortcut("6", modifiers: .command)
+            Button("") { activeSection = .utilities }.keyboardShortcut("7", modifiers: .command)
         }
         .frame(width: 0, height: 0).opacity(0).accessibilityHidden(true)
     }

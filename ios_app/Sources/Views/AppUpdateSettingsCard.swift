@@ -13,11 +13,11 @@ struct AppUpdateSettingsCard: View {
     @State private var statusBanner: String = ""
 
     private var appMarketingVersion: String {
-        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2.3.0"
+        (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "2.4.0"
     }
 
     private var appBuildNumber: String {
-        (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "230"
+        (Bundle.main.infoDictionary?["CFBundleVersion"] as? String) ?? "240"
     }
 
     private var appBundleIdentifier: String {

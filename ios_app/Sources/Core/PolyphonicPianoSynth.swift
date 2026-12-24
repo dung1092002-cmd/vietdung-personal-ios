@@ -5,37 +5,37 @@ import AVFoundation
 #endif
 
 private struct PolyVoiceSlot {
-    var active: Bool = false
-    var note: UInt8 = 60
-    var phase: Double = 0
-    var phaseInc: Double = 0
-    var velocityGain: Float = 0
-    var ageSamples: Int = 0
-    var decayFast: Float = 0.99985
-    var decaySlow: Float = 0.99996
-    var envFast: Float = 1
-    var envSlow: Float = 1
-    var releasing: Bool = false
-    var waitingForPedal: Bool = false
-    var releaseGain: Float = 1
-    var residualSample: Float = 0
-    var residualLeft: Int = 0
+    var active: Bool = false; var note: UInt8 = 60
+    var phase: Double = 0; var phaseInc: Double = 0; var velocityGain: Float = 0
+    var ageSamples: Int = 0; var decayFast: Float = 0.99985; var decaySlow: Float = 0.99996
+    var envFast: Float = 1; var envSlow: Float = 1
+    var releasing: Bool = false; var waitingForPedal: Bool = false; var releaseGain: Float = 1
+    var residualSample: Float = 0; var residualLeft: Int = 0
     var w1: Float = 0.6; var w2: Float = 0.3; var w3: Float = 0.18; var w4: Float = 0.1
     var w5: Float = 0.05; var w6: Float = 0.03; var w7: Float = 0.01; var w8: Float = 0
-    var hammerLeft: Int = 0
-    var lastOut: Float = 0
+    var h4: Float = 1.0; var h7: Float = 0.55
+    var hammerLeft: Int = 0; var lastOut: Float = 0
 }
 
-/// Real-time 24-voice polyphonic acoustic piano synthesizer (44.1 kHz, zero-pop ADSR, psychoacoustic bass boost).
+/// Real-time 48-voice polyphonic acoustic piano synthesizer (44.1 kHz, zero Nyquist aliasing <19.5 kHz, Bluetooth clean headroom).
 final class PolyphonicPianoSynth: ObservableObject {
     @Published private(set) var activeRouteName: String = "Loa thiết bị"
     @Published private(set) var isBluetoothRoute: Bool = false
+    @Published var bluetoothCleanHeadroom: Bool = true {
+        didSet {
+            os_unfair_lock_lock(lockPtr)
+            cleanHeadroomPtr.pointee = bluetoothCleanHeadroom
+            os_unfair_lock_unlock(lockPtr)
+        }
+    }
 
     private static let voiceCapacity = 48
     private static let sampleRate: Double = 44_100.0
     private let lockPtr: UnsafeMutablePointer<os_unfair_lock_s>
     private let voicesPtr: UnsafeMutablePointer<PolyVoiceSlot>
     private let pedalPtr: UnsafeMutablePointer<Bool>
+    private let cleanHeadroomPtr: UnsafeMutablePointer<Bool>
+    private let smoothGainPtr: UnsafeMutablePointer<Float>
 
     #if canImport(AVFoundation)
     private let engine = AVAudioEngine()
@@ -44,12 +44,11 @@ final class PolyphonicPianoSynth: ObservableObject {
     #endif
 
     init() {
-        lockPtr = UnsafeMutablePointer<os_unfair_lock_s>.allocate(capacity: 1)
-        lockPtr.initialize(to: os_unfair_lock_s())
-        voicesPtr = UnsafeMutablePointer<PolyVoiceSlot>.allocate(capacity: Self.voiceCapacity)
-        voicesPtr.initialize(repeating: PolyVoiceSlot(), count: Self.voiceCapacity)
-        pedalPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1)
-        pedalPtr.initialize(to: false)
+        lockPtr = UnsafeMutablePointer<os_unfair_lock_s>.allocate(capacity: 1); lockPtr.initialize(to: os_unfair_lock_s())
+        voicesPtr = UnsafeMutablePointer<PolyVoiceSlot>.allocate(capacity: Self.voiceCapacity); voicesPtr.initialize(repeating: PolyVoiceSlot(), count: Self.voiceCapacity)
+        pedalPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1); pedalPtr.initialize(to: false)
+        cleanHeadroomPtr = UnsafeMutablePointer<Bool>.allocate(capacity: 1); cleanHeadroomPtr.initialize(to: true)
+        smoothGainPtr = UnsafeMutablePointer<Float>.allocate(capacity: 1); smoothGainPtr.initialize(to: 1.0)
         setupAudioEngine()
     }
 
@@ -58,6 +57,8 @@ final class PolyphonicPianoSynth: ObservableObject {
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         engine.stop()
         #endif
+        smoothGainPtr.deinitialize(count: 1); smoothGainPtr.deallocate()
+        cleanHeadroomPtr.deinitialize(count: 1); cleanHeadroomPtr.deallocate()
         pedalPtr.deinitialize(count: 1); pedalPtr.deallocate()
         voicesPtr.deinitialize(count: Self.voiceCapacity); voicesPtr.deallocate()
         lockPtr.deinitialize(count: 1); lockPtr.deallocate()
@@ -68,17 +69,25 @@ final class PolyphonicPianoSynth: ObservableObject {
         configureSessionOnce()
         guard let format = AVAudioFormat(standardFormatWithSampleRate: Self.sampleRate, channels: 1) else { return }
         let lPtr = lockPtr; let vPtr = voicesPtr; let cap = Self.voiceCapacity
+        let hPtr = cleanHeadroomPtr; let gPtr = smoothGainPtr
 
         let node = AVAudioSourceNode(format: format) { _, _, frameCount, audioBufferList -> OSStatus in
             let abl = UnsafeMutableAudioBufferListPointer(audioBufferList)
             guard let firstBuf = abl.first?.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             let frames = Int(frameCount)
             os_unfair_lock_lock(lPtr)
+            let headroomMult: Float = hPtr.pointee ? 0.75 : 1.0
+            var smoothG = gPtr.pointee
             for f in 0..<frames {
                 var sum: Float = 0
                 for idx in 0..<cap where vPtr[idx].active { sum += Self.stepVoice(&vPtr[idx]) }
-                firstBuf[f] = Float(tanh(Double(sum * 0.24)))
+                let raw = sum * 0.24
+                let peak = abs(raw)
+                let target: Float = peak > 0.94 ? (0.94 / peak) : 1.0
+                if target < smoothG { smoothG = target } else { smoothG += (target - smoothG) * 0.0007 }
+                firstBuf[f] = max(-1.0, min(1.0, raw * smoothG * headroomMult))
             }
+            gPtr.pointee = smoothG
             os_unfair_lock_unlock(lPtr)
             if abl.count > 1 {
                 for ch in 1..<abl.count {
@@ -91,14 +100,9 @@ final class PolyphonicPianoSynth: ObservableObject {
         engine.attach(node)
         engine.connect(node, to: engine.mainMixerNode, format: format)
         startEngineIfNeeded()
-
         let nc = NotificationCenter.default
-        observers.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in
-            self?.refreshRouteInfo(); self?.startEngineIfNeeded()
-        })
-        observers.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
-            self?.startEngineIfNeeded()
-        })
+        observers.append(nc.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] _ in self?.refreshRouteInfo(); self?.startEngineIfNeeded() })
+        observers.append(nc.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in self?.startEngineIfNeeded() })
         refreshRouteInfo()
         #endif
     }
@@ -137,8 +141,7 @@ final class PolyphonicPianoSynth: ObservableObject {
         startEngineIfNeeded()
         let freq = 440.0 * pow(2.0, (Double(note) - 69.0) / 12.0)
         let normVel = pow(Float(velocity) / 127.0, 0.72)
-        let isDeepBass = note < 48
-        let isMidBass = note >= 48 && note < 60
+        let isDeepBass = note < 48; let isMidBass = note >= 48 && note < 60
         let bassGain: Float = isDeepBass ? 1.68 : (isMidBass ? 1.28 : 1.0)
 
         var slot = PolyVoiceSlot()
@@ -148,7 +151,6 @@ final class PolyphonicPianoSynth: ObservableObject {
         slot.decayFast = note < 52 ? 0.99993 : (note > 84 ? 0.99968 : 0.99984)
         slot.decaySlow = note < 52 ? 0.999982 : (note > 84 ? 0.99986 : 0.999955)
         slot.hammerLeft = isDeepBass ? 1100 : 520
-
         if isDeepBass {
             slot.w1 = 0.30; slot.w2 = 0.56; slot.w3 = 0.50; slot.w4 = 0.42
             slot.w5 = 0.34; slot.w6 = 0.25; slot.w7 = 0.17; slot.w8 = 0.11
@@ -159,10 +161,11 @@ final class PolyphonicPianoSynth: ObservableObject {
             slot.w1 = 0.68; slot.w2 = 0.30; slot.w3 = 0.16; slot.w4 = 0.08
             slot.w5 = 0.04; slot.w6 = 0.02; slot.w7 = 0; slot.w8 = 0
         }
-        let nyq = 18_000.0
-        if freq * 3 >= nyq { slot.w3 = 0; slot.w4 = 0; slot.w5 = 0; slot.w6 = 0; slot.w7 = 0; slot.w8 = 0 }
-        else if freq * 5 >= nyq { slot.w5 = 0; slot.w6 = 0; slot.w7 = 0; slot.w8 = 0 }
-        else if freq * 8 >= nyq { slot.w8 = 0 }
+        let nyq = 19_500.0
+        if freq * 3 >= nyq { slot.w3 = 0 }; if freq * 4 >= nyq { slot.w4 = 0 }
+        if freq * 5 >= nyq { slot.w5 = 0 }; if freq * 6 >= nyq { slot.w6 = 0 }
+        if freq * 7 >= nyq { slot.w7 = 0 }; if freq * 8 >= nyq { slot.w8 = 0 }
+        slot.h4 = freq * 4 < nyq ? 1.0 : 0.0; slot.h7 = freq * 7 < nyq ? 0.55 : 0.0
 
         os_unfair_lock_lock(lockPtr)
         var idx = -1
@@ -210,33 +213,25 @@ final class PolyphonicPianoSynth: ObservableObject {
 
     @inline(__always)
     private static func stepVoice(_ v: inout PolyVoiceSlot) -> Float {
-        v.ageSamples &+= 1
-        v.phase += v.phaseInc
+        v.ageSamples &+= 1; v.phase += v.phaseInc
         if v.phase > 6.283185307179586 { v.phase -= 6.283185307179586 }
-
         let s1 = Float(sin(v.phase)); let twoC = 2.0 * Float(cos(v.phase))
         let s2 = twoC * s1; let s3 = twoC * s2 - s1; let s4 = twoC * s3 - s2
         let s5 = twoC * s4 - s3; let s6 = twoC * s5 - s4; let s7 = twoC * s6 - s5; let s8 = twoC * s7 - s6
-
         var wave = v.w1 * s1 + v.w2 * s2 + v.w3 * s3 + v.w4 * s4 + v.w5 * s5 + v.w6 * s6 + v.w7 * s7 + v.w8 * s8
         if v.hammerLeft > 0 {
             let h = Float(v.hammerLeft) / 1100.0
-            wave += (0.16 * h * h) * (s4 + 0.55 * s7); v.hammerLeft -= 1
+            wave += (0.16 * h * h) * (v.h4 * s4 + v.h7 * s7); v.hammerLeft -= 1
         }
         let attack: Float = v.ageSamples < 160 ? Float(0.5 * (1.0 - cos(Double.pi * Double(v.ageSamples) / 160.0))) : 1.0
         v.envFast *= v.decayFast; v.envSlow *= v.decaySlow
         let bodyEnv = 0.45 * v.envFast + 0.55 * v.envSlow
-
         if v.releasing {
             v.releaseGain *= 0.9982
             if v.releaseGain < 0.0008 { v.active = false; v.lastOut = 0; return 0 }
-        } else if bodyEnv < 0.0008 {
-            v.active = false; v.lastOut = 0; return 0
-        }
+        } else if bodyEnv < 0.0008 { v.active = false; v.lastOut = 0; return 0 }
         var out = wave * v.velocityGain * attack * bodyEnv * v.releaseGain
-        if v.residualLeft > 0 {
-            out += v.residualSample * (Float(v.residualLeft) / 140.0); v.residualLeft -= 1
-        }
+        if v.residualLeft > 0 { out += v.residualSample * (Float(v.residualLeft) / 140.0); v.residualLeft -= 1 }
         v.lastOut = out
         return out
     }

@@ -106,27 +106,12 @@ struct SyncAndSecurityView: View {
             Text("Lưu ý trên iOS: Ứng dụng chỉ đọc/ghi đúng thư mục hoặc tệp bạn chủ động chọn (Zero-Trust). Nếu mục Google Drive bị mờ khi chọn cả thư mục (do giới hạn trình cung cấp tệp của Google trên iOS), hãy dùng nút Lưu/Nạp tệp trực tiếp vào thư mục UPDATE VIETDUNG trên Google Drive.")
                 .font(.caption).foregroundStyle(.secondary)
 
-            HStack(spacing: 8) {
-                Button {
-                    showFolderPicker = true
-                } label: {
-                    Label("Chọn thư mục", systemImage: "folder.badge.gearshape")
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { folderBtn; exportDriveBtn; importDriveBtn }
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) { folderBtn; exportDriveBtn }
+                    importDriveBtn
                 }
-                .buttonStyle(.borderedProminent)
-
-                Button {
-                    prepareExportBundle()
-                } label: {
-                    Label("Lưu lên Drive", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(.bordered)
-
-                Button {
-                    showJsonImporter = true
-                } label: {
-                    Label("Nạp từ Drive", systemImage: "square.and.arrow.down")
-                }
-                .buttonStyle(.bordered)
             }
             if !fileNotice.isEmpty {
                 Text(fileNotice).font(.caption).foregroundStyle(AppllamaTokens.Semantic.positive)
@@ -185,6 +170,21 @@ struct SyncAndSecurityView: View {
             Text(ai.statusNote).font(.caption).foregroundStyle(.secondary)
         }
         .appllamaCard()
+    }
+
+    private var folderBtn: some View {
+        Button { showFolderPicker = true } label: { Label("Chọn thư mục", systemImage: "folder.badge.gearshape") }
+            .buttonStyle(.borderedProminent).fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var exportDriveBtn: some View {
+        Button { prepareExportBundle() } label: { Label("Lưu lên Drive", systemImage: "square.and.arrow.up") }
+            .buttonStyle(.bordered).fixedSize(horizontal: true, vertical: false)
+    }
+
+    private var importDriveBtn: some View {
+        Button { showJsonImporter = true } label: { Label("Nạp từ Drive", systemImage: "square.and.arrow.down") }
+            .buttonStyle(.bordered).fixedSize(horizontal: true, vertical: false)
     }
 
     private func prepareExportBundle() {

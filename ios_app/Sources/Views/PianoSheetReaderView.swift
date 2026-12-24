@@ -10,7 +10,6 @@ struct PianoSheetReaderView: View {
     @State private var isFullMode: Bool = true
     @State private var showRawCompare: Bool = false
     @State private var selectedPage: Int = 1
-    @State private var zoomScale: CGFloat = 1.0
     @State private var showFullPageSheet: Bool = false
 
     private var activeEntry: IOSPianoLibraryEntry {
@@ -59,7 +58,7 @@ struct PianoSheetReaderView: View {
                     let active = idx == selectedEntryIdx
                     Button {
                         scorePlayer.stop()
-                        selectedEntryIdx = idx; selectedPage = 1; showRawCompare = false; zoomScale = 1.0
+                        selectedEntryIdx = idx; selectedPage = 1; showRawCompare = false
                         AppllamaHaptics.selection()
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
@@ -150,22 +149,12 @@ struct PianoSheetReaderView: View {
                         Text(sec.title).font(.subheadline.weight(.semibold))
                         Text(sec.rangeLabel).font(.caption2.weight(.semibold)).foregroundStyle(AppllamaTokens.Semantic.accent)
                         Text(sec.guideTip).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                        HStack(spacing: 6) {
-                            Button { scorePlayer.togglePlay(sliced, engine: piano) } label: {
-                                Label(isPlayingSeg ? "Dừng" : "Nghe đoạn", systemImage: "speaker.wave.2.fill").font(.caption2.weight(.semibold))
-                            }.buttonStyle(.bordered)
-                            Button {
-                                scorePlayer.stop()
-                                piano.selectSong(sliced.toExerciseSpec())
-                            } label: {
-                                Label("Lên đàn 88", systemImage: "pianokeys").font(.caption2.weight(.semibold))
-                            }.buttonStyle(.bordered)
-                            Button {
-                                scorePlayer.stop()
-                                openFallingFullScreen(entry.fullScore, sec.startMeasure)
-                            } label: {
-                                Label("Thác nốt", systemImage: "arrow.down.to.line.compact").font(.caption2.weight(.bold))
-                            }.buttonStyle(.borderedProminent)
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 6) { segPlayBtn(sliced: sliced, isPlayingSeg: isPlayingSeg); segPianoBtn(sliced: sliced); segFallingBtn(entry: entry, startMeasure: sec.startMeasure) }
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack(spacing: 6) { segPlayBtn(sliced: sliced, isPlayingSeg: isPlayingSeg); segPianoBtn(sliced: sliced) }
+                                segFallingBtn(entry: entry, startMeasure: sec.startMeasure)
+                            }
                         }
                     }
                     .appllamaCard(padding: AppllamaTokens.Space.s12)
@@ -178,47 +167,64 @@ struct PianoSheetReaderView: View {
         let clamped = min(max(1, selectedPage), totalPages)
         let playing = scorePlayer.activeScoreId == entry.fullScore.id
         return VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Button { selectedPage = max(1, clamped - 1); AppllamaHaptics.selection() } label: {
-                    Label("Trước", systemImage: "chevron.left")
-                }.buttonStyle(.bordered).disabled(clamped <= 1)
-                Spacer()
-                Text(useEngraved ? "SMuFL • Trang \(clamped)/\(totalPages)" : "Ảnh gốc • Trang \(clamped)/\(totalPages)")
-                    .font(.subheadline.weight(.bold)).appllamaTabular()
-                Spacer()
-                Button { selectedPage = min(totalPages, clamped + 1); AppllamaHaptics.selection() } label: {
-                    Label("Sau", systemImage: "chevron.right")
-                }.buttonStyle(.bordered).disabled(clamped >= totalPages)
-            }
+            Text(useEngraved ? "SMuFL • Trang \(clamped)/\(totalPages)" : "Ảnh gốc • Trang \(clamped)/\(totalPages)")
+                .font(.subheadline.weight(.bold)).appllamaTabular()
 
-            HStack {
-                Text("Zoom:").font(.caption).foregroundStyle(.secondary)
-                Slider(value: $zoomScale, in: 1.0...2.2, step: 0.1)
+            HStack(spacing: 8) {
+                Button { showFullPageSheet = true } label: {
+                    Label("Phóng to Toàn màn hình", systemImage: "arrow.up.left.and.arrow.down.right").font(.caption.weight(.bold))
+                }.buttonStyle(.borderedProminent)
+                Spacer()
                 if entry.hasFullMusicXml {
                     Button(showRawCompare ? "Về bản SMuFL" : "So ảnh gốc") {
                         showRawCompare.toggle(); selectedPage = 1
-                    }.font(.caption2.weight(.semibold)).buttonStyle(.bordered)
+                    }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
                 }
-                Button { showFullPageSheet = true } label: {
-                    Image(systemName: "arrow.up.left.and.arrow.down.right")
-                }.buttonStyle(.bordered).accessibilityLabel("Mở trang nhạc toàn màn hình")
             }
 
-            ScrollView([.horizontal, .vertical], showsIndicators: true) {
-                EngravedSheetPageOverlayView(
-                    entry: entry,
-                    pageIndex1Based: clamped,
-                    useEngraved: useEngraved,
+            ZStack {
+                EngravedSheetPageOverlayView(entry: entry, pageIndex1Based: clamped, useEngraved: useEngraved,
                     highlightedMeasure: playing ? scorePlayer.currentMeasure : -1,
-                    onTapMeasure: { mNum in scorePlayer.play(entry.fullScore, startMeasure: mNum, engine: piano) }
-                )
-                .frame(maxWidth: .infinity)
-                .scaleEffect(zoomScale, anchor: .top)
-            }
-            .frame(minHeight: isRegular ? 560 : 380)
-            .background(Color.white)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    onTapMeasure: { mNum in scorePlayer.play(entry.fullScore, startMeasure: mNum, engine: piano) })
+                .scaledToFit().frame(maxWidth: .infinity, maxHeight: isRegular ? 640 : 480)
+
+                HStack {
+                    previewChevronBtn(isNext: false, disabled: clamped <= 1) { AppllamaHaptics.selection(); selectedPage = max(1, clamped - 1) }
+                    Spacer()
+                    previewChevronBtn(isNext: true, disabled: clamped >= totalPages) { AppllamaHaptics.selection(); selectedPage = min(totalPages, clamped + 1) }
+                }.padding(.horizontal, 6)
+            }.background(Color.white).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }.appllamaCard(padding: AppllamaTokens.Space.s12)
+    }
+
+    private func previewChevronBtn(isNext: Bool, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: isNext ? "chevron.right" : "chevron.left")
+                .font(.system(size: 22, weight: .bold)).foregroundStyle(AppllamaTokens.Primitive.goldBrand)
+                .frame(width: 42, height: 76)
+                .background(AppllamaTokens.Primitive.navyBrand.opacity(disabled ? 0.22 : 0.72))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(AppllamaTokens.Primitive.goldBrand.opacity(0.65), lineWidth: 1.2))
         }
-        .appllamaCard(padding: AppllamaTokens.Space.s12)
+        .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.30 : 0.94)
+        .accessibilityLabel(isNext ? "Trang sau" : "Trang trước")
+    }
+
+    private func segPlayBtn(sliced: CompiledPianoScore, isPlayingSeg: Bool) -> some View {
+        Button { scorePlayer.togglePlay(sliced, engine: piano) } label: {
+            Label(isPlayingSeg ? "Dừng" : "Nghe đoạn", systemImage: "speaker.wave.2.fill").font(.caption2.weight(.semibold))
+        }.buttonStyle(.bordered).fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func segPianoBtn(sliced: CompiledPianoScore) -> some View {
+        Button { scorePlayer.stop(); piano.selectSong(sliced.toExerciseSpec()) } label: {
+            Label("Lên đàn 88", systemImage: "pianokeys").font(.caption2.weight(.semibold))
+        }.buttonStyle(.bordered).fixedSize(horizontal: true, vertical: false)
+    }
+
+    private func segFallingBtn(entry: IOSPianoLibraryEntry, startMeasure: Int) -> some View {
+        Button { scorePlayer.stop(); openFallingFullScreen(entry.fullScore, startMeasure) } label: {
+            Label("Thác nốt", systemImage: "arrow.down.to.line.compact").font(.caption2.weight(.bold))
+        }.buttonStyle(.borderedProminent).fixedSize(horizontal: true, vertical: false)
     }
 }
