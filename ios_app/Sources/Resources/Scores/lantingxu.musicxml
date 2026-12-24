@@ -109,6 +109,9 @@
         <type>quarter</type>
         <dot />
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -707,6 +710,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -825,6 +831,9 @@
         <dot />
         <accidental>natural</accidental>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -1376,6 +1385,13 @@
       </direction>
     </measure>
     <measure number="9">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">rit.</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="71" />
+      </direction>
       <note>
         <rest />
         <duration>4</duration>
@@ -1616,6 +1632,9 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -1688,6 +1707,13 @@
       </direction>
     </measure>
     <measure number="10">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">a tempo</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="76" />
+      </direction>
       <barline location="left">
         <bar-style>heavy-light</bar-style>
         <repeat direction="forward" />
@@ -1709,6 +1735,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -2206,6 +2235,9 @@
         <type>half</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -2328,6 +2360,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -3203,6 +3238,9 @@
         <stem>down</stem>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -3295,6 +3333,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -3917,6 +3958,9 @@
         <type>half</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -4039,6 +4083,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -4708,6 +4755,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -4816,6 +4866,9 @@
         <type>quarter</type>
         <dot />
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -5519,6 +5572,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <direction placement="below">
         <direction-type>
@@ -5650,6 +5706,9 @@
         <type>quarter</type>
         <dot />
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -6314,6 +6373,10 @@
       </direction>
     </measure>
     <measure number="33">
+      <direction placement="above">
+        <staff>1</staff>
+        <sound tempo="74" />
+      </direction>
       <barline location="left">
         <ending number="1" type="start" />
       </barline>
@@ -6419,6 +6482,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -6536,6 +6602,9 @@
         <type>quarter</type>
         <dot />
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -7179,6 +7248,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -7296,6 +7368,9 @@
         <dot />
         <accidental>natural</accidental>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -7833,6 +7908,13 @@
       </direction>
     </measure>
     <measure number="41">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">rit.</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="68" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <wedge type="diminuendo" />
@@ -7932,6 +8014,9 @@
         <type>eighth</type>
         <staff>1</staff>
         <beam number="1">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -8013,6 +8098,13 @@
       </barline>
     </measure>
     <measure number="42">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">a tempo</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="76" />
+      </direction>
       <barline location="left">
         <ending number="2" type="start" />
       </barline>
@@ -8040,6 +8132,9 @@
         <voice>1</voice>
         <type>half</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -9197,6 +9292,9 @@
         <staff>1</staff>
         <beam number="1">end</beam>
         <beam number="2">end</beam>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <direction placement="below">
         <direction-type>
@@ -9217,6 +9315,9 @@
         <dot />
         <stem>up</stem>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -10477,6 +10578,7 @@
         <beam number="2">backward hook</beam>
         <notations>
           <tied type="start" />
+          <slur type="stop" number="1" />
         </notations>
       </note>
       <note>
@@ -10683,6 +10785,7 @@
           <articulations>
             <accent />
           </articulations>
+          <slur type="start" number="1" />
         </notations>
       </note>
       <note>
@@ -11058,6 +11161,13 @@
       </direction>
     </measure>
     <measure number="52">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">rit.</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="70" />
+      </direction>
       <note>
         <pitch>
           <step>E</step>
@@ -11186,6 +11296,10 @@
       </direction>
     </measure>
     <measure number="53">
+      <direction placement="above">
+        <staff>1</staff>
+        <sound tempo="63" />
+      </direction>
       <note>
         <pitch>
           <step>B</step>
@@ -11276,6 +11390,9 @@
         <type>half</type>
         <stem>down</stem>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>32</duration>
@@ -11364,6 +11481,15 @@
       </direction>
     </measure>
     <measure number="54">
+      <direction placement="above">
+        <direction-type>
+          <dynamics>
+            <pp />
+          </dynamics>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="55" />
+      </direction>
       <note>
         <pitch>
           <step>D</step>

@@ -24,7 +24,7 @@ final class PianoPracticeEngine: ObservableObject {
     @Published private(set) var isPlayingDemo: Bool = false
     @Published private(set) var activeHeldNotes: [UInt8: UInt8] = [:]
     @Published private(set) var lastPressedNote: UInt8?
-    @Published private(set) var sustainPedalDown: Bool = false
+    @Published var sustainPedalDown: Bool = false
     @Published private(set) var liveNotes: [UInt8] = []
     @Published private(set) var statusText: String = "Gõ phím đàn P-45B hoặc chạm đàn ảo để bắt đầu."
     @Published private(set) var history: [PianoTakeRecord] = []

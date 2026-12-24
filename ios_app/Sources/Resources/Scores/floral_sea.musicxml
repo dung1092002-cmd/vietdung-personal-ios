@@ -1388,6 +1388,13 @@
       </direction>
     </measure>
     <measure number="8">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">rit.</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="74" />
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -1567,6 +1574,13 @@
       </direction>
     </measure>
     <measure number="9">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">a tempo</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="79" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <wedge type="diminuendo" />
@@ -7768,6 +7782,13 @@
       </direction>
     </measure>
     <measure number="40">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">rit.</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="74" />
+      </direction>
       <note>
         <pitch>
           <step>A</step>
@@ -7942,6 +7963,13 @@
       </direction>
     </measure>
     <measure number="41">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic" font-size="10">a tempo</words>
+        </direction-type>
+        <staff>1</staff>
+        <sound tempo="79" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <wedge type="diminuendo" />
@@ -15988,6 +16016,10 @@
       </direction>
     </measure>
     <measure number="73">
+      <direction placement="above">
+        <staff>1</staff>
+        <sound tempo="75" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <wedge type="diminuendo" />

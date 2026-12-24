@@ -11,15 +11,11 @@ struct EngravedSheetPageOverlayView: View {
     let onTapMeasure: (Int) -> Void
 
     var body: some View {
-        let pageMeasures = useEngraved
-            ? entry.fullScore.measures.filter { $0.page == pageIndex1Based && $0.normW > 0.005 }
-            : []
+        let pageMeasures = useEngraved ? entry.fullScore.measures.filter { $0.page == pageIndex1Based && $0.normW > 0.005 } : []
         Group {
             #if canImport(UIKit)
             if let uiImg = loadImage() {
-                Image(uiImage: uiImg)
-                    .resizable()
-                    .scaledToFit()
+                Image(uiImage: uiImg).resizable().scaledToFit()
                     .overlay(
                         GeometryReader { geo in
                             let w = geo.size.width; let h = geo.size.height
@@ -31,11 +27,9 @@ struct EngravedSheetPageOverlayView: View {
                                         .overlay(RoundedRectangle(cornerRadius: 5, style: .continuous).stroke(AppllamaTokens.Primitive.goldBrand, lineWidth: 2))
                                         .frame(width: max(14, active.normW * w), height: max(22, active.normH * h))
                                         .offset(x: active.normX * w, y: active.normY * h)
-                                    Text("Ô \(active.measureNumber)")
-                                        .font(.caption2.weight(.bold)).padding(.horizontal, 5).padding(.vertical, 1)
+                                    Text("Ô \(active.measureNumber)").font(.caption2.weight(.bold)).padding(.horizontal, 5).padding(.vertical, 1)
                                         .background(AppllamaTokens.Primitive.obsidian950).foregroundStyle(AppllamaTokens.Primitive.goldBrand)
-                                        .clipShape(Capsule(style: .continuous))
-                                        .offset(x: max(2, active.normX * w), y: max(0, active.normY * h - 18))
+                                        .clipShape(Capsule(style: .continuous)).offset(x: max(2, active.normX * w), y: max(0, active.normY * h - 18))
                                 }
                             }
                             .onTapGesture { loc in
@@ -47,7 +41,6 @@ struct EngravedSheetPageOverlayView: View {
                             }
                         }
                     )
-                    .accessibilityLabel("Trang bản nhạc \(pageIndex1Based) của \(entry.displayVietnameseTitle)")
             } else {
                 Text("Chưa tìm thấy tệp trang nhạc.").font(.caption).foregroundStyle(.secondary).padding(24)
             }
@@ -60,16 +53,54 @@ struct EngravedSheetPageOverlayView: View {
     #if canImport(UIKit)
     private func loadImage() -> UIImage? {
         if useEngraved, pageIndex1Based >= 1, pageIndex1Based <= entry.fullScore.engravedPageNames.count {
-            let name = entry.fullScore.engravedPageNames[pageIndex1Based - 1]
-            if let img = IOSPianoScoreRegistry.loadEngravedImage(fileName: name) { return img }
+            if let img = IOSPianoScoreRegistry.loadEngravedImage(fileName: entry.fullScore.engravedPageNames[pageIndex1Based - 1]) { return img }
         }
         return PianoSheetLibrary.loadPageImage(baseName: String(format: "%@_p%02d", entry.pagePrefix, max(1, pageIndex1Based)))
     }
     #endif
 }
 
-/// True edge-to-edge 1-page fullscreen sheet reader with fixed left/right V-shaped arrows (‹ ›),
-/// pinch zoom (1x..2.5x), swipe page turning, and tap-center toggleable floating HUD.
+private struct SystemStripRowView: View {
+    let strip: IOSSystemStrip
+    let width: CGFloat
+    let activeMeasure: Int
+    let measureFrac: Double
+    let onTapMeasure: (Int) -> Void
+
+    var body: some View {
+        let ratio = CGFloat(max(40, strip.height)) / CGFloat(max(100, strip.width))
+        let h = max(36, width * ratio)
+        #if canImport(UIKit)
+        if let uiImg = IOSPianoScoreRegistry.loadEngravedImage(fileName: strip.file) {
+            Image(uiImage: uiImg).resizable().scaledToFit().frame(width: width, height: h)
+                .overlay(
+                    ZStack(alignment: .topLeading) {
+                        Color.clear.contentShape(Rectangle())
+                        if let slot = strip.measures.first(where: { $0.n == activeMeasure }) {
+                            let cx = CGFloat(slot.x + slot.w * measureFrac) * width
+                            Rectangle().fill(AppllamaTokens.Primitive.sheetCursorBlue.opacity(0.92))
+                                .frame(width: 2.2, height: h * 0.72).offset(x: cx - 1.1, y: h * 0.14)
+                            Circle().fill(AppllamaTokens.Primitive.sheetCursorBlue.opacity(0.75))
+                                .frame(width: 16, height: 16).offset(x: cx - 8, y: h * 0.85)
+                        }
+                    }
+                    .onTapGesture { loc in
+                        let nx = Double(loc.x / max(1, width))
+                        if let hit = strip.measures.first(where: { nx >= $0.x && nx <= $0.x + $0.w })
+                            ?? strip.measures.min(by: { abs(($0.x + $0.w * 0.5) - nx) < abs(($1.x + $1.w * 0.5) - nx) }) {
+                            AppllamaHaptics.selection(); onTapMeasure(hit.n)
+                        }
+                    }
+                )
+        }
+        #else
+        Color.clear.frame(width: width, height: h)
+        #endif
+    }
+}
+
+/// Pure-white fullscreen sheet reader: centered serif title, wide system strips paginated per screen,
+/// sky-blue vertical teardrop cursor, and floating dark-indigo bottom pill bar.
 struct FullScreenEngravedSheetModal: View {
     let entry: IOSPianoLibraryEntry
     @ObservedObject var piano: PianoPracticeEngine
@@ -78,165 +109,136 @@ struct FullScreenEngravedSheetModal: View {
     @Binding var currentPage: Int
     @Environment(\.dismiss) private var dismiss
 
-    @State private var showHud: Bool = false
-    @State private var zoomScale: CGFloat = 1.0
-    @GestureState private var pinchDelta: CGFloat = 1.0
-    @State private var panOffset: CGSize = .zero
-    @State private var dragStartOffset: CGSize = .zero
+    @State private var systems: [IOSSystemStrip] = []
+    @State private var screenIndex: Int = 0
+    @State private var loopScreenOn: Bool = false
 
-    private var totalPages: Int {
-        useEngraved ? max(1, entry.fullScore.engravedPageNames.count) : max(1, entry.rawPageCount)
-    }
+    private var playing: Bool { player.activeScoreId == entry.fullScore.id }
+    private var headerTitle: String { entry.displayOriginalTitle.isEmpty ? entry.displayVietnameseTitle : entry.displayOriginalTitle }
 
     var body: some View {
-        let clamped = min(max(1, currentPage), totalPages)
-        let playing = player.activeScoreId == entry.fullScore.id
-        let effectiveScale = min(2.5, max(1.0, zoomScale * pinchDelta))
-        let pageBinding = Binding<Int>(
-            get: { clamped },
-            set: { next in
-                let c = min(max(1, next), totalPages)
-                if c != currentPage { currentPage = c; resetZoom() }
-            }
-        )
-
         ZStack {
-            Color.white.ignoresSafeArea()
+            Color.white.ignoresSafeArea(.all)
             GeometryReader { geo in
-                let isLandscape = geo.size.width > geo.size.height
-                // Reserve clean outer gutter in Landscape so fixed ‹ / › arrows never overlap measures
-                let arrowGutter: CGFloat = isLandscape ? 64 : 8
-                let contentW = max(140, geo.size.width - arrowGutter * 2)
-                let contentH = max(140, geo.size.height - (isLandscape ? 8 : 68))
+                let padX: CGFloat = max(20, geo.size.width * 0.025)
+                let availW = max(220, geo.size.width - padX * 2)
+                let topH: CGFloat = 46; let pillReserve: CGFloat = 76
+                let availH = max(140, geo.size.height - topH - pillReserve)
+                let pages = useEngraved && !systems.isEmpty ? IOSSheetSystemsLoader.buildScreenPages(systems: systems, availW: availW, availH: availH, gap: 6) : []
+                let totalScreens = pages.isEmpty ? max(1, useEngraved ? entry.fullScore.engravedPageNames.count : entry.rawPageCount) : pages.count
+                let clamped = min(max(0, screenIndex), totalScreens - 1)
+                let activeFrac = currentMeasureFraction()
 
-                TabView(selection: pageBinding) {
-                    ForEach(1...totalPages, id: \.self) { page in
-                        EngravedSheetPageOverlayView(
-                            entry: entry, pageIndex1Based: page, useEngraved: useEngraved,
-                            highlightedMeasure: playing ? player.currentMeasure : -1,
-                            onTapMeasure: { mNum in player.play(entry.fullScore, startMeasure: mNum, engine: piano) }
-                        )
-                        .scaledToFit()
-                        .frame(width: contentW, height: contentH)
-                        .scaleEffect(effectiveScale)
-                        .offset(zoomScale > 1.01 ? panOffset : .zero)
-                        .simultaneousGesture(
-                            MagnificationGesture()
-                                .updating($pinchDelta) { val, state, _ in state = val }
-                                .onEnded { val in
-                                    zoomScale = min(2.5, max(1.0, zoomScale * val))
-                                    if zoomScale <= 1.02 { resetZoom() }
-                                }
-                        )
-                        .simultaneousGesture(
-                            DragGesture(minimumDistance: 12)
-                                .onChanged { val in
-                                    guard zoomScale > 1.01 else { return }
-                                    panOffset = CGSize(width: dragStartOffset.width + val.translation.width,
-                                                       height: dragStartOffset.height + val.translation.height)
-                                }
-                                .onEnded { _ in dragStartOffset = panOffset },
-                            including: zoomScale > 1.01 ? .all : .none
-                        )
-                        .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.18)) { resetZoom() } }
-                        .onTapGesture(count: 1) { withAnimation(.easeInOut(duration: 0.18)) { showHud.toggle() } }
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .clipped()
-                        .tag(page)
-                    }
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-
-                // Fixed V-shaped chevron arrows ‹ and › on both sides
-                if isLandscape {
-                    HStack {
-                        sideChevronBtn(isNext: false, compact: false, disabled: clamped <= 1) { goPrev(clamped) }
-                        Spacer()
-                        sideChevronBtn(isNext: true, compact: false, disabled: clamped >= totalPages) { goNext(clamped) }
-                    }
-                    .padding(.horizontal, 6)
-                    .frame(maxHeight: .infinity, alignment: .center)
-                } else {
-                    // Portrait: keep sheet 100% wide & place V-arrows cleanly at bottom corners
-                    VStack {
-                        Spacer()
+                VStack(spacing: 0) {
+                    ZStack {
                         HStack {
-                            sideChevronBtn(isNext: false, compact: true, disabled: clamped <= 1) { goPrev(clamped) }
+                            Text(entry.displayVietnameseTitle).font(.caption).foregroundStyle(Color.gray.opacity(0.8)).lineLimit(1)
                             Spacer()
-                            Text("\(clamped) / \(totalPages)")
-                                .font(.caption.weight(.bold)).appllamaTabular()
-                                .padding(.horizontal, 12).padding(.vertical, 6)
-                                .background(AppllamaTokens.Primitive.obsidian950.opacity(0.62))
-                                .foregroundStyle(.white).clipShape(Capsule(style: .continuous))
-                            Spacer()
-                            sideChevronBtn(isNext: true, compact: true, disabled: clamped >= totalPages) { goNext(clamped) }
+                            Text("Trang \(clamped + 1) / \(totalScreens)").font(.caption.weight(.medium)).appllamaTabular().foregroundStyle(Color.gray.opacity(0.85))
                         }
-                        .padding(.horizontal, 12).padding(.bottom, 12)
+                        Text(headerTitle).font(.system(size: 22, weight: .regular, design: .serif)).foregroundStyle(AppllamaTokens.Primitive.navyBrand).lineLimit(1)
+                    }
+                    .padding(.horizontal, padX).frame(height: topH)
+
+                    ZStack {
+                        if !pages.isEmpty {
+                            TabView(selection: Binding(get: { clamped }, set: { screenIndex = min(max(0, $0), totalScreens - 1) })) {
+                                ForEach(0..<pages.count, id: \.self) { pIdx in
+                                    VStack(spacing: 6) {
+                                        ForEach(pages[pIdx]) { strip in
+                                            SystemStripRowView(strip: strip, width: availW, activeMeasure: playing ? player.currentMeasure : -1, measureFrac: activeFrac) { player.play(entry.fullScore, startMeasure: $0, engine: piano) }
+                                        }
+                                    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center).tag(pIdx)
+                                }
+                            }.tabViewStyle(.page(indexDisplayMode: .never))
+                        } else {
+                            let p1 = min(max(1, currentPage), totalScreens)
+                            EngravedSheetPageOverlayView(entry: entry, pageIndex1Based: p1, useEngraved: useEngraved, highlightedMeasure: playing ? player.currentMeasure : -1) { player.play(entry.fullScore, startMeasure: $0, engine: piano) }.frame(width: availW, height: availH)
+                        }
+
+                        if totalScreens > 1 {
+                            HStack {
+                                chevronBtn(isNext: false, disabled: clamped <= 0) { if !pages.isEmpty { screenIndex = max(0, clamped - 1) } else { currentPage = max(1, currentPage - 1) } }
+                                Spacer()
+                                chevronBtn(isNext: true, disabled: clamped >= totalScreens - 1) { if !pages.isEmpty { screenIndex = min(totalScreens - 1, clamped + 1) } else { currentPage = min(totalScreens, currentPage + 1) } }
+                            }.padding(.horizontal, 6)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    Spacer(minLength: pillReserve - 10)
+                }
+                .onChange(of: player.currentMeasure) { mNum in
+                    guard playing, !pages.isEmpty else { return }
+                    if let idx = pages.firstIndex(where: { $0.contains(where: { $0.measures.contains(where: { $0.n == mNum }) }) }), idx != screenIndex {
+                        screenIndex = idx
                     }
                 }
-            }
-            .ignoresSafeArea()
-
-            // Tap-center toggleable floating HUD
-            if showHud {
-                VStack {
-                    HStack(spacing: 8) {
-                        Button { dismiss() } label: {
-                            Label("Đóng", systemImage: "xmark").font(.caption.weight(.bold))
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                        }
-                        .background(AppllamaTokens.Primitive.obsidian950.opacity(0.86))
-                        .foregroundStyle(.white).clipShape(Capsule(style: .continuous))
-
-                        Button { player.togglePlay(entry.fullScore, engine: piano) } label: {
-                            Label(playing ? "Tạm dừng" : "Nghe", systemImage: playing ? "pause.fill" : "play.fill")
-                                .font(.caption.weight(.bold)).padding(.horizontal, 12).padding(.vertical, 7)
-                        }
-                        .background(AppllamaTokens.Primitive.goldBrand)
-                        .foregroundStyle(AppllamaTokens.Primitive.obsidian950).clipShape(Capsule(style: .continuous))
-
-                    Text(playing ? "Đang phát..." : "Trang \(clamped)/\(totalPages)")
-                        .font(.caption.weight(.bold)).appllamaTabular().padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(AppllamaTokens.Primitive.obsidian950.opacity(0.76)).foregroundStyle(.white).clipShape(Capsule(style: .continuous))
-                    if zoomScale > 1.02 {
-                        Button("Vừa màn") { withAnimation(.easeOut(duration: 0.18)) { resetZoom() } }
-                            .font(.caption.weight(.bold)).padding(.horizontal, 11).padding(.vertical, 7)
-                            .background(AppllamaTokens.Primitive.navyBrand.opacity(0.92)).foregroundStyle(.white).clipShape(Capsule(style: .continuous))
-                    }
-                }.padding(.top, 14)
-                Spacer()
-            }.transition(.opacity)
+                .overlay(alignment: .bottom) {
+                    floatingPill(currentPageSystems: pages.isEmpty ? [] : pages[clamped])
+                        .padding(.bottom, 16)
+                }
             }
         }
-        .ignoresSafeArea().statusBarHidden(true)
+        .ignoresSafeArea(.all).statusBarHidden(true).persistentSystemOverlays(.hidden)
         .onAppear {
+            systems = IOSSheetSystemsLoader.loadSystems(prefix: entry.pagePrefix)
             #if canImport(UIKit)
             UIApplication.shared.isIdleTimerDisabled = true
             #endif
+            if IOSOrientationHelper.isPhone { IOSOrientationHelper.requestLandscape() }
         }
-        .onChange(of: player.currentMeasure) { mNum in
-            guard useEngraved, player.activeScoreId == entry.fullScore.id else { return }
-            if let m = entry.fullScore.measures.first(where: { $0.measureNumber == mNum }),
-               m.page != currentPage, m.page >= 1, m.page <= totalPages { currentPage = m.page; resetZoom() }
+        .onDisappear {
+            if loopScreenOn { player.loopRange = nil }
+            if IOSOrientationHelper.isPhone { IOSOrientationHelper.requestAll() }
         }
     }
 
-    private func goPrev(_ clamped: Int) { AppllamaHaptics.selection(); currentPage = max(1, clamped - 1); resetZoom() }
-    private func goNext(_ clamped: Int) { AppllamaHaptics.selection(); currentPage = min(totalPages, clamped + 1); resetZoom() }
+    private func currentMeasureFraction() -> Double {
+        guard playing, let mt = entry.fullScore.measures.first(where: { $0.measureNumber == player.currentMeasure }), mt.endSec > mt.startSec else { return 0 }
+        return min(1, max(0, (player.playheadSec - mt.startSec) / (mt.endSec - mt.startSec)))
+    }
 
-    private func sideChevronBtn(isNext: Bool, compact: Bool, disabled: Bool, action: @escaping () -> Void) -> some View {
+    private func floatingPill(currentPageSystems: [IOSSystemStrip]) -> some View {
+        HStack(spacing: 14) {
+            Button {
+                loopScreenOn.toggle()
+                let nums = currentPageSystems.flatMap { $0.measures.map(\.n) }
+                if loopScreenOn, let lo = nums.min(), let hi = nums.max() { player.loopRange = lo...hi }
+                else { player.loopRange = nil }
+            } label: { Image(systemName: "repeat").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white.opacity(loopScreenOn ? 1.0 : 0.65)).frame(width: 34, height: 34) }
+            .accessibilityLabel("Lặp màn hình hiện tại")
+
+            Button { player.play(entry.fullScore, startMeasure: 1, engine: piano); screenIndex = 0 } label: {
+                Image(systemName: "backward.end.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            }.accessibilityLabel("Phát lại từ đầu")
+
+            Button { player.togglePlay(entry.fullScore, engine: piano) } label: {
+                Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(AppllamaTokens.Primitive.sheetPillBg)
+                    .frame(width: 44, height: 44).background(Color.white).clipShape(Circle())
+            }.accessibilityLabel(playing ? "Tạm dừng" : "Phát")
+
+            Button { player.usePedal.toggle(); AppllamaHaptics.selection() } label: {
+                HStack(spacing: 3) {
+                    Capsule().frame(width: 3.2, height: 12); Capsule().frame(width: 3.2, height: 18); Capsule().frame(width: 3.2, height: 10)
+                }.foregroundStyle(AppllamaTokens.Primitive.sheetCursorBlue.opacity(player.usePedal ? 1.0 : 0.42)).frame(width: 34, height: 34)
+            }.accessibilityLabel("Bật tắt Pedal")
+
+            Button { dismiss() } label: {
+                Image(systemName: "arrow.down.right.and.arrow.up.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white).frame(width: 34, height: 34)
+            }.accessibilityLabel("Thoát toàn màn hình")
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .background(AppllamaTokens.Primitive.sheetPillBg)
+        .clipShape(Capsule(style: .continuous))
+    }
+
+    private func chevronBtn(isNext: Bool, disabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: isNext ? "chevron.right" : "chevron.left")
-                .font(.system(size: compact ? 22 : 26, weight: .bold))
-                .foregroundStyle(AppllamaTokens.Primitive.goldBrand)
-                .frame(width: compact ? 48 : 50, height: compact ? 48 : 88)
-                .background(AppllamaTokens.Primitive.navyBrand.opacity(disabled ? 0.20 : 0.78))
-                .clipShape(RoundedRectangle(cornerRadius: compact ? 24 : 22, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: compact ? 24 : 22, style: .continuous).stroke(AppllamaTokens.Primitive.goldBrand.opacity(0.65), lineWidth: 1.2))
-        }
-        .buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.28 : 0.96)
-        .accessibilityLabel(isNext ? "Trang sau" : "Trang trước")
+            Image(systemName: isNext ? "chevron.right" : "chevron.left").font(.system(size: 15, weight: .bold))
+                .foregroundStyle(AppllamaTokens.Primitive.navyBrand.opacity(0.72))
+                .frame(width: 34, height: 58).background(Color.gray.opacity(0.14))
+                .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+        }.buttonStyle(.plain).disabled(disabled).opacity(disabled ? 0.22 : 0.90)
     }
-
-    private func resetZoom() { zoomScale = 1.0; panOffset = .zero; dragStartOffset = .zero }
 }

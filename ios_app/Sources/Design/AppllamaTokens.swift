@@ -25,6 +25,7 @@ enum AppllamaTokens {
         static let studioAqua   = Color(red: 0.306, green: 0.706, blue: 0.933)
         static let studioIce    = Color(red: 0.690, green: 0.894, blue: 0.996)
         static let feltCrimson  = Color(red: 0.361, green: 0.110, blue: 0.141)
+        static let sheetPillBg = Color(red: 0.137, green: 0.106, blue: 0.271); static let sheetCursorBlue = Color(red: 0.357, green: 0.710, blue: 0.973)
     }
 
     enum Semantic {

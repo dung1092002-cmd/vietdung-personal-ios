@@ -1,4 +1,260 @@
 {
   "schemaVersion": 1,
-  "scores": []
+  "scores": [
+    {
+      "id": "SHEET_MU_SE_HUI_XIANG",
+      "slug": "mu_se_hui_xiang",
+      "shortNavName": "Tiếng Vọng Hoàng Hôn",
+      "title": "Tiếng Vọng Hoàng Hôn (暮色回响)",
+      "vietnameseTitle": "Tiếng Vọng Hoàng Hôn",
+      "originalTitle": "暮色回响",
+      "traditionalTitle": "暮色迴響",
+      "pinyin": "mu se hui xiang",
+      "composer": "Cát Tinh Xuất Tô",
+      "performer": "Cát Tinh Xuất Tô",
+      "composerOriginal": "吉星出租",
+      "keySignature": "Sol trưởng (1 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 135,
+      "measures": 98,
+      "keyAndMeter": "Sol trưởng (1 dấu #) • 4/4 • 135 BPM",
+      "overview": "Bản ballad hoàng hôn sâu lắng giọng Sol trưởng (98 ô nhịp, 135 BPM), giàu hợp âm rải và tương phản pp–fff.",
+      "coverImage": "mu_se_hui_xiang.png",
+      "addedAtUtc": "2026-12-24T16:17:37.444636+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 28,
+          "bpm": 135,
+          "focus": "Giữ nhẹ tay trái và tạo tương phản p–mf."
+        },
+        {
+          "title": "Điệp khúc 1",
+          "startMeasure": 29,
+          "endMeasure": 61,
+          "bpm": 135,
+          "focus": "Chú ý chùm ba ở ô 48, 55 và nhấn giai điệu ff."
+        },
+        {
+          "title": "Điệp khúc cao trào",
+          "startMeasure": 62,
+          "endMeasure": 91,
+          "bpm": 135,
+          "focus": "Ổn định nhịp khi chuyển qua vùng fff và hợp âm đầy."
+        },
+        {
+          "title": "Đoạn kết (rit., dim.)",
+          "startMeasure": 92,
+          "endMeasure": 98,
+          "bpm": 135,
+          "focus": "Giảm tốc mềm mại và thả pedal êm ở ô 98."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_DOI_DEN_THANG_13",
+      "slug": "doi_den_thang_13",
+      "shortNavName": "Đợi Đến Tháng 13",
+      "title": "Đợi Đến Tháng 13",
+      "vietnameseTitle": "Đợi Đến Tháng 13",
+      "originalTitle": "",
+      "traditionalTitle": "",
+      "pinyin": "doi den thang 13",
+      "composer": "Vũ Thịnh",
+      "performer": "Vũ Thịnh",
+      "composerOriginal": "Vũ Thịnh",
+      "keySignature": "Fa trưởng (1 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 76,
+      "measures": 70,
+      "keyAndMeter": "Fa trưởng (1 dấu b) • 4/4 • 76 BPM",
+      "overview": "Bản piano trữ tình Việt Nam giọng Fa trưởng (70 ô nhịp, 76 BPM), có đoạn Midtro 8va bay bổng.",
+      "coverImage": "doi_den_thang_13.png",
+      "addedAtUtc": "2026-12-24T16:17:37.619445+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc",
+          "startMeasure": 1,
+          "endMeasure": 21,
+          "bpm": 76,
+          "focus": "Đọc kỹ hóa biểu 1 dấu b (Si b) và nốt hoa mỹ ô 17."
+        },
+        {
+          "title": "Điệp khúc 1",
+          "startMeasure": 22,
+          "endMeasure": 45,
+          "bpm": 76,
+          "focus": "Nối mượt giai điệu quãng cao tay phải."
+        },
+        {
+          "title": "Midtro (8va)",
+          "startMeasure": 46,
+          "endMeasure": 54,
+          "bpm": 76,
+          "focus": "Chuyển nhẹ lên quãng tám cao và đổi pedal đúng nhịp."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 55,
+          "endMeasure": 70,
+          "bpm": 76,
+          "focus": "Giảm tốc tự nhiên ở ô 68–70 với fermata."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_DONG_MIEN",
+      "slug": "dong_mien",
+      "shortNavName": "Đông Miên",
+      "title": "Đông Miên (冬眠)",
+      "vietnameseTitle": "Đông Miên",
+      "originalTitle": "冬眠",
+      "traditionalTitle": "冬眠",
+      "pinyin": "dong mian",
+      "composer": "Tư Nam",
+      "performer": "Tư Nam",
+      "composerOriginal": "司南",
+      "keySignature": "Fa trưởng (1 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 65,
+      "measures": 73,
+      "keyAndMeter": "Fa trưởng (1 dấu b) • 4/4 • 65 BPM",
+      "overview": "Bản piano mùa đông êm đềm giọng Fa trưởng (73 ô nhịp, 65 BPM), hòa âm giàu màu sắc và chuyển khóa tinh tế.",
+      "coverImage": "dong_mien.png",
+      "addedAtUtc": "2026-12-24T16:17:37.802967+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 20,
+          "bpm": 65,
+          "focus": "Giữ giọng hát chính mượt mà ở tay phải, bass mềm."
+        },
+        {
+          "title": "Điệp khúc 1",
+          "startMeasure": 21,
+          "endMeasure": 38,
+          "bpm": 65,
+          "focus": "Chú ý chuyển khóa Sol/Fa tay trái ở ô 35–36."
+        },
+        {
+          "title": "Phiên khúc 2 & Cao trào",
+          "startMeasure": 39,
+          "endMeasure": 58,
+          "bpm": 65,
+          "focus": "Kiểm soát chùm ba ô 45 và lực phím khi tăng sắc thái."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 59,
+          "endMeasure": 73,
+          "bpm": 65,
+          "focus": "Chậm dần tự nhiên ở ô 71–73, kết êm với fermata."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_GIO_NOI_ROI",
+      "slug": "gio_noi_roi",
+      "shortNavName": "Gió Nổi Rồi",
+      "title": "Gió Nổi Rồi (起风了)",
+      "vietnameseTitle": "Gió Nổi Rồi",
+      "originalTitle": "起风了",
+      "traditionalTitle": "起風了",
+      "pinyin": "qi feng le",
+      "composer": "Takahashi Yu",
+      "performer": "Mãi Lạt Tiêu Dã Dụng Khoán",
+      "composerOriginal": "高橋優 • 买辣椒也用券",
+      "keySignature": "Fa♯ trưởng (6 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 75,
+      "measures": 95,
+      "keyAndMeter": "Fa♯ trưởng (6 dấu #) • 4/4 • 75 BPM",
+      "overview": "Bản piano đầy cảm xúc giọng Fa♯ trưởng (95 ô nhịp, 75 BPM), giai điệu quãng tám và 8va cao trào.",
+      "coverImage": "gio_noi_roi.png",
+      "addedAtUtc": "2026-12-24T16:17:37.999488+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 24,
+          "bpm": 75,
+          "focus": "Luyện quen thế tay 6 dấu # trên các phím đen."
+        },
+        {
+          "title": "Điệp khúc 1 (8va)",
+          "startMeasure": 25,
+          "endMeasure": 45,
+          "bpm": 75,
+          "focus": "Bắt nhịp rõ tay trái rộng và giai điệu sáng tay phải."
+        },
+        {
+          "title": "Chuyển đoạn & Cao trào",
+          "startMeasure": 46,
+          "endMeasure": 73,
+          "bpm": 75,
+          "focus": "Chú ý đổi khóa Sol tay trái ở ô 70 và giữ legato."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 74,
+          "endMeasure": 95,
+          "bpm": 75,
+          "focus": "Giữ ngân fermata ô 87 và hạ màn dịu ở ô 92–95."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_KE_THEO_DUOI_ANH_SANG",
+      "slug": "ke_theo_duoi_anh_sang",
+      "shortNavName": "Kẻ Theo Đuổi Ánh Sáng",
+      "title": "Kẻ Theo Đuổi Ánh Sáng (追光者)",
+      "vietnameseTitle": "Kẻ Theo Đuổi Ánh Sáng",
+      "originalTitle": "追光者",
+      "traditionalTitle": "追光者",
+      "pinyin": "zhui guang zhe",
+      "composer": "Mã Kính",
+      "performer": "Sầm Ninh Nhi",
+      "composerOriginal": "马敬 • 岑宁儿",
+      "keySignature": "Si trưởng (5 dấu #) → Đô trưởng",
+      "timeSignature": "4/4",
+      "bpm": 72,
+      "measures": 66,
+      "keyAndMeter": "Si trưởng (5 dấu #) → Đô trưởng • 4/4 • 72 BPM",
+      "overview": "Bản ballad trong trẻo chuyển giọng từ Si trưởng (ô 1–55) sang Đô trưởng (ô 56–66), 72 BPM.",
+      "coverImage": "ke_theo_duoi_anh_sang.png",
+      "addedAtUtc": "2026-12-24T16:17:38.186126+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc",
+          "startMeasure": 1,
+          "endMeasure": 18,
+          "bpm": 72,
+          "focus": "Rải hợp âm ô 1 và chùm ba móc kép ô 2 nhẹ nhàng."
+        },
+        {
+          "title": "Điệp khúc 1",
+          "startMeasure": 19,
+          "endMeasure": 38,
+          "bpm": 72,
+          "focus": "Tay trái giữ nhịp arpeggio đều, tay phải bay bổng."
+        },
+        {
+          "title": "Cao trào & Đổi giọng",
+          "startMeasure": 39,
+          "endMeasure": 55,
+          "bpm": 72,
+          "focus": "Chuẩn bị kỹ đoạn hóa giải chuyển sang Đô trưởng ở ô 56."
+        },
+        {
+          "title": "Điệp khúc cuối (Đô trưởng)",
+          "startMeasure": 56,
+          "endMeasure": 66,
+          "bpm": 72,
+          "focus": "Sáng rõ giọng mới và kết êm với 8va ô 66."
+        }
+      ]
+    }
+  ]
 }

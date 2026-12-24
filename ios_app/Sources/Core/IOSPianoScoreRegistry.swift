@@ -42,7 +42,7 @@ struct IOSPianoLibraryEntry: Identifiable, Hashable {
 }
 
 enum IOSPianoScoreRegistry {
-    private static let builtInEntries: [IOSPianoLibraryEntry] = buildAll()
+    private static let builtInEntries: [IOSPianoLibraryEntry] = buildAll() + loadCatalogEntries(startOrder: 6)
     #if canImport(UIKit)
     private static let imageCache = NSCache<NSString, UIImage>()
     #endif
@@ -147,6 +147,45 @@ enum IOSPianoScoreRegistry {
                 ]
             )
         ]
+    }
+
+    private static func loadCatalogEntries(startOrder: Int) -> [IOSPianoLibraryEntry] {
+        guard let url = MusicXmlScoreParser.resolveBundleUrl(name: "catalog", ext: "json", subdirs: ["Scores", nil]),
+              let data = try? Data(contentsOf: url),
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let list = root["scores"] as? [[String: Any]] else { return [] }
+        let fallback = PianoSheetLibrary.allScores[0]
+        return list.enumerated().compactMap { idx, obj in
+            guard let slug = obj["slug"] as? String, !slug.isEmpty else { return nil }
+            let vi = (obj["vietnameseTitle"] as? String) ?? (obj["title"] as? String) ?? slug
+            let orig = (obj["originalTitle"] as? String) ?? ""
+            let trad = (obj["traditionalTitle"] as? String) ?? orig
+            let pinyin = (obj["pinyin"] as? String) ?? ""
+            let composer = (obj["composer"] as? String) ?? "Bản nhạc thêm mới"
+            let performer = (obj["performer"] as? String) ?? ""
+            let keySig = (obj["keySignature"] as? String) ?? "—"
+            let timeSig = (obj["timeSignature"] as? String) ?? "4/4"
+            let bpm = (obj["bpm"] as? Int) ?? 72
+            let measures = (obj["measures"] as? Int) ?? 0
+            let keyMeter = (obj["keyAndMeter"] as? String) ?? "\(keySig) • \(timeSig) • \(bpm) BPM"
+            let overview = (obj["overview"] as? String) ?? "Bản nhạc chép qua skill tao-nhac-piano."
+            let cover = (obj["coverImage"] as? String) ?? "\(slug).png"
+            let secArr = (obj["sections"] as? [[String: Any]]) ?? []
+            let secs: [ScoreSectionDef] = secArr.enumerated().compactMap { sIdx, s in
+                let sm = (s["startMeasure"] as? Int) ?? 1; let em = (s["endMeasure"] as? Int) ?? max(sm, measures)
+                return ScoreSectionDef(id: "\(slug.uppercased())_S\(sIdx + 1)", title: (s["title"] as? String) ?? "Đoạn \(sIdx + 1)", rangeLabel: "Ô \(sm)–\(em)", startMeasure: sm, endMeasure: em, practiceBpm: (s["bpm"] as? Int) ?? bpm, guideTip: (s["focus"] as? String) ?? "")
+            }
+            let fullTitle = orig.isEmpty ? vi : "\(vi) (\(orig))"
+            guard let loaded = MusicXmlScoreParser.loadFromBundle(id: "FULL_\(slug.uppercased())", title: fullTitle, composer: composer, keyAndMeter: keyMeter, prefix: slug, sections: secs) else { return nil }
+            let credit = (!performer.isEmpty && performer != composer && !composer.contains(performer)) ? "\(performer) • \(composer)" : composer
+            return IOSPianoLibraryEntry(
+                id: (obj["id"] as? String) ?? "SHEET_\(slug.uppercased())", shortNavName: (obj["shortNavName"] as? String) ?? vi,
+                vietnameseTitle: vi, composer: credit, keyAndMeter: keyMeter, overview: overview, pagePrefix: slug,
+                rawPageCount: max(1, loaded.engravedPageNames.count), hasFullMusicXml: true, fullScore: loaded, legacyScore: fallback,
+                originalTitle: orig, traditionalTitle: trad, pinyin: pinyin, performer: performer, keyLabel: keySig, meterLabel: timeSig,
+                bpm: bpm, measureCount: measures > 0 ? measures : loaded.totalMeasures, coverFileName: cover, addedOrder: startOrder + idx
+            )
+        }
     }
 
     #if canImport(UIKit)
