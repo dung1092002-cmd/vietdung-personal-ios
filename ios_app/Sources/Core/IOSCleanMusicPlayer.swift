@@ -72,14 +72,18 @@ final class IOSCleanMusicPlayer: ObservableObject {
         isLoading = false
         switch decoded {
         case let .success(samples):
-            os_unfair_lock_lock(stateLock)
-            retainedSamples = samples; pcmCountPtr.pointee = samples.count
-            pcmBufPtr.pointee = samples.withUnsafeBufferPointer { $0.baseAddress }; cursorPtr.pointee = 0
-            os_unfair_lock_unlock(stateLock)
-            dsp.reset(); trackTitle = title; durationSeconds = Double(samples.count / 2) / Self.sampleRate; positionSeconds = 0
-            if autoPlay { play() }
+            commitDecodedSamples(samples, title: title, autoPlay: autoPlay)
         case let .failure(err): lastError = "Chưa giải mã được tệp nhạc: \(err.localizedDescription)"
         }
+    }
+
+    private func commitDecodedSamples(_ samples: [Float], title: String, autoPlay: Bool) {
+        os_unfair_lock_lock(stateLock)
+        retainedSamples = samples; pcmCountPtr.pointee = samples.count
+        pcmBufPtr.pointee = samples.withUnsafeBufferPointer { $0.baseAddress }; cursorPtr.pointee = 0
+        os_unfair_lock_unlock(stateLock)
+        dsp.reset(); trackTitle = title; durationSeconds = Double(samples.count / 2) / Self.sampleRate; positionSeconds = 0
+        if autoPlay { play() }
     }
 
     func play() {
@@ -196,7 +200,7 @@ final class IOSCleanMusicPlayer: ObservableObject {
         uiTimer = t
     }
 
-    private static func decodeAudioFile(url: URL) -> Result<[Float], Error> {
+    private nonisolated static func decodeAudioFile(url: URL) -> Result<[Float], Error> {
         #if canImport(AVFoundation)
         do {
             let asset = AVURLAsset(url: url)
