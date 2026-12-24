@@ -33,7 +33,7 @@ struct PianoStudioView: View {
                         studioTabStrip
                         switch activeTab {
                         case 0: featuredSongsSection(useTwoCols: useTwoCols)
-                        case 1: PianoSheetReaderView(piano: piano, isRegular: useTwoCols) { sc, startM in
+                        case 1: PianoSheetReaderView(piano: piano, isRegular: useTwoCols, contentRevision: study.contentRevision) { sc, startM in
                             fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: startM)
                         }
                         case 2: curriculumSection
@@ -60,7 +60,7 @@ struct PianoStudioView: View {
     }
 
     private var studioTabStrip: some View {
-        let items: [(Int, String)] = [(0, "Bản nhạc (12)"), (1, "Đọc sheet (5)"), (2, "Giáo trình (60)"), (3, "Lịch sử (\(piano.history.count))"), (4, "Hướng dẫn")]
+        let items: [(Int, String)] = [(0, "Bản nhạc (12)"), (1, "Đọc sheet (\(IOSPianoScoreRegistry.entries.count))"), (2, "Giáo trình (\(study.pianoLessons.count))"), (3, "Lịch sử (\(piano.history.count))"), (4, "Hướng dẫn")]
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(items, id: \.0) { idx, title in
@@ -150,7 +150,7 @@ struct PianoStudioView: View {
         let idx = min(max(0, selectedLessonIdx), max(0, filtered.count - 1))
         return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
             Picker("Giai đoạn", selection: $phaseFilter) {
-                Text("Tất cả (60)").tag(0)
+                Text("Tất cả (\(study.pianoLessons.count))").tag(0)
                 ForEach(1...4, id: \.self) { g in Text("GĐ \(g)").tag(g) }
             }.pickerStyle(.segmented).onChange(of: phaseFilter) { _ in selectedLessonIdx = 0; AppllamaHaptics.selection() }
             if filtered.isEmpty { AppllamaSkeletonCard(rows: 3) }

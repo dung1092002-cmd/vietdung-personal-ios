@@ -54,6 +54,24 @@ final class MusicXmlScoreParser: NSObject, XMLParserDelegate {
         return parser.compile(id: id, title: title, composer: composer, keyAndMeter: keyAndMeter, layout: layout, sections: sections)
     }
 
+    static func loadFromData(
+        _ data: Data, id: String, title: String, composer: String,
+        keyAndMeter: String, pagePaths: [String] = [], sections: [ScoreSectionDef] = []
+    ) -> CompiledPianoScore? {
+        let parser = MusicXmlScoreParser()
+        let xp = XMLParser(data: data)
+        xp.delegate = parser
+        guard xp.parse(), !parser.measureStarts.isEmpty else { return nil }
+        let autoSections: [ScoreSectionDef] = sections.isEmpty ? stride(from: 1, through: parser.measureStarts.count, by: 16).enumerated().map { idx, s in
+            let e = min(parser.measureStarts.count, s + 15)
+            let bpm = max(40, Int((parser.baseBpm > 0 ? parser.baseBpm : 65).rounded()))
+            return ScoreSectionDef(id: "AUTO_\(idx + 1)", title: "Đoạn \(idx + 1)", rangeLabel: "Ô \(s)–\(e)", startMeasure: s, endMeasure: e, practiceBpm: bpm, guideTip: "Chia tự động mỗi ~16 ô nhịp để luyện chắc tay.")
+        } : sections
+        let compiled = parser.compile(id: id, title: title, composer: composer, keyAndMeter: keyAndMeter, layout: nil, sections: autoSections)
+        guard !pagePaths.isEmpty else { return compiled }
+        return CompiledPianoScore(id: compiled.id, title: compiled.title, composer: compiled.composer, keyAndMeter: compiled.keyAndMeter, baseBpm: compiled.baseBpm, totalMeasures: compiled.totalMeasures, isFullMusicXml: compiled.isFullMusicXml, events: compiled.events, pedals: compiled.pedals, measures: compiled.measures, engravedPageNames: pagePaths, sections: compiled.sections)
+    }
+
     func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName qName: String?, attributes attrs: [String: String]) {
         textBuf = ""
         switch name {

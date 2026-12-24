@@ -76,33 +76,27 @@ struct EnglishHubView: View {
     }
 
     private var dayHeaderBar: some View {
-        VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            HStack(spacing: AppllamaTokens.Space.s8) {
-                Button { study.selectDay(study.progress.currentDay - 1) } label: {
-                    Image(systemName: "chevron.left").frame(width: 34, height: 34)
-                }.buttonStyle(.bordered).disabled(study.progress.currentDay <= 1)
-
-                Menu {
-                    ForEach([1, 30, 76, 151, 226, 301, 360], id: \.self) { milestone in
-                        Button("Nhảy tới Ngày \(milestone)") { study.selectDay(milestone) }
-                    }
-                } label: {
-                    HStack(spacing: 4) {
-                        Text("Ngày \(study.progress.currentDay)/360").font(.headline).appllamaTabular()
-                        Image(systemName: "chevron.up.chevron.down").font(.caption)
-                    }
-                }
-
-                Button { study.selectDay(study.progress.currentDay + 1) } label: {
-                    Image(systemName: "chevron.right").frame(width: 34, height: 34)
-                }.buttonStyle(.bordered).disabled(study.progress.currentDay >= 360)
-
-                Spacer()
-                let done = study.progress.completedEnglishDays.contains(study.progress.currentDay)
-                Button { study.markEnglishDayComplete(study.progress.currentDay) } label: {
-                    Label(done ? "Đã xong" : "Hoàn thành", systemImage: done ? "checkmark.circle.fill" : "checkmark.circle")
-                        .font(.subheadline.weight(.semibold))
-                }.buttonStyle(.borderedProminent).fixedSize()
+        let maxDay = study.maxEnglishDay
+        let milestones: [Int] = maxDay > 360 ? [1, 30, 76, 151, 226, 301, 360, maxDay] : [1, 30, 76, 151, 226, 301, 360]
+        let done = study.progress.completedEnglishDays.contains(study.progress.currentDay)
+        let dayNav = HStack(spacing: AppllamaTokens.Space.s8) {
+            Button { study.selectDay(study.progress.currentDay - 1) } label: { Image(systemName: "chevron.left").frame(width: 34, height: 34) }
+                .buttonStyle(.bordered).disabled(study.progress.currentDay <= 1)
+            Menu {
+                ForEach(milestones, id: \.self) { m in Button("Nhảy tới Ngày \(m)") { study.selectDay(m) } }
+            } label: {
+                HStack(spacing: 4) { Text("Ngày \(study.progress.currentDay)/\(maxDay)").font(.headline).appllamaTabular(); Image(systemName: "chevron.up.chevron.down").font(.caption) }
+            }
+            Button { study.selectDay(study.progress.currentDay + 1) } label: { Image(systemName: "chevron.right").frame(width: 34, height: 34) }
+                .buttonStyle(.bordered).disabled(study.progress.currentDay >= maxDay)
+        }
+        let doneBtn = Button { study.markEnglishDayComplete(study.progress.currentDay) } label: {
+            Label(done ? "Đã xong" : "Hoàn thành", systemImage: done ? "checkmark.circle.fill" : "checkmark.circle").font(.subheadline.weight(.semibold))
+        }.buttonStyle(.borderedProminent).fixedSize()
+        return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { dayNav; Spacer(); doneBtn }
+                VStack(alignment: .leading, spacing: 8) { dayNav; doneBtn }
             }
             if let lesson = study.activeEnglishLesson {
                 Text(lesson.phaseTitle).font(.caption.weight(.semibold)).foregroundStyle(AppllamaTokens.Semantic.accent)

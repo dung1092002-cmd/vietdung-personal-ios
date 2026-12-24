@@ -9,8 +9,11 @@ final class StandaloneSeedStore: ObservableObject {
     @Published private(set) var pianoLessons: [SeedPianoLesson] = []
     @Published private(set) var papers: [SeedScientificPaper] = []
     @Published private(set) var allDictionaryWords: [SeedVocabWord] = []
+    @Published private(set) var contentRevision: Int = 0
     @Published var progress = PersistedStudyProgress()
 
+    private var bundledEnglish: [SeedEnglishLesson] = []
+    private var bundledPiano: [SeedPianoLesson] = []
     private var exactLexicon: [String: SeedVocabWord] = [:]
     private let progressURL: URL
 
@@ -49,12 +52,13 @@ final class StandaloneSeedStore: ObservableObject {
 
         switch loaded {
         case let .success((root, orderedWords, dictMap)):
-            self.englishLessons = root.englishLessons.sorted { $0.day < $1.day }
+            self.bundledEnglish = root.englishLessons.sorted { $0.day < $1.day }
+            self.bundledPiano = root.pianoLessons.sorted { $0.day < $1.day }
             self.vocabDays = root.vocabDays.sorted { $0.day < $1.day }
-            self.pianoLessons = root.pianoLessons.sorted { $0.day < $1.day }
             self.papers = root.papers
             self.allDictionaryWords = orderedWords
             self.exactLexicon = dictMap
+            self.mergeCustomLessons()
             self.screenState = .populated
         case let .failure(err):
             self.screenState = .error(message: err.localizedDescription)
@@ -69,8 +73,29 @@ final class StandaloneSeedStore: ObservableObject {
         vocabDays.first(where: { $0.day == progress.currentDay })?.words ?? []
     }
 
+    var maxEnglishDay: Int { max(360, englishLessons.map(\.day).max() ?? 360) }
+    var maxPianoDay: Int { max(60, pianoLessons.map(\.day).max() ?? 60) }
+
+    func reloadCustomContent() {
+        mergeCustomLessons()
+        contentRevision += 1
+    }
+
+    private func mergeCustomLessons() {
+        var eng = bundledEnglish
+        for c in IOSUserContentStore.loadCustomEnglishLessons() {
+            if let i = eng.firstIndex(where: { $0.id == c.id }) { eng[i] = c } else { eng.append(c) }
+        }
+        englishLessons = eng.sorted { $0.day < $1.day }
+        var pi = bundledPiano
+        for c in IOSUserContentStore.loadCustomPianoLessons() {
+            if let i = pi.firstIndex(where: { $0.id == c.id }) { pi[i] = c } else { pi.append(c) }
+        }
+        pianoLessons = pi.sorted { $0.day < $1.day }
+    }
+
     func selectDay(_ day: Int) {
-        progress.currentDay = min(360, max(1, day))
+        progress.currentDay = min(maxEnglishDay, max(1, day))
         AppllamaHaptics.selection()
         saveProgress()
     }

@@ -3,6 +3,7 @@ import SwiftUI
 struct PianoSheetReaderView: View {
     @ObservedObject var piano: PianoPracticeEngine
     let isRegular: Bool
+    var contentRevision: Int = 0
     let openFallingFullScreen: (CompiledPianoScore, Int) -> Void
 
     @StateObject private var scorePlayer = ExpressiveScorePlayer()
@@ -18,6 +19,7 @@ struct PianoSheetReaderView: View {
     }
 
     var body: some View {
+        let _ = contentRevision
         let entry = activeEntry
         let useEngraved = entry.hasFullMusicXml && !showRawCompare && !entry.fullScore.engravedPageNames.isEmpty
         let totalPages = useEngraved ? entry.fullScore.engravedPageNames.count : max(1, entry.rawPageCount)

@@ -18,7 +18,8 @@ struct IOSPianoLibraryEntry: Identifiable, Hashable {
 }
 
 enum IOSPianoScoreRegistry {
-    static let entries: [IOSPianoLibraryEntry] = buildAll()
+    private static let builtInEntries: [IOSPianoLibraryEntry] = buildAll()
+    static var entries: [IOSPianoLibraryEntry] { builtInEntries + IOSUserContentStore.loadCustomScoreEntries() }
 
     private static func makeEntry(
         legacyId: String, shortName: String, title: String, composer: String,
@@ -115,6 +116,9 @@ enum IOSPianoScoreRegistry {
 
     #if canImport(UIKit)
     static func loadEngravedImage(fileName: String) -> UIImage? {
+        if FileManager.default.fileExists(atPath: fileName), let custom = UIImage(contentsOfFile: fileName) {
+            return custom
+        }
         let base = (fileName as NSString).deletingPathExtension
         let ext = (fileName as NSString).pathExtension
         if let url = MusicXmlScoreParser.resolveBundleUrl(name: base, ext: ext.isEmpty ? "png" : ext, subdirs: ["Scores/Engraved", "Engraved", nil]) {

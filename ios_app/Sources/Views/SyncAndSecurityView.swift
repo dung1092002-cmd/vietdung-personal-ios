@@ -1,3 +1,6 @@
+#if canImport(UIKit)
+import UIKit
+#endif
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -6,14 +9,8 @@ struct SyncBundleFileDocument: FileDocument {
     var data: Data
 
     init(data: Data) { self.data = data }
-
-    init(configuration: ReadConfiguration) throws {
-        self.data = configuration.file.regularFileContents ?? Data()
-    }
-
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
+    init(configuration: ReadConfiguration) throws { self.data = configuration.file.regularFileContents ?? Data() }
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper { FileWrapper(regularFileWithContents: data) }
 }
 
 struct SyncAndSecurityView: View {
@@ -37,6 +34,7 @@ struct SyncAndSecurityView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
                 AppUpdateSettingsCard { prepareExportBundle() }
+                ContentUpdateCardView(study: study)
                 syncStatusCard
                 multiDeviceDriveSyncCard
                 pcOneTimePairingCard
@@ -140,15 +138,35 @@ struct SyncAndSecurityView: View {
                     .textFieldStyle(.roundedBorder).appllamaTabular()
                 TextField("Mã định danh bảo mật SPKI của PC", text: $spkiInput)
                     .textFieldStyle(.roundedBorder)
-                Button {
-                    Task { await sync.pairOnce(challengeCode: pinInput, expectedSpki: spkiInput) }
-                } label: {
-                    Label("Ghép đôi 1 lần & Nhớ vào Keychain", systemImage: "link.badge.plus")
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { pairActionBtn; pastePairBtn }
+                    VStack(alignment: .leading, spacing: 8) { pairActionBtn; pastePairBtn }
                 }
-                .buttonStyle(.borderedProminent)
             }
         }
         .appllamaCard()
+    }
+
+    private var pairActionBtn: some View {
+        Button { Task { await sync.pairOnce(challengeCode: pinInput, expectedSpki: spkiInput) } } label: {
+            Label("Ghép đôi 1 lần & Nhớ vào Keychain", systemImage: "link.badge.plus")
+        }.buttonStyle(.borderedProminent)
+    }
+    private var pastePairBtn: some View {
+        Button { pasteOneTapFromPC() } label: { Label("Dán chuỗi 1 chạm từ PC", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
+    }
+
+    private func pasteOneTapFromPC() {
+        #if canImport(UIKit)
+        let raw = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { fileNotice = "Bộ nhớ tạm đang trống — hãy bấm Sao chép trên PC trước."; return }
+        if raw.contains("|") {
+            let parts = raw.split(separator: "|").map(String.init)
+            if parts.count >= 3 { sync.hostAddress = parts[0]; pinInput = parts[1]; spkiInput = parts[2]; fileNotice = "Đã điền sẵn địa chỉ PC, mã ghép & SPKI từ clipboard."; AppllamaHaptics.success(); return }
+        }
+        pinInput = raw; fileNotice = "Đã dán mã từ clipboard vào ô Mã PIN."
+        AppllamaHaptics.selection()
+        #endif
     }
 
     private var independentAiVaultCard: some View {
