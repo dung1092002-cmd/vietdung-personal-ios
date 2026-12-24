@@ -19,7 +19,7 @@
           "date": "2026-12-24",
           "localizedDescription": "v2.4.0 (build 240): Chạy nền (UIBackgroundModes audio) + điều khiển Màn hình khóa & tai nghe; Trình phát nhạc Sạch chống rè A/B (nhúng sẵn bài mẫu Không Đáng); nâng DSP Piano 32 Hz HPF & Soft-Limiter -3 dBFS; khóa chạm tai trái Sony WF-1000XM5; cập nhật không dây 1 chạm SideStore.",
           "downloadURL": "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.4.0/VietDung2.ipa",
-          "size": 28500000,
+          "size": 28709862,
           "minOSVersion": "16.0"
         }
       ],
