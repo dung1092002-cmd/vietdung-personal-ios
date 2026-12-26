@@ -11,8 +11,8 @@ settings:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
-    MARKETING_VERSION: "2.6.0"
-    CURRENT_PROJECT_VERSION: "260"
+    MARKETING_VERSION: "2.7.0"
+    CURRENT_PROJECT_VERSION: "270"
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 
@@ -42,6 +42,17 @@ targets:
       - path: Sources/Resources/Water
         type: folder
         buildPhase: resources
+      - path: Sources/Resources/Alfred
+        type: folder
+        buildPhase: resources
+      - path: Sources/Resources/Fonts/Inter-Regular.ttf
+        buildPhase: resources
+      - path: Sources/Resources/Fonts/Inter-Medium.ttf
+        buildPhase: resources
+      - path: Sources/Resources/Fonts/Inter-SemiBold.ttf
+        buildPhase: resources
+      - path: Sources/Resources/Fonts/Inter-Bold.ttf
+        buildPhase: resources
     info:
       path: Sources/Info.plist
       properties:
@@ -67,6 +78,11 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         UIBackgroundModes:
           - audio
+        UIAppFonts:
+          - Inter-Regular.ttf
+          - Inter-Medium.ttf
+          - Inter-SemiBold.ttf
+          - Inter-Bold.ttf
         CFBundleURLTypes:
           - CFBundleURLName: com.vietdung.v2.webhook
             CFBundleURLSchemes:

@@ -1,0 +1,34 @@
+{
+  "prefix": "l1_s1b_harmonic_2nds_3rds_warmup",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1b_harmonic_2nds_3rds_warmup_s01.png",
+      "width": 1988,
+      "height": 534,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2773
+        },
+        {
+          "n": 2,
+          "x": 0.2773,
+          "w": 0.2149
+        },
+        {
+          "n": 3,
+          "x": 0.4923,
+          "w": 0.2344
+        },
+        {
+          "n": 4,
+          "x": 0.7267,
+          "w": 0.2431
+        }
+      ]
+    }
+  ]
+}

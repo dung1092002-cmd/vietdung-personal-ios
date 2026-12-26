@@ -1,0 +1,34 @@
+{
+  "prefix": "l1_u78_deck_the_halls_excerpt",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u78_deck_the_halls_excerpt_s01.png",
+      "width": 1988,
+      "height": 548,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2899
+        },
+        {
+          "n": 2,
+          "x": 0.2899,
+          "w": 0.2389
+        },
+        {
+          "n": 3,
+          "x": 0.5289,
+          "w": 0.2526
+        },
+        {
+          "n": 4,
+          "x": 0.7815,
+          "w": 0.1883
+        }
+      ]
+    }
+  ]
+}

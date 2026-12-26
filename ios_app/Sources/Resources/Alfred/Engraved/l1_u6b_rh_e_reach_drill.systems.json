@@ -1,0 +1,34 @@
+{
+  "prefix": "l1_u6b_rh_e_reach_drill",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6b_rh_e_reach_drill_s01.png",
+      "width": 1988,
+      "height": 502,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2323
+        },
+        {
+          "n": 2,
+          "x": 0.2323,
+          "w": 0.1698
+        },
+        {
+          "n": 3,
+          "x": 0.4021,
+          "w": 0.1698
+        },
+        {
+          "n": 4,
+          "x": 0.5719,
+          "w": 0.3978
+        }
+      ]
+    }
+  ]
+}

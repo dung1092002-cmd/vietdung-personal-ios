@@ -1,0 +1,90 @@
+{
+  "prefix": "l2_u48_seventh_inversions_drill",
+  "systemCount": 3,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u48_seventh_inversions_drill_s01.png",
+      "width": 1988,
+      "height": 717,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2189
+        },
+        {
+          "n": 2,
+          "x": 0.2189,
+          "w": 0.1763
+        },
+        {
+          "n": 3,
+          "x": 0.3952,
+          "w": 0.1763
+        },
+        {
+          "n": 4,
+          "x": 0.5714,
+          "w": 0.3975
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u48_seventh_inversions_drill_s02.png",
+      "width": 1988,
+      "height": 569,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2739
+        },
+        {
+          "n": 6,
+          "x": 0.2739,
+          "w": 0.2352
+        },
+        {
+          "n": 7,
+          "x": 0.5092,
+          "w": 0.2245
+        },
+        {
+          "n": 8,
+          "x": 0.7337,
+          "w": 0.2352
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "l2_u48_seventh_inversions_drill_s03.png",
+      "width": 1988,
+      "height": 576,
+      "measures": [
+        {
+          "n": 9,
+          "x": 0.0,
+          "w": 0.2847
+        },
+        {
+          "n": 10,
+          "x": 0.2847,
+          "w": 0.2186
+        },
+        {
+          "n": 11,
+          "x": 0.5033,
+          "w": 0.2285
+        },
+        {
+          "n": 12,
+          "x": 0.7317,
+          "w": 0.2373
+        }
+      ]
+    }
+  ]
+}

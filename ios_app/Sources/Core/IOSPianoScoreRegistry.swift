@@ -198,7 +198,7 @@ enum IOSPianoScoreRegistry {
         } else {
             let base = (fileName as NSString).deletingPathExtension
             let ext = (fileName as NSString).pathExtension
-            if let url = MusicXmlScoreParser.resolveBundleUrl(name: base, ext: ext.isEmpty ? "png" : ext, subdirs: ["Scores/Engraved", "Engraved", nil]) {
+            if let url = MusicXmlScoreParser.resolveBundleUrl(name: base, ext: ext.isEmpty ? "png" : ext, subdirs: ["Scores/Engraved", "Alfred/Engraved", "Engraved", nil]) {
                 loaded = UIImage(contentsOfFile: url.path)
             }
         }

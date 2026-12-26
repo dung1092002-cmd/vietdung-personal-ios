@@ -1,0 +1,34 @@
+{
+  "prefix": "l2_u913_canon_chord_prep",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u913_canon_chord_prep_s01.png",
+      "width": 1988,
+      "height": 687,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2729
+        },
+        {
+          "n": 2,
+          "x": 0.2729,
+          "w": 0.1838
+        },
+        {
+          "n": 3,
+          "x": 0.4567,
+          "w": 0.1838
+        },
+        {
+          "n": 4,
+          "x": 0.6405,
+          "w": 0.3292
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_s1b_playing_grand_staff",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1b_playing_grand_staff_s01.png",
+      "width": 1987,
+      "height": 487,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3036
+        },
+        {
+          "n": 2,
+          "x": 0.3036,
+          "w": 0.213
+        },
+        {
+          "n": 3,
+          "x": 0.5167,
+          "w": 0.2399
+        },
+        {
+          "n": 4,
+          "x": 0.7564,
+          "w": 0.213
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_s1b_playing_grand_staff_s02.png",
+      "width": 1987,
+      "height": 406,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2828
+        },
+        {
+          "n": 6,
+          "x": 0.2828,
+          "w": 0.2168
+        },
+        {
+          "n": 7,
+          "x": 0.4996,
+          "w": 0.2442
+        },
+        {
+          "n": 8,
+          "x": 0.7438,
+          "w": 0.2257
+        }
+      ]
+    }
+  ]
+}

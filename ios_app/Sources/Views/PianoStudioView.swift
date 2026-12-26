@@ -5,70 +5,136 @@ struct PianoStudioView: View {
     @ObservedObject var midi: CoreMIDIService
     @ObservedObject var study: StandaloneSeedStore
     @ObservedObject var ai: IndependentAiClient
+    @StateObject private var alfredProgress = IOSAlfredProgressStore.shared
+    @StateObject private var earStore = IOSEarTrainingStore.shared
+    @ObservedObject private var scorePlayer = ExpressiveScorePlayer.shared
 
     @State private var activeTab: Int = 0 // 0=Tổng quan, 1=Thư viện, 2=Ngẫu hứng, 3=Luyện đàn, 4=Lịch sử
-    @State private var songTierFilter: String = "ALL"
-    @State private var phaseFilter: Int = 0
-    @State private var selectedLessonIdx: Int = 0
+    @State private var readerExpanded: Bool = false
+    @State private var showCourseToc: Bool = false
+    @State private var tocRailCollapsed: Bool = false
+    @State private var pianoCollapsed: Bool = false
+    @State private var mobileSubTab: Int = 0
+    @State private var activeSectionKey: String = "theory"
     @State private var shareTakeItem: PianoTakeRecord?
     @State private var fallingCoverTarget: FallingNotesLaunchTarget?
+    @State private var alfredFullscreenEntry: IOSPianoLibraryEntry?
+    @State private var alfredSheetPage: Int = 1
 
     var body: some View {
         GeometryReader { geo in
-            let isLandscapeWide = geo.size.width >= 760 && geo.size.width >= geo.size.height
-            let hPad: CGFloat = isLandscapeWide ? 14 : 12
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-                    studioTabStrip.padding(.horizontal, hPad)
-
-                    switch activeTab {
-                    case 0:
-                        overviewSection(isWide: isLandscapeWide).padding(.horizontal, hPad)
-                    case 1:
-                        PianoSheetReaderView(piano: piano, isRegular: isLandscapeWide, contentRevision: study.contentRevision) { sc, startM in
-                            fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: startM)
-                        }.padding(.horizontal, hPad)
-                    case 2:
-                        PianoImprovStageView(piano: piano, midi: midi).padding(.horizontal, hPad)
-                    case 3:
-                        practiceSection(isWide: isLandscapeWide, hPad: hPad)
-                    default:
-                        historySection.padding(.horizontal, hPad)
+            let isWide = geo.size.width >= 760 && geo.size.width >= geo.size.height
+            let hPad: CGFloat = isWide ? 16 : 12
+            if activeTab == 3 {
+                practiceViewport(size: geo.size, isWide: isWide, hPad: hPad)
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
+                        studioTabStrip.padding(.horizontal, hPad)
+                        switch activeTab {
+                        case 0: overviewSection(isWide: isWide).padding(.horizontal, hPad)
+                        case 1:
+                            PianoSheetReaderView(piano: piano, isRegular: isWide, contentRevision: study.contentRevision) { sc, startM in
+                                fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: startM)
+                            }.padding(.horizontal, hPad)
+                        case 2: PianoImprovStageView(piano: piano, midi: midi).padding(.horizontal, hPad)
+                        default: historySection.padding(.horizontal, hPad)
+                        }
                     }
+                    .padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .top)
                 }
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, alignment: .top)
             }
         }
-        .background(AppllamaTokens.Semantic.canvas)
+        .background(activeTab == 3 ? PracticeQuietTokens.creamBg : AppllamaTokens.Semantic.canvas)
         .navigationTitle("Piano")
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) {
-            if activeTab == 3 { transportBottomBar }
+        .onChange(of: piano.lastPressedNote) { note in
+            if activeTab == 3, !readerExpanded, !piano.armed, let n = note { earStore.submitNote(n) }
+        }
+        .sheet(isPresented: $showCourseToc) {
+            PracticeCourseTocSheet(progress: alfredProgress) { lid in selectAlfredLesson(lid); readerExpanded = true }
         }
         .sheet(item: $shareTakeItem) { take in
             PianoAiReviewSheet(take: take, ai: ai).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
-        .fullScreenCover(item: $fallingCoverTarget) { target in
-            FallingNotesFullScreenView(piano: piano, score: target.score, initialMeasure: target.startMeasure)
+        .fullScreenCover(item: $fallingCoverTarget) { t in
+            FallingNotesFullScreenView(piano: piano, score: t.score, initialMeasure: t.startMeasure)
+        }
+        .fullScreenCover(item: $alfredFullscreenEntry) { entry in
+            FullScreenEngravedSheetModal(entry: entry, piano: piano, player: scorePlayer, useEngraved: true, currentPage: $alfredSheetPage)
         }
     }
 
+    private func practiceViewport(size: CGSize, isWide: Bool, hPad: CGFloat) -> some View {
+        let cur = IOSAlfredCatalog.findLesson(alfredProgress.currentLessonId)
+        let showPiano = shouldShowVirtualPiano(current: cur?.lesson, isWide: isWide)
+        return VStack(alignment: .leading, spacing: 12) {
+            studioTabStrip
+            if readerExpanded, let hit = cur {
+                PracticeLessonReaderView(
+                    book: hit.book, unit: hit.unit, lesson: hit.lesson, containerWidth: size.width - hPad * 2,
+                    progress: alfredProgress, piano: piano, player: scorePlayer,
+                    activeSectionKey: $activeSectionKey, tocRailCollapsed: $tocRailCollapsed,
+                    onOpenCourseToc: { showCourseToc = true }, onCollapseReader: { readerExpanded = false },
+                    onStepLesson: { delta in stepLesson(delta) },
+                    onPracticePieceOnPiano: { pc in activeSectionKey = "practice_piece"; pianoCollapsed = false; loadPieceToVirtualPiano(pc) },
+                    onOpenWaterfall: { sc in fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: 1) },
+                    onOpenFullscreenSheet: { entry in alfredSheetPage = 1; alfredFullscreenEntry = entry }
+                ).frame(maxHeight: .infinity)
+            } else {
+                PracticeTabCollapsedView(
+                    ear: earStore, progress: alfredProgress, piano: piano,
+                    isWide: isWide, mobileSubTab: $mobileSubTab,
+                    onOpenReader: { readerExpanded = true }, onOpenToc: { showCourseToc = true }
+                )
+                if !showPiano { Spacer(minLength: 0) }
+            }
+            if showPiano { PracticeVirtualPianoDock(piano: piano, isCollapsed: $pianoCollapsed, isCompact: size.width < 740) }
+        }
+        .padding(.horizontal, hPad).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func shouldShowVirtualPiano(current: IOSAlfredLesson?, isWide: Bool) -> Bool {
+        if readerExpanded {
+            guard let lesson = current, lesson.hasPlayableActivity else { return false }
+            if (lesson.lessonMode ?? "").caseInsensitiveCompare("mixed") == .orderedSame {
+                return lesson.sectionRequiresKeyboard(activeSectionKey)
+            }
+            return lesson.requiresKeyboard ?? false
+        }
+        if !isWide && mobileSubTab == 1 { return false }
+        return earStore.mode == .melodyRecall
+    }
+
+    private func selectAlfredLesson(_ id: String) {
+        guard let hit = IOSAlfredCatalog.findLesson(id) else { return }
+        scorePlayer.stop()
+        alfredProgress.currentLessonId = hit.lesson.id
+        alfredProgress.save()
+        activeSectionKey = (hit.lesson.requiresKeyboard ?? false) ? "practice_piece" : "theory"
+        if let firstPiece = hit.lesson.pieces?.first { loadPieceToVirtualPiano(firstPiece) }
+    }
+
+    private func stepLesson(_ delta: Int) {
+        let all = IOSAlfredCatalog.allLessons()
+        guard !all.isEmpty else { return }
+        let idx = all.firstIndex(where: { $0.lesson.id == alfredProgress.currentLessonId }) ?? 0
+        selectAlfredLesson(all[min(max(0, idx + delta), all.count - 1)].lesson.id)
+    }
+
+    private func loadPieceToVirtualPiano(_ piece: IOSAlfredPieceSpec) {
+        piano.selectSong(IOSAlfredCatalog.loadPieceScore(piece).toExerciseSpec())
+    }
+
     private var studioTabStrip: some View {
-        let items: [(Int, String)] = [
-            (0, "Tổng quan"),
-            (1, "Thư viện (\(IOSPianoScoreRegistry.entries.count))"),
-            (2, "Ngẫu hứng"),
-            (3, "Luyện đàn"),
-            (4, "Lịch sử (\(piano.history.count))")
-        ]
+        let items: [(Int, String)] = [(0, "Tổng quan"), (1, "Thư viện (\(IOSPianoScoreRegistry.entries.count))"), (2, "Ngẫu hứng"), (3, "Luyện đàn"), (4, "Lịch sử (\(piano.history.count))")]
         return ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(items, id: \.0) { idx, title in
                     let active = activeTab == idx
                     Button { activeTab = idx; AppllamaHaptics.selection() } label: {
-                        Text(title).font(.caption.weight(.semibold)).lineLimit(1)
-                            .padding(.horizontal, 13).frame(minHeight: 38)
+                        Text(title).font(.caption.weight(.semibold)).lineLimit(1).padding(.horizontal, 13).frame(minHeight: 38)
                             .background(active ? AppllamaTokens.Semantic.accent : AppllamaTokens.Semantic.surfaceElevated)
                             .foregroundStyle(active ? AppllamaTokens.Semantic.accentForeground : .primary)
                             .clipShape(Capsule(style: .continuous))
@@ -81,11 +147,8 @@ struct PianoStudioView: View {
 
     private func overviewSection(isWide: Bool) -> some View {
         let midiOk = !midi.connectedSources.isEmpty
-        let hero = AppllamaHeroBanner(
-            eyebrow: "BÀI ĐANG TẬP • \(piano.bpm) BPM", icon: "pianokeys.inverse",
-            title: piano.selectedExercise.title, subtitle: piano.selectedExercise.displayGuide,
-            actionTitle: "Vào phòng tập", actionIcon: "play.fill", onAction: { activeTab = 3 }
-        )
+        let totalAlfred = max(253, IOSAlfredCatalog.allLessons().count)
+        let hero = AppllamaHeroBanner(eyebrow: "BÀI ĐANG TẬP • \(piano.bpm) BPM", icon: "pianokeys.inverse", title: piano.selectedExercise.title, subtitle: piano.selectedExercise.displayGuide, actionTitle: "Vào phòng tập", actionIcon: "play.fill", onAction: { activeTab = 3 })
         let statusCard = VStack(alignment: .leading, spacing: 10) {
             Text("Đàn & Lịch sử").font(.headline)
             HStack {
@@ -94,8 +157,7 @@ struct PianoStudioView: View {
                     Text("Yamaha P-45B").font(.subheadline.weight(.semibold))
                     Text(midiOk ? midi.connectedSources.joined(separator: ", ") : "Chưa cắm USB P-45B").font(.caption).foregroundStyle(.secondary)
                 }
-                Spacer()
-                Button("Mở") { activeTab = 2 }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
+                Spacer(); Button("Mở") { activeTab = 2 }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
             }
             Divider()
             HStack {
@@ -104,24 +166,20 @@ struct PianoStudioView: View {
                     Text("Lịch sử luyện tập").font(.subheadline.weight(.semibold))
                     Text("\(piano.history.count) lượt đã lưu").font(.caption).foregroundStyle(.secondary).appllamaTabular()
                 }
-                Spacer()
-                Button("Xem") { activeTab = 4 }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
+                Spacer(); Button("Xem") { activeTab = 4 }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
             }
         }.appllamaCard()
 
         let tileCols = isWide ? Array(repeating: GridItem(.flexible(), spacing: 10), count: 4) : [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
         return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            if isWide { HStack(alignment: .top, spacing: 12) { hero; statusCard.frame(maxWidth: 340) } }
-            else { hero; statusCard }
-
+            if isWide { HStack(alignment: .top, spacing: 12) { hero; statusCard.frame(maxWidth: 340) } } else { hero; statusCard }
             Text("Chế độ luyện").font(.headline)
             LazyVGrid(columns: tileCols, spacing: 10) {
                 modeTile("Thư viện Piano", "\(IOSPianoScoreRegistry.entries.count) bản nhạc", "Mở") { activeTab = 1 }
                 modeTile("Ngẫu hứng", "88 phím Thác nước", "Chơi") { activeTab = 2 }
-                modeTile("Luyện đàn", "12 bài & Thác nốt", "Luyện") { activeTab = 3 }
-                modeTile("Giáo trình 60", "4 giai đoạn", "Chọn") { activeTab = 3 }
+                modeTile("Luyện cảm âm", "Nghe nốt & Hợp âm", "Luyện") { activeTab = 3; readerExpanded = false }
+                modeTile("Giáo trình Alfred", "\(totalAlfred) bài Cấp 1 & 2", "Học") { activeTab = 3; readerExpanded = true }
             }
-
             FiveLineStaffCardView(piano: piano)
             PianoTwoOctaveView(piano: piano, height: isWide ? 148 : 128)
         }
@@ -133,70 +191,6 @@ struct PianoStudioView: View {
             Text(sub).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             Button(cta, action: action).font(.caption2.weight(.bold)).buttonStyle(.bordered)
         }.appllamaCard(padding: AppllamaTokens.Space.s12)
-    }
-
-    private func practiceSection(isWide: Bool, hPad: CGFloat) -> some View {
-        let allItems = PianoExerciseSpec.catalog
-        let filtered = songTierFilter == "ALL" ? allItems : allItems.filter { $0.tier.rawValue == songTierFilter }
-        let cols = isWide ? [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)] : [GridItem(.flexible())]
-        return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            VStack(alignment: .leading, spacing: 10) {
-                PianoAudioOutputCardView(piano: piano, synth: piano.synth, midi: midi)
-                FiveLineStaffCardView(piano: piano)
-            }.padding(.horizontal, hPad)
-            InteractiveGrandKeyboardView(piano: piano).padding(.horizontal, 6)
-            VStack(alignment: .leading, spacing: 10) {
-                Toggle("Tập từng bước (đợi bấm đúng phím)", isOn: $piano.guidedWaitMode).font(.caption.weight(.semibold)).appllamaCard(padding: AppllamaTokens.Space.s12)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        tierChip(title: "Tất cả (\(allItems.count))", key: "ALL")
-                        ForEach(PianoSongTier.allCases) { tier in tierChip(title: tier.rawValue, key: tier.rawValue) }
-                    }
-                }
-                LazyVGrid(columns: cols, spacing: 10) {
-                    ForEach(filtered) { song in
-                        let sel = piano.selectedExercise.id == song.id
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack { Text(song.title).font(.subheadline.weight(.semibold)); Spacer(); Text("\(song.defaultBpm) BPM").font(.caption2).foregroundStyle(.secondary).appllamaTabular() }
-                            Text("\(song.composer) • \(song.steps.count) bước").font(.caption).foregroundStyle(.secondary)
-                            HStack(spacing: 8) {
-                                Button(sel ? "Đang chọn" : "Tập bài") { piano.selectSong(song) }.font(.caption.weight(.semibold)).buttonStyle(.borderedProminent)
-                                Button("Nghe mẫu") { if !sel { piano.selectSong(song) }; piano.toggleSongDemo() }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
-                            }
-                        }.appllamaCard(padding: AppllamaTokens.Space.s12)
-                    }
-                }
-                curriculumSection
-            }.padding(.horizontal, hPad)
-        }
-    }
-
-    private func tierChip(title: String, key: String) -> some View {
-        let active = songTierFilter == key
-        return Button { songTierFilter = key; AppllamaHaptics.selection() } label: {
-            Text(title).font(.caption.weight(.semibold)).padding(.horizontal, 12).padding(.vertical, 6)
-                .background(active ? AppllamaTokens.Semantic.accent : AppllamaTokens.Semantic.surfaceElevated)
-                .foregroundStyle(active ? AppllamaTokens.Semantic.accentForeground : .primary)
-                .clipShape(Capsule(style: .continuous))
-                .overlay(Capsule(style: .continuous).stroke(AppllamaTokens.Semantic.hairline))
-        }.buttonStyle(.plain)
-    }
-
-    private var curriculumSection: some View {
-        let filtered = phaseFilter == 0 ? study.pianoLessons : study.pianoLessons.filter { $0.phaseIndex == phaseFilter }
-        let idx = min(max(0, selectedLessonIdx), max(0, filtered.count - 1))
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("Giáo trình \(study.pianoLessons.count) bài").font(.headline)
-            Picker("Giai đoạn", selection: $phaseFilter) {
-                Text("Tất cả").tag(0); ForEach(1...4, id: \.self) { g in Text("GĐ \(g)").tag(g) }
-            }.pickerStyle(.segmented).onChange(of: phaseFilter) { _ in selectedLessonIdx = 0 }
-            if !filtered.isEmpty {
-                let lesson = filtered[idx]
-                Picker("Chọn bài", selection: $selectedLessonIdx) { ForEach(0..<filtered.count, id: \.self) { i in Text("Bài \(filtered[i].day): \(filtered[i].title)").tag(i) } }
-                Text(lesson.formulaSheet).font(.caption).appllamaSubPanel()
-                Button("Đưa lên đàn & Nghe mẫu") { piano.selectSong(PianoExerciseSpec.fromLesson(id: lesson.id, title: "Bài \(lesson.day): \(lesson.title)", tag: lesson.standardTag)); piano.toggleSongDemo() }.font(.caption.weight(.semibold)).buttonStyle(.bordered)
-            }
-        }.appllamaCard()
     }
 
     private var historySection: some View {
@@ -216,16 +210,5 @@ struct PianoStudioView: View {
                 }
             }
         }
-    }
-
-    private var transportBottomBar: some View {
-        HStack(spacing: 8) {
-            Button { piano.toggleSongDemo() } label: { Label(piano.isPlayingDemo ? "Dừng" : "Mẫu", systemImage: piano.isPlayingDemo ? "stop.circle.fill" : "play.circle.fill").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
-            Button { fallingCoverTarget = FallingNotesLaunchTarget(score: MusicXmlScoreParser.fromSimpleExercise(piano.selectedExercise), startMeasure: 1) } label: { Label("Thác nốt", systemImage: "sparkles.tv.fill").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
-            Spacer(minLength: 4)
-            Stepper("\(piano.bpm)", value: $piano.bpm, in: 40...180, step: 4).font(.caption.weight(.bold)).appllamaTabular().fixedSize()
-            if !piano.armed { Button("Ghi") { piano.armRecording(freePlay: false) }.font(.caption.weight(.bold)).buttonStyle(.borderedProminent) }
-            else { Button("Chấm") { piano.finishTake(interrupted: false) }.font(.caption.weight(.bold)).buttonStyle(.borderedProminent).tint(AppllamaTokens.Semantic.danger) }
-        }.padding(.horizontal, 12).padding(.vertical, 8).background(.ultraThinMaterial)
     }
 }

@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_s1b_dueling_harmonics",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1b_dueling_harmonics_s01.png",
+      "width": 1988,
+      "height": 590,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2767
+        },
+        {
+          "n": 2,
+          "x": 0.2767,
+          "w": 0.2129
+        },
+        {
+          "n": 3,
+          "x": 0.4895,
+          "w": 0.2397
+        },
+        {
+          "n": 4,
+          "x": 0.7293,
+          "w": 0.2397
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_s1b_dueling_harmonics_s02.png",
+      "width": 1988,
+      "height": 465,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2554
+        },
+        {
+          "n": 6,
+          "x": 0.2554,
+          "w": 0.2167
+        },
+        {
+          "n": 7,
+          "x": 0.472,
+          "w": 0.2441
+        },
+        {
+          "n": 8,
+          "x": 0.7161,
+          "w": 0.2529
+        }
+      ]
+    }
+  ]
+}

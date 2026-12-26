@@ -1,0 +1,57 @@
+{
+  "prefix": "l2_u48_second_inversion_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u48_second_inversion_drill_s01.png",
+      "width": 1987,
+      "height": 721,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2839
+        },
+        {
+          "n": 2,
+          "x": 0.2839,
+          "w": 0.2201
+        },
+        {
+          "n": 3,
+          "x": 0.5041,
+          "w": 0.2201
+        },
+        {
+          "n": 4,
+          "x": 0.7242,
+          "w": 0.2452
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u48_second_inversion_drill_s02.png",
+      "width": 1987,
+      "height": 505,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.3627
+        },
+        {
+          "n": 6,
+          "x": 0.3627,
+          "w": 0.2989
+        },
+        {
+          "n": 7,
+          "x": 0.6616,
+          "w": 0.3078
+        }
+      ]
+    }
+  ]
+}

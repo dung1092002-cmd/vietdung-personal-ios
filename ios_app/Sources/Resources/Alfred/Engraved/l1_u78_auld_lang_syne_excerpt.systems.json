@@ -1,0 +1,57 @@
+{
+  "prefix": "l1_u78_auld_lang_syne_excerpt",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u78_auld_lang_syne_excerpt_s01.png",
+      "width": 1988,
+      "height": 600,
+      "measures": [
+        {
+          "n": 0,
+          "x": 0.0,
+          "w": 0.1781
+        },
+        {
+          "n": 1,
+          "x": 0.1781,
+          "w": 0.2719
+        },
+        {
+          "n": 2,
+          "x": 0.45,
+          "w": 0.2689
+        },
+        {
+          "n": 3,
+          "x": 0.7189,
+          "w": 0.25
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u78_auld_lang_syne_excerpt_s02.png",
+      "width": 1988,
+      "height": 381,
+      "measures": [
+        {
+          "n": 4,
+          "x": 0.0,
+          "w": 0.2964
+        },
+        {
+          "n": 5,
+          "x": 0.2964,
+          "w": 0.4061
+        },
+        {
+          "n": 6,
+          "x": 0.7025,
+          "w": 0.2665
+        }
+      ]
+    }
+  ]
+}

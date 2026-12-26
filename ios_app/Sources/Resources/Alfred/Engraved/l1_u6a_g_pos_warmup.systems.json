@@ -1,0 +1,52 @@
+{
+  "prefix": "l1_u6a_g_pos_warmup",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6a_g_pos_warmup_s01.png",
+      "width": 1983,
+      "height": 485,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.4149
+        },
+        {
+          "n": 2,
+          "x": 0.4149,
+          "w": 0.3449
+        },
+        {
+          "n": 3,
+          "x": 0.76,
+          "w": 0.208
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u6a_g_pos_warmup_s02.png",
+      "width": 1983,
+      "height": 452,
+      "measures": [
+        {
+          "n": 4,
+          "x": 0.0,
+          "w": 0.3943
+        },
+        {
+          "n": 5,
+          "x": 0.3943,
+          "w": 0.3518
+        },
+        {
+          "n": 6,
+          "x": 0.7459,
+          "w": 0.2218
+        }
+      ]
+    }
+  ]
+}

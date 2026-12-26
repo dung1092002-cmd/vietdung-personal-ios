@@ -1,0 +1,42 @@
+{
+  "prefix": "l1_s1a_white_key_names",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1a_white_key_names_s01.png",
+      "width": 1988,
+      "height": 487,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.516
+        },
+        {
+          "n": 2,
+          "x": 0.516,
+          "w": 0.4536
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_s1a_white_key_names_s02.png",
+      "width": 1988,
+      "height": 442,
+      "measures": [
+        {
+          "n": 3,
+          "x": 0.0,
+          "w": 0.5027
+        },
+        {
+          "n": 4,
+          "x": 0.5027,
+          "w": 0.4669
+        }
+      ]
+    }
+  ]
+}

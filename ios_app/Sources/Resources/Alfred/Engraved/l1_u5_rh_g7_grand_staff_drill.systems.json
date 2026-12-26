@@ -1,0 +1,34 @@
+{
+  "prefix": "l1_u5_rh_g7_grand_staff_drill",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u5_rh_g7_grand_staff_drill_s01.png",
+      "width": 1988,
+      "height": 687,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2588
+        },
+        {
+          "n": 2,
+          "x": 0.2588,
+          "w": 0.2246
+        },
+        {
+          "n": 3,
+          "x": 0.4834,
+          "w": 0.253
+        },
+        {
+          "n": 4,
+          "x": 0.7364,
+          "w": 0.2333
+        }
+      ]
+    }
+  ]
+}

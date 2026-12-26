@@ -1,0 +1,42 @@
+{
+  "prefix": "l2_u913_diminished_triad_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u913_diminished_triad_drill_s01.png",
+      "width": 1988,
+      "height": 801,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.9859
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u913_diminished_triad_drill_s02.png",
+      "width": 1988,
+      "height": 594,
+      "measures": [
+        {
+          "n": 2,
+          "x": 0.0,
+          "w": 0.1818
+        },
+        {
+          "n": 3,
+          "x": 0.1818,
+          "w": 0.1439
+        },
+        {
+          "n": 4,
+          "x": 0.3257,
+          "w": 0.6441
+        }
+      ]
+    }
+  ]
+}

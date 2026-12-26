@@ -1,0 +1,62 @@
+{
+  "prefix": "l2_u12a_introduction_and_dance_intro",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u12a_introduction_and_dance_intro_s01.png",
+      "width": 1988,
+      "height": 519,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3516
+        },
+        {
+          "n": 2,
+          "x": 0.3516,
+          "w": 0.2201
+        },
+        {
+          "n": 3,
+          "x": 0.5717,
+          "w": 0.2702
+        },
+        {
+          "n": 4,
+          "x": 0.842,
+          "w": 0.127
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u12a_introduction_and_dance_intro_s02.png",
+      "width": 1988,
+      "height": 506,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.304
+        },
+        {
+          "n": 6,
+          "x": 0.304,
+          "w": 0.2017
+        },
+        {
+          "n": 7,
+          "x": 0.5058,
+          "w": 0.2477
+        },
+        {
+          "n": 8,
+          "x": 0.7535,
+          "w": 0.2154
+        }
+      ]
+    }
+  ]
+}

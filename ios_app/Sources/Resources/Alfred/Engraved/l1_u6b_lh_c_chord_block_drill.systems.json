@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_u6b_lh_c_chord_block_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6b_lh_c_chord_block_drill_s01.png",
+      "width": 1988,
+      "height": 533,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.29
+        },
+        {
+          "n": 2,
+          "x": 0.29,
+          "w": 0.2263
+        },
+        {
+          "n": 3,
+          "x": 0.5164,
+          "w": 0.2263
+        },
+        {
+          "n": 4,
+          "x": 0.7427,
+          "w": 0.2263
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u6b_lh_c_chord_block_drill_s02.png",
+      "width": 1988,
+      "height": 390,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2482
+        },
+        {
+          "n": 6,
+          "x": 0.2482,
+          "w": 0.238
+        },
+        {
+          "n": 7,
+          "x": 0.4862,
+          "w": 0.2644
+        },
+        {
+          "n": 8,
+          "x": 0.7506,
+          "w": 0.2183
+        }
+      ]
+    }
+  ]
+}

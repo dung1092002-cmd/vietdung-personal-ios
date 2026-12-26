@@ -1,0 +1,57 @@
+{
+  "prefix": "l1_u5_lh_a_and_f_chord_intro",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u5_lh_a_and_f_chord_intro_s01.png",
+      "width": 1988,
+      "height": 512,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2327
+        },
+        {
+          "n": 2,
+          "x": 0.2327,
+          "w": 0.1689
+        },
+        {
+          "n": 3,
+          "x": 0.4016,
+          "w": 0.1689
+        },
+        {
+          "n": 4,
+          "x": 0.5706,
+          "w": 0.3984
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u5_lh_a_and_f_chord_intro_s02.png",
+      "width": 1988,
+      "height": 433,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.3459
+        },
+        {
+          "n": 6,
+          "x": 0.3459,
+          "w": 0.3071
+        },
+        {
+          "n": 7,
+          "x": 0.6529,
+          "w": 0.316
+        }
+      ]
+    }
+  ]
+}

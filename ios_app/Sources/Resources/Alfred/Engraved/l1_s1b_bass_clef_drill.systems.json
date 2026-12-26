@@ -1,0 +1,52 @@
+{
+  "prefix": "l1_s1b_bass_clef_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1b_bass_clef_drill_s01.png",
+      "width": 1983,
+      "height": 514,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3692
+        },
+        {
+          "n": 2,
+          "x": 0.3692,
+          "w": 0.2992
+        },
+        {
+          "n": 3,
+          "x": 0.6686,
+          "w": 0.2992
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_s1b_bass_clef_drill_s02.png",
+      "width": 1983,
+      "height": 441,
+      "measures": [
+        {
+          "n": 4,
+          "x": 0.0,
+          "w": 0.3596
+        },
+        {
+          "n": 5,
+          "x": 0.3596,
+          "w": 0.317
+        },
+        {
+          "n": 6,
+          "x": 0.6766,
+          "w": 0.2913
+        }
+      ]
+    }
+  ]
+}

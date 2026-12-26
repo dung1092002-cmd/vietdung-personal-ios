@@ -1,0 +1,34 @@
+{
+  "prefix": "l1_s1a_piano_tones_drill",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_s1a_piano_tones_drill_s01.png",
+      "width": 1988,
+      "height": 476,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2992
+        },
+        {
+          "n": 2,
+          "x": 0.2992,
+          "w": 0.2368
+        },
+        {
+          "n": 3,
+          "x": 0.536,
+          "w": 0.2103
+        },
+        {
+          "n": 4,
+          "x": 0.7463,
+          "w": 0.2234
+        }
+      ]
+    }
+  ]
+}

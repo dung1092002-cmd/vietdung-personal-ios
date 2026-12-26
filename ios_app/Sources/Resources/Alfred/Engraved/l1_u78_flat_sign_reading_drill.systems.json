@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_u78_flat_sign_reading_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u78_flat_sign_reading_drill_s01.png",
+      "width": 1987,
+      "height": 559,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2788
+        },
+        {
+          "n": 2,
+          "x": 0.2788,
+          "w": 0.2606
+        },
+        {
+          "n": 3,
+          "x": 0.5394,
+          "w": 0.215
+        },
+        {
+          "n": 4,
+          "x": 0.7544,
+          "w": 0.215
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u78_flat_sign_reading_drill_s02.png",
+      "width": 1987,
+      "height": 430,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2691
+        },
+        {
+          "n": 6,
+          "x": 0.2691,
+          "w": 0.2305
+        },
+        {
+          "n": 7,
+          "x": 0.4996,
+          "w": 0.2305
+        },
+        {
+          "n": 8,
+          "x": 0.7301,
+          "w": 0.2394
+        }
+      ]
+    }
+  ]
+}

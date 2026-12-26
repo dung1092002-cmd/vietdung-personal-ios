@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_u6b_block_broken_drill",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6b_block_broken_drill_s01.png",
+      "width": 1988,
+      "height": 614,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.2464
+        },
+        {
+          "n": 2,
+          "x": 0.2464,
+          "w": 0.1826
+        },
+        {
+          "n": 3,
+          "x": 0.429,
+          "w": 0.27
+        },
+        {
+          "n": 4,
+          "x": 0.699,
+          "w": 0.27
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u6b_block_broken_drill_s02.png",
+      "width": 1988,
+      "height": 464,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2196
+        },
+        {
+          "n": 6,
+          "x": 0.2196,
+          "w": 0.2675
+        },
+        {
+          "n": 7,
+          "x": 0.4871,
+          "w": 0.2055
+        },
+        {
+          "n": 8,
+          "x": 0.6927,
+          "w": 0.2764
+        }
+      ]
+    }
+  ]
+}

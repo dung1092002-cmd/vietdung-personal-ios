@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_u6a_block_broken_chords",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6a_block_broken_chords_s01.png",
+      "width": 1988,
+      "height": 661,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.1875
+        },
+        {
+          "n": 2,
+          "x": 0.1875,
+          "w": 0.1828
+        },
+        {
+          "n": 3,
+          "x": 0.3704,
+          "w": 0.1237
+        },
+        {
+          "n": 4,
+          "x": 0.4942,
+          "w": 0.4748
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u6a_block_broken_chords_s02.png",
+      "width": 1988,
+      "height": 510,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.1627
+        },
+        {
+          "n": 6,
+          "x": 0.1627,
+          "w": 0.1831
+        },
+        {
+          "n": 7,
+          "x": 0.3458,
+          "w": 0.1407
+        },
+        {
+          "n": 8,
+          "x": 0.4865,
+          "w": 0.4825
+        }
+      ]
+    }
+  ]
+}

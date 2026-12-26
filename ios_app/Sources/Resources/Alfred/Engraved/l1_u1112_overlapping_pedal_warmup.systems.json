@@ -1,0 +1,90 @@
+{
+  "prefix": "l1_u1112_overlapping_pedal_warmup",
+  "systemCount": 3,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u1112_overlapping_pedal_warmup_s01.png",
+      "width": 1988,
+      "height": 498,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.29
+        },
+        {
+          "n": 2,
+          "x": 0.29,
+          "w": 0.2263
+        },
+        {
+          "n": 3,
+          "x": 0.5164,
+          "w": 0.2263
+        },
+        {
+          "n": 4,
+          "x": 0.7427,
+          "w": 0.2263
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u1112_overlapping_pedal_warmup_s02.png",
+      "width": 1988,
+      "height": 424,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2712
+        },
+        {
+          "n": 6,
+          "x": 0.2712,
+          "w": 0.2325
+        },
+        {
+          "n": 7,
+          "x": 0.5038,
+          "w": 0.2325
+        },
+        {
+          "n": 8,
+          "x": 0.7363,
+          "w": 0.2325
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "l1_u1112_overlapping_pedal_warmup_s03.png",
+      "width": 1988,
+      "height": 428,
+      "measures": [
+        {
+          "n": 9,
+          "x": 0.0,
+          "w": 0.269
+        },
+        {
+          "n": 10,
+          "x": 0.269,
+          "w": 0.2304
+        },
+        {
+          "n": 11,
+          "x": 0.4994,
+          "w": 0.2304
+        },
+        {
+          "n": 12,
+          "x": 0.7298,
+          "w": 0.2392
+        }
+      ]
+    }
+  ]
+}

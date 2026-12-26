@@ -41,7 +41,7 @@
             <per-minute>65</per-minute>
           </metronome>
         </direction-type>
-        <sound tempo="65" />
+        <sound tempo="62" />
         <staff>1</staff>
       </direction>
       <direction placement="below">
@@ -81,6 +81,9 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -503,6 +506,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>96</duration>
@@ -1337,6 +1343,9 @@
       </note>
     </measure>
     <measure number="11">
+      <direction placement="above">
+        <sound tempo="65" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <dynamics>
@@ -1367,6 +1376,12 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <tenuto />
+          </articulations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -2039,6 +2054,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>96</duration>
@@ -3238,6 +3256,12 @@
       </note>
     </measure>
     <measure number="20">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">poco rit.</words>
+        </direction-type>
+        <sound tempo="60" />
+      </direction>
       <harmony>
         <root>
           <root-step>A</root-step>
@@ -3418,6 +3442,12 @@
       </note>
     </measure>
     <measure number="21">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">a tempo</words>
+        </direction-type>
+        <sound tempo="68" />
+      </direction>
       <harmony>
         <root>
           <root-step>E</root-step>
@@ -3440,6 +3470,9 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -3451,6 +3484,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -4418,6 +4456,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>96</duration>
@@ -4556,6 +4597,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -5058,6 +5104,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -6434,6 +6485,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -7441,6 +7497,9 @@
         <staff>1</staff>
         <notations>
           <tied type="start" />
+          <articulations>
+            <tenuto />
+          </articulations>
         </notations>
       </note>
       <note>
@@ -8265,6 +8324,12 @@
       </note>
     </measure>
     <measure number="38">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">poco rit.</words>
+        </direction-type>
+        <sound tempo="61" />
+      </direction>
       <harmony>
         <root>
           <root-step>F</root-step>
@@ -8622,6 +8687,12 @@
       </note>
     </measure>
     <measure number="39">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">a tempo</words>
+        </direction-type>
+        <sound tempo="65" />
+      </direction>
       <harmony>
         <root>
           <root-step>B</root-step>
@@ -8659,6 +8730,12 @@
         <type>quarter</type>
         <dot />
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <tenuto />
+          </articulations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -9535,6 +9612,9 @@
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <note>
         <rest />
@@ -13894,6 +13974,12 @@
       </note>
     </measure>
     <measure number="58">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">poco rit.</words>
+        </direction-type>
+        <sound tempo="60" />
+      </direction>
       <harmony>
         <root>
           <root-step>B</root-step>
@@ -14112,6 +14198,12 @@
       </note>
     </measure>
     <measure number="59">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">a tempo</words>
+        </direction-type>
+        <sound tempo="69" />
+      </direction>
       <harmony>
         <root>
           <root-step>B</root-step>
@@ -14149,6 +14241,9 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <slur type="start" number="1" />
+        </notations>
       </note>
       <note>
         <chord />
@@ -14171,6 +14266,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -14881,6 +14981,14 @@
       </note>
     </measure>
     <measure number="61">
+      <direction placement="below">
+        <direction-type>
+          <dynamics>
+            <ff />
+          </dynamics>
+        </direction-type>
+        <staff>1</staff>
+      </direction>
       <harmony>
         <root>
           <root-step>G</root-step>
@@ -14925,6 +15033,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -15413,6 +15526,9 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <slur type="stop" number="1" />
+        </notations>
       </note>
       <backup>
         <duration>96</duration>
@@ -16083,6 +16199,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <accent />
+          </articulations>
+        </notations>
       </note>
       <note>
         <pitch>
@@ -17153,6 +17274,11 @@
         <voice>1</voice>
         <type>eighth</type>
         <staff>1</staff>
+        <notations>
+          <articulations>
+            <tenuto />
+          </articulations>
+        </notations>
       </note>
       <note>
         <chord />
@@ -17735,6 +17861,12 @@
       </note>
     </measure>
     <measure number="71">
+      <direction placement="above">
+        <direction-type>
+          <words font-style="italic">rit.</words>
+        </direction-type>
+        <sound tempo="60" />
+      </direction>
       <harmony>
         <root>
           <root-step>C</root-step>
@@ -17868,6 +18000,9 @@
       </note>
     </measure>
     <measure number="72">
+      <direction placement="above">
+        <sound tempo="54" />
+      </direction>
       <direction placement="below">
         <direction-type>
           <pedal type="change" line="yes" />
@@ -17955,6 +18090,17 @@
       </note>
     </measure>
     <measure number="73">
+      <direction placement="below">
+        <direction-type>
+          <dynamics>
+            <pp />
+          </dynamics>
+        </direction-type>
+        <staff>1</staff>
+      </direction>
+      <direction placement="above">
+        <sound tempo="47" />
+      </direction>
       <harmony>
         <root>
           <root-step>F</root-step>

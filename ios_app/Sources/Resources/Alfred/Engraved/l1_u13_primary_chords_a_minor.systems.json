@@ -1,0 +1,62 @@
+{
+  "prefix": "l1_u13_primary_chords_a_minor",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u13_primary_chords_a_minor_s01.png",
+      "width": 1988,
+      "height": 548,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.29
+        },
+        {
+          "n": 2,
+          "x": 0.29,
+          "w": 0.2263
+        },
+        {
+          "n": 3,
+          "x": 0.5164,
+          "w": 0.2263
+        },
+        {
+          "n": 4,
+          "x": 0.7427,
+          "w": 0.2263
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u13_primary_chords_a_minor_s02.png",
+      "width": 1988,
+      "height": 474,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2615
+        },
+        {
+          "n": 6,
+          "x": 0.2615,
+          "w": 0.2227
+        },
+        {
+          "n": 7,
+          "x": 0.4842,
+          "w": 0.2531
+        },
+        {
+          "n": 8,
+          "x": 0.7373,
+          "w": 0.2316
+        }
+      ]
+    }
+  ]
+}

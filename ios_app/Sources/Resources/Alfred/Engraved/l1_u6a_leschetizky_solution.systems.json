@@ -1,0 +1,80 @@
+{
+  "prefix": "l1_u6a_leschetizky_solution",
+  "systemCount": 3,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6a_leschetizky_solution_s01.png",
+      "width": 1988,
+      "height": 586,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.234
+        },
+        {
+          "n": 2,
+          "x": 0.234,
+          "w": 0.1702
+        },
+        {
+          "n": 3,
+          "x": 0.4041,
+          "w": 0.1702
+        },
+        {
+          "n": 4,
+          "x": 0.5743,
+          "w": 0.3946
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u6a_leschetizky_solution_s02.png",
+      "width": 1988,
+      "height": 524,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.2544
+        },
+        {
+          "n": 6,
+          "x": 0.2544,
+          "w": 0.2157
+        },
+        {
+          "n": 7,
+          "x": 0.4701,
+          "w": 0.4989
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "l1_u6a_leschetizky_solution_s03.png",
+      "width": 1988,
+      "height": 448,
+      "measures": [
+        {
+          "n": 8,
+          "x": 0.0,
+          "w": 0.2523
+        },
+        {
+          "n": 9,
+          "x": 0.2523,
+          "w": 0.2136
+        },
+        {
+          "n": 10,
+          "x": 0.466,
+          "w": 0.5029
+        }
+      ]
+    }
+  ]
+}

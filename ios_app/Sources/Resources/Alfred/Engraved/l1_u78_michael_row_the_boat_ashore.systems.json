@@ -1,0 +1,67 @@
+{
+  "prefix": "l1_u78_michael_row_the_boat_ashore",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u78_michael_row_the_boat_ashore_s01.png",
+      "width": 1988,
+      "height": 684,
+      "measures": [
+        {
+          "n": 0,
+          "x": 0.0,
+          "w": 0.1739
+        },
+        {
+          "n": 1,
+          "x": 0.1739,
+          "w": 0.1705
+        },
+        {
+          "n": 2,
+          "x": 0.3445,
+          "w": 0.146
+        },
+        {
+          "n": 3,
+          "x": 0.4904,
+          "w": 0.0992
+        },
+        {
+          "n": 4,
+          "x": 0.5896,
+          "w": 0.3794
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l1_u78_michael_row_the_boat_ashore_s02.png",
+      "width": 1988,
+      "height": 435,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.3428
+        },
+        {
+          "n": 6,
+          "x": 0.3428,
+          "w": 0.2631
+        },
+        {
+          "n": 7,
+          "x": 0.6058,
+          "w": 0.2299
+        },
+        {
+          "n": 8,
+          "x": 0.8357,
+          "w": 0.1332
+        }
+      ]
+    }
+  ]
+}

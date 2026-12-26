@@ -10,45 +10,45 @@
       "originalTitle": "暮色回响",
       "traditionalTitle": "暮色迴響",
       "pinyin": "mu se hui xiang",
-      "composer": "Cát Tinh Xuất Tô",
+      "composer": "T1",
       "performer": "Cát Tinh Xuất Tô",
-      "composerOriginal": "吉星出租",
-      "keySignature": "Sol trưởng (1 dấu #)",
+      "composerOriginal": "T1 • 吉星出租 • Arr: xhs_samisacat",
+      "keySignature": "Đô trưởng (0 dấu hóa)",
       "timeSignature": "4/4",
-      "bpm": 135,
-      "measures": 98,
-      "keyAndMeter": "Sol trưởng (1 dấu #) • 4/4 • 135 BPM",
-      "overview": "Bản ballad hoàng hôn sâu lắng giọng Sol trưởng (98 ô nhịp, 135 BPM), giàu hợp âm rải và tương phản pp–fff.",
+      "bpm": 68,
+      "measures": 50,
+      "keyAndMeter": "Đô trưởng (0 dấu hóa) • 4/4 • 68 BPM",
+      "overview": "Bản piano Đô trưởng mới thay thế (50 ô nhịp, 68 BPM, soạn bởi xhs_samisacat), dễ đọc hơn, có ô nhịp 2/4 ở M13 và cao trào quãng tám giàu cảm xúc.",
       "coverImage": "mu_se_hui_xiang.png",
-      "addedAtUtc": "2026-12-24T16:17:37.444636+00:00",
+      "addedAtUtc": "2026-12-25T14:32:36.120553+00:00",
       "sections": [
         {
           "title": "Mở đầu & Phiên khúc 1",
           "startMeasure": 1,
-          "endMeasure": 28,
-          "bpm": 135,
-          "focus": "Giữ nhẹ tay trái và tạo tương phản p–mf."
+          "endMeasure": 13,
+          "bpm": 68,
+          "focus": "Lướt mượt móc kép mở đầu (M1–M4), cân bằng nền Am–F–C–G và chuyển gọn qua ô nhịp 2/4 ở M13."
         },
         {
-          "title": "Điệp khúc 1",
-          "startMeasure": 29,
-          "endMeasure": 61,
-          "bpm": 135,
-          "focus": "Chú ý chùm ba ở ô 48, 55 và nhấn giai điệu ff."
+          "title": "Tiền điệp khúc & Điệp khúc 1",
+          "startMeasure": 14,
+          "endMeasure": 25,
+          "bpm": 70,
+          "focus": "Giữ đều hợp âm rải móc đơn (M14–M15), bắt gọn chùm móc kép và hát sáng đỉnh E5/G5."
         },
         {
-          "title": "Điệp khúc cao trào",
-          "startMeasure": 62,
-          "endMeasure": 91,
-          "bpm": 135,
-          "focus": "Ổn định nhịp khi chuyển qua vùng fff và hợp âm đầy."
+          "title": "Giang tấu & Phiên khúc 2",
+          "startMeasure": 26,
+          "endMeasure": 37,
+          "bpm": 69,
+          "focus": "Tay trái chạy móc kép mượt dưới quãng tám tay phải, rải hợp âm mềm ở M29."
         },
         {
-          "title": "Đoạn kết (rit., dim.)",
-          "startMeasure": 92,
-          "endMeasure": 98,
-          "bpm": 135,
-          "focus": "Giảm tốc mềm mại và thả pedal êm ở ô 98."
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 38,
+          "endMeasure": 50,
+          "bpm": 72,
+          "focus": "Bùng nổ quãng tám ff (M38–M45), rồi giảm tốc rit./rall. mượt về hợp âm kết êm ở M49–M50."
         }
       ]
     },
@@ -253,6 +253,618 @@
           "endMeasure": 66,
           "bpm": 72,
           "focus": "Sáng rõ giọng mới và kết êm với 8va ô 66."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_MO_VU_CAT_TUONG",
+      "slug": "mo_vu_cat_tuong",
+      "shortNavName": "Mơ",
+      "title": "Mơ",
+      "vietnameseTitle": "Mơ",
+      "originalTitle": "",
+      "traditionalTitle": "",
+      "pinyin": "mo vu cat tuong thanh hien",
+      "composer": "Vũ Cát Tường",
+      "performer": "Vũ Cát Tường",
+      "composerOriginal": "Vũ Cát Tường • Arr: Thanh Hiền",
+      "keySignature": "La trưởng (3 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 120,
+      "measures": 79,
+      "keyAndMeter": "La trưởng (3 dấu #) • 4/4 • 120 BPM",
+      "overview": "Bản ballad trữ tình giàu màu sắc jazz giọng La trưởng (79 ô nhịp, 120 BPM, chuyển soạn Thanh Hiền), nổi bật với chuỗi rải móc tam-nhị và hợp âm Bbmaj9.",
+      "coverImage": "mo_vu_cat_tuong.png",
+      "addedAtUtc": "2026-12-25T14:32:36.120553+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 25,
+          "bpm": 116,
+          "focus": "Giữ mượt giai điệu tay phải, nối tied chords qua vạch nhịp và pedal êm giọng La trưởng."
+        },
+        {
+          "title": "Tiền điệp khúc & Điệp khúc 1",
+          "startMeasure": 26,
+          "endMeasure": 41,
+          "bpm": 124,
+          "focus": "Luyện chắc câu chạy móc tam-nhị (32nd-note run) ô 34 lên đỉnh C#7 và liên ba ô 33, 36."
+        },
+        {
+          "title": "Cao trào quãng tám",
+          "startMeasure": 42,
+          "endMeasure": 58,
+          "bpm": 125,
+          "focus": "Chơi chắc quãng tám tay phải, hợp âm rải rộng, liên ba móc kép ô 43 và nốt hoa mỹ."
+        },
+        {
+          "title": "Bridge, Điệp khúc cuối & Kết",
+          "startMeasure": 59,
+          "endMeasure": 79,
+          "bpm": 118,
+          "focus": "Chuyển màu Bbmaj9→Amaj7 ô 64, chuỗi rải ô 65, liên ba ô 68/75 và rit. về fermata F#m7/A ô 79."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_TUNG_LA",
+      "slug": "tung_la",
+      "shortNavName": "Từng Là",
+      "title": "Từng Là",
+      "vietnameseTitle": "Từng Là",
+      "originalTitle": "",
+      "traditionalTitle": "",
+      "pinyin": "tung la vu cat tuong",
+      "composer": "Vũ Cát Tường",
+      "performer": "Vũ Cát Tường",
+      "composerOriginal": "Vũ Cát Tường",
+      "keySignature": "Fa trưởng / Rê thứ (1 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 128,
+      "measures": 119,
+      "keyAndMeter": "Fa trưởng / Rê thứ (1 dấu b) • 4/4 • 128 BPM",
+      "overview": "Bản piano phong cách bossa nova lãng mạn giọng Fa trưởng / Rê thứ (119 ô nhịp, 128 BPM), đậm chất jazz với vòng Gm7–C9/G–Fmaj9/G–Dm7/F–D7/F#.",
+      "coverImage": "tung_la.png",
+      "addedAtUtc": "2026-12-25T14:32:36.120553+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 24,
+          "bpm": 126,
+          "focus": "Giữ groove bossa nova tay trái, luyến mềm và giữ sắc thái p ở M4–M5 và đoạn giảm dyad."
+        },
+        {
+          "title": "Điệp khúc 1 & Giang tấu",
+          "startMeasure": 25,
+          "endMeasure": 48,
+          "bpm": 132,
+          "focus": "Xử lý tie F#5→F♮5 (M24–M25, M29–M30), nhấn rõ giai điệu trên nền hợp âm dày và câu chromatic M41."
+        },
+        {
+          "title": "Phiên khúc 2 & Điệp khúc 2",
+          "startMeasure": 49,
+          "endMeasure": 80,
+          "bpm": 128,
+          "focus": "Đối lập tay trái thưa nhẹ (M50–M52) với độ mở chắc khỏe ở Điệp khúc 2 (M65–M80)."
+        },
+        {
+          "title": "Bridge, Điệp khúc cuối & Kết",
+          "startMeasure": 81,
+          "endMeasure": 119,
+          "bpm": 130,
+          "focus": "Giữ syncopation chắc ở Bridge, tách giọng M90, vươn đỉnh F6 ô 97 (ff) và rit. kết trên fermata M119."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_RUO_YUE_LIANG_MEI_LAI",
+      "slug": "ruo_yue_liang_mei_lai",
+      "shortNavName": "Nếu Trăng Không Đến",
+      "title": "Nếu Trăng Không Đến (若月亮没来)",
+      "vietnameseTitle": "Nếu Trăng Không Đến",
+      "originalTitle": "若月亮没来",
+      "traditionalTitle": "若月亮沒來",
+      "pinyin": "ruo yue liang mei lai ly triet vuong vu tru leto kieu tuan thua",
+      "composer": "Lý Triết",
+      "performer": "Vương Vũ Trụ Leto • Kiều Tuấn Thừa",
+      "composerOriginal": "李哲 • 王宇宙Leto • 乔浚丞 • Arr: 梁佳龙",
+      "keySignature": "Rê trưởng (2 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 70,
+      "measures": 41,
+      "keyAndMeter": "Rê trưởng (2 dấu #) • 4/4 • 70 BPM",
+      "overview": "Bản ballad dịu nhẹ giọng Rê trưởng (41 ô nhịp gồm ô lấy đà, 70 BPM), đã chuyển soạn 2 khuông piano độc tấu từ bản hát kèm đệm gốc.",
+      "coverImage": "ruo_yue_liang_mei_lai.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu (主歌 1)",
+          "startMeasure": 1,
+          "endMeasure": 9,
+          "bpm": 68,
+          "focus": "Giai điệu ngân lắng (mp→p), nối luyến legato trên vòng D–A/C#–Bm–G–A–D."
+        },
+        {
+          "title": "Phiên khúc 2 (主歌 2)",
+          "startMeasure": 10,
+          "endMeasure": 17,
+          "bpm": 69,
+          "focus": "Tách rõ giai điệu trên nền hợp âm đệm và chuẩn bị bát độ [A1, A2] cuối ô 17."
+        },
+        {
+          "title": "Điệp khúc 1 (副歌 1)",
+          "startMeasure": 18,
+          "endMeasure": 25,
+          "bpm": 72,
+          "focus": "Câu hát vươn cao F#4–C#5–D5, nhấn đỉnh nhẹ và đổi pedal sạch."
+        },
+        {
+          "title": "Rap, Điệp khúc cuối & Kết",
+          "startMeasure": 26,
+          "endMeasure": 41,
+          "bpm": 73,
+          "focus": "Giữ nhịp chắc đoạn Rap ô 26–32, bùng nổ ff ô 38 và rit. 64→56→48 về fermata ô 41."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_CUO_WEI_SHI_KONG",
+      "slug": "cuo_wei_shi_kong",
+      "shortNavName": "Thời Không Sai Lệch",
+      "title": "Thời Không Sai Lệch (错位时空)",
+      "vietnameseTitle": "Thời Không Sai Lệch",
+      "originalTitle": "错位时空",
+      "traditionalTitle": "錯位時空",
+      "pinyin": "cuo wei shi kong truong bac van ngai than",
+      "composer": "Trương Bác Văn",
+      "performer": "Ngải Thần",
+      "composerOriginal": "张博文 • 艾辰 • Arr: a.LLY",
+      "keySignature": "Mi♭ trưởng / Đô thứ (3 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 69,
+      "measures": 55,
+      "keyAndMeter": "Mi♭ trưởng / Đô thứ (3 dấu b) • 4/4 • 69 BPM",
+      "overview": "Bản ballad sâu lắng giọng Mi♭ trưởng / Đô thứ (55 ô nhịp, 69 BPM, chuyển soạn a.LLY), giàu liên ba, móc tam và hợp âm rải ngược xuống.",
+      "coverImage": "cuo_wei_shi_kong.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 12,
+          "bpm": 69,
+          "focus": "Đổi khóa Sol sang Fa tay trái ở ô 2 phách 4 và hợp âm rải xuống ở ô 4."
+        },
+        {
+          "title": "Điệp khúc 1 & Gian tấu",
+          "startMeasure": 13,
+          "endMeasure": 25,
+          "bpm": 72,
+          "focus": "Giai điệu quãng tám chắc lực, liên ba Db ô 15/19 và móc tam ô 16/20."
+        },
+        {
+          "title": "Phiên khúc 2 & Điệp khúc 2",
+          "startMeasure": 26,
+          "endMeasure": 42,
+          "bpm": 72,
+          "focus": "Liên ba móc kép đi lên An–Bn–C6 ô 29 và crescendo bùng nổ ô 33."
+        },
+        {
+          "title": "Cầu nối, Điệp khúc cuối & Kết",
+          "startMeasure": 43,
+          "endMeasure": 55,
+          "bpm": 73,
+          "focus": "Đỉnh ff quãng tám, rồi rit. 64→56→48 về hợp âm Cm(add9) có fermata ô 55."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_WO_HUI_DENG",
+      "slug": "wo_hui_deng",
+      "shortNavName": "Anh Sẽ Đợi",
+      "title": "Anh Sẽ Đợi (我会等)",
+      "vietnameseTitle": "Anh Sẽ Đợi",
+      "originalTitle": "我会等",
+      "traditionalTitle": "我會等",
+      "pinyin": "wo hui deng thua hoan",
+      "composer": "Thừa Hoàn",
+      "performer": "Thừa Hoàn",
+      "composerOriginal": "承桓",
+      "keySignature": "Rê♭ trưởng (5 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 60,
+      "measures": 51,
+      "keyAndMeter": "Rê♭ trưởng (5 dấu b) • 4/4 • 60 BPM",
+      "overview": "Bản ballad cảm xúc giọng Rê♭ trưởng (51 ô nhịp, 60 BPM), hòa âm Db–Ab/C–Bbm–Fm/Ab–Gb–Db/F–Ebm7–Ab ấm áp với cao trào ff đầy nội lực.",
+      "coverImage": "wo_hui_deng.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 12,
+          "bpm": 58,
+          "focus": "Rải móc kép đều tay phải ô 1–4, tách nổi giai điệu lời 1 trên nền hợp âm gãy."
+        },
+        {
+          "title": "Điệp khúc 1 & Gian tấu",
+          "startMeasure": 13,
+          "endMeasure": 24,
+          "bpm": 63,
+          "focus": "Giữ nhịp chắc mf→f, chuyển sang câu solo gian tấu liền tiếng đỉnh Ab5 ô 21–24."
+        },
+        {
+          "title": "Phiên khúc 2 & Điệp khúc 2",
+          "startMeasure": 25,
+          "endMeasure": 41,
+          "bpm": 61,
+          "focus": "Tăng độ dày hợp âm đệm và đẩy lực cân bằng qua ô chuyển 41."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 42,
+          "endMeasure": 51,
+          "bpm": 64,
+          "focus": "Nhấn rõ 4 phách accent ô 45, ff ô 46–49 rồi rit. 56→50→44 về Dbadd9 ô 51."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_BAI_YUE_GUANG_YU_ZHU_SHA_ZHI",
+      "slug": "bai_yue_guang_yu_zhu_sha_zhi",
+      "shortNavName": "Ánh Trăng Trắng Và Nốt Chu Sa",
+      "title": "Ánh Trăng Trắng Và Nốt Chu Sa (白月光与朱砂痣)",
+      "vietnameseTitle": "Ánh Trăng Trắng Và Nốt Chu Sa",
+      "originalTitle": "白月光与朱砂痣",
+      "traditionalTitle": "白月光與朱砂痣",
+      "pinyin": "bai yue guang yu zhu sha zhi dai tu hoang thien duong dien que vu",
+      "composer": "Hoàng Thiên Dương • Điền Quế Vũ",
+      "performer": "Đại Tử",
+      "composerOriginal": "黄千羊/田桂宇 • 大籽",
+      "keySignature": "Mi trưởng (4 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 90,
+      "measures": 74,
+      "keyAndMeter": "Mi trưởng (4 dấu #) • 4/4 • 90 BPM",
+      "overview": "Bản piano trong trẻo giọng Mi trưởng (74 ô nhịp, 90 BPM), mở và khép bằng hộp nhạc 8va trên vòng hợp âm G#m–E–F#m–B.",
+      "coverImage": "bai_yue_guang_yu_zhu_sha_zhi.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Intro hộp nhạc",
+          "startMeasure": 1,
+          "endMeasure": 8,
+          "bpm": 86,
+          "focus": "Tay phải 8va mềm mại pp→mp, tay trái chuyển khóa Sol ô 1–4 sang khóa Fa ô 5."
+        },
+        {
+          "title": "Phiên khúc 1",
+          "startMeasure": 9,
+          "endMeasure": 24,
+          "bpm": 90,
+          "focus": "Giữ rõ móc kép + nốt nối tay phải và tay trái rải đều khóa Fa."
+        },
+        {
+          "title": "Điệp khúc 1 & Gian tấu",
+          "startMeasure": 25,
+          "endMeasure": 40,
+          "bpm": 94,
+          "focus": "Bật bè quãng 6/3 tay phải có điểm nhấn, đổi pedal gọn sạch."
+        },
+        {
+          "title": "Cao trào & Outro hộp nhạc",
+          "startMeasure": 41,
+          "endMeasure": 74,
+          "bpm": 95,
+          "focus": "Đẩy ff ô 57–64, thả nhẹ về 8va ô 65–72 rồi rit. 82→72→62 về hợp âm B ô 73–74."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_XIANG_JIAN_NI",
+      "slug": "xiang_jian_ni",
+      "shortNavName": "Muốn Gặp Anh",
+      "title": "Muốn Gặp Anh (想见你想见你想见你)",
+      "vietnameseTitle": "Muốn Gặp Anh",
+      "originalTitle": "想见你想见你想见你",
+      "traditionalTitle": "想見你想見你想見你",
+      "pinyin": "xiang jian ni miss you 3000 bat tam yeu 831",
+      "composer": "Bát Tam Yêu",
+      "performer": "Bát Tam Yêu",
+      "composerOriginal": "831 八三夭 • Arr: Christian Poon",
+      "keySignature": "Fa♯ trưởng (6 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 60,
+      "measures": 67,
+      "keyAndMeter": "Fa♯ trưởng (6 dấu #) • 4/4 • 60 BPM",
+      "overview": "Bản chuyển soạn Miss You 3000 của Christian Poon giọng Fa♯ trưởng (67 ô nhịp gồm ô lấy đà, đã mở rộng đầy đủ D.S. al Coda, 60 BPM).",
+      "coverImage": "xiang_jian_ni.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 17,
+          "bpm": 60,
+          "focus": "Rải hợp âm F# trưởng từ ô lấy đà 0, xử lý hợp âm chuyển B#–A♮ ô 7 và 15."
+        },
+        {
+          "title": "Điệp khúc 1 & Gian tấu",
+          "startMeasure": 18,
+          "endMeasure": 27,
+          "bpm": 64,
+          "focus": "Tiết tấu nghịch phách tay phải trên nền bass rải móc kép 16th ổn định."
+        },
+        {
+          "title": "Điệp khúc 2 & Lặp D.S.",
+          "startMeasure": 28,
+          "endMeasure": 44,
+          "bpm": 65,
+          "focus": "Điệp khúc quãng 8 giàu cảm xúc, nối liền mạch qua đoạn lặp D.S. ô 37–44."
+        },
+        {
+          "title": "Coda, Cao trào & Kết",
+          "startMeasure": 45,
+          "endMeasure": 66,
+          "bpm": 64,
+          "focus": "Đoạn móc tam dồn dập (ô 45–63), bùng nổ ff và rit. 55→49→44 kèm fermata cuối."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_RU_GUO_KE_YI",
+      "slug": "ru_guo_ke_yi",
+      "shortNavName": "Nếu Có Thể",
+      "title": "Nếu Có Thể (如果可以)",
+      "vietnameseTitle": "Nếu Có Thể",
+      "originalTitle": "如果可以",
+      "traditionalTitle": "如果可以",
+      "pinyin": "ru guo ke yi red scarf vi le an jerryc weibird",
+      "composer": "Vi Lễ An • JerryC",
+      "performer": "Vi Lễ An",
+      "composerOriginal": "韦礼安 / JerryC • WeiBird",
+      "keySignature": "Mi♭ trưởng (3 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 70,
+      "measures": 83,
+      "keyAndMeter": "Mi♭ trưởng (3 dấu b) • 4/4 • 70 BPM",
+      "overview": "Nhạc phim Nguyệt Lão (Red Scarf) giọng Mi♭ trưởng (83 ô nhịp, 70 BPM), nổi bật với các dấu bình dẫn nhịp đầy kịch tính và hợp âm kết Ebmaj9.",
+      "coverImage": "ru_guo_ke_yi.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc 1",
+          "startMeasure": 1,
+          "endMeasure": 16,
+          "bpm": 70,
+          "focus": "Giai điệu nhẹ nhàng trên Eb trưởng, giữ mượt tiết tấu đảo phách."
+        },
+        {
+          "title": "Điệp khúc 1 & Gian tấu",
+          "startMeasure": 17,
+          "endMeasure": 30,
+          "bpm": 74,
+          "focus": "Kiểm soát hợp âm đầy tay phải và các dấu bình B♮, A♮, E♮."
+        },
+        {
+          "title": "Phiên khúc 2 & Điệp khúc 2",
+          "startMeasure": 31,
+          "endMeasure": 54,
+          "bpm": 74,
+          "focus": "Giữ đều dòng hợp âm rải móc kép tay trái ô 39–53 dưới nét giai điệu cao."
+        },
+        {
+          "title": "Cao trào, Điệp khúc cuối & Kết",
+          "startMeasure": 55,
+          "endMeasure": 83,
+          "bpm": 76,
+          "focus": "Đẩy ff ô 55–62, hạ subito p ô 63 rồi rit. 64→56→48 về Ebmaj9 fermata ô 83."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_YUN_YU_HAI",
+      "slug": "yun_yu_hai",
+      "shortNavName": "Mây Và Biển",
+      "title": "Mây Và Biển (云与海)",
+      "vietnameseTitle": "Mây Và Biển",
+      "originalTitle": "云与海",
+      "traditionalTitle": "雲與海",
+      "pinyin": "yun yu hai a yueyue y tu moc moc",
+      "composer": "Y Tử Mộc Mộc",
+      "performer": "A YueYue",
+      "composerOriginal": "伊子木木 • 阿YueYue",
+      "keySignature": "Mi♭ trưởng / Đô thứ (3 dấu b)",
+      "timeSignature": "4/4",
+      "bpm": 66,
+      "measures": 71,
+      "keyAndMeter": "Mi♭ trưởng / Đô thứ (3 dấu b) • 4/4 • 66 BPM",
+      "overview": "Bản piano bay bổng giọng Mi♭ trưởng / Đô thứ (71 ô nhịp, 66 BPM), có chùm 6 móc tam ở ô 6, quãng 8va hộp nhạc và chuyển khóa tay trái tinh tế.",
+      "coverImage": "yun_yu_hai.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Intro & Dẫn nhập",
+          "startMeasure": 1,
+          "endMeasure": 8,
+          "bpm": 63,
+          "focus": "Đổi khóa Sol/Fa tay trái, 8va ô 1/5 và chùm 6 móc tam ô 6."
+        },
+        {
+          "title": "Phiên khúc 1 & Tiền điệp khúc",
+          "startMeasure": 9,
+          "endMeasure": 24,
+          "bpm": 66,
+          "focus": "Câu hát đảo phách mượt mà và nốt hoa mỹ móc tam ở ô 18, 21."
+        },
+        {
+          "title": "Điệp khúc 1 & Chuyển đoạn",
+          "startMeasure": 25,
+          "endMeasure": 48,
+          "bpm": 70,
+          "focus": "Chủ đề Bb5–Eb6–D6–Bb5 sáng rõ, dấu bình A♮5 ô 33–34 và arpeggio ô 37."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 49,
+          "endMeasure": 71,
+          "bpm": 71,
+          "focus": "Giữ lực f–ff cân bằng rồi rit. 65→61→54→46 về hợp âm rải kết fermata ô 70–71."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_YU_WO_WU_GUAN",
+      "slug": "yu_wo_wu_guan",
+      "shortNavName": "Không Liên Quan Đến Tôi",
+      "title": "Không Liên Quan Đến Tôi (与我无关)",
+      "vietnameseTitle": "Không Liên Quan Đến Tôi",
+      "originalTitle": "与我无关",
+      "traditionalTitle": "與我無關",
+      "pinyin": "yu wo wu guan a nhung tich vu hao tu music",
+      "composer": "Tịch Vũ • Hào Tư Music",
+      "performer": "A Nhũng",
+      "composerOriginal": "席雨 • 豪斯Music • 阿冗 • Arr: 欣仔",
+      "keySignature": "Đô trưởng → Rê trưởng",
+      "timeSignature": "4/4",
+      "bpm": 62,
+      "measures": 60,
+      "keyAndMeter": "Đô trưởng → Rê trưởng • 4/4 • 62 BPM",
+      "overview": "Bản ballad sâu lắng chuyển tông từ Đô trưởng / La thứ sang Rê trưởng ở ô 44 (60 ô nhịp gồm ô lấy đà, 62 BPM), có ô nhịp 2/4 ở M17.",
+      "coverImage": "yu_wo_wu_guan.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu & Phiên khúc",
+          "startMeasure": 1,
+          "endMeasure": 16,
+          "bpm": 62,
+          "focus": "Giữ giai điệu mềm, nốt hoa mỹ ô 2–4 và đổi pedal sạch theo hợp âm."
+        },
+        {
+          "title": "Điệp khúc 1",
+          "startMeasure": 17,
+          "endMeasure": 25,
+          "bpm": 66,
+          "focus": "Bắt chắc ô lấy đà 2/4 (ô 17) và mẫu đệm đảo phách tay trái."
+        },
+        {
+          "title": "Gian tấu & Điệp khúc 2",
+          "startMeasure": 26,
+          "endMeasure": 43,
+          "bpm": 64,
+          "focus": "Đổi khóa Sol/Fa tay trái (ô 26–28) và chuẩn bị chuyển tông cuối ô 43."
+        },
+        {
+          "title": "Chuyển tông Rê trưởng & Kết",
+          "startMeasure": 44,
+          "endMeasure": 59,
+          "bpm": 67,
+          "focus": "Lên Rê trưởng (2 dấu #), liên ba móc kép ô 47 và rit. về Ebmaj9–Dadd9 ô 59."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_XIAO_ZHANG",
+      "slug": "xiao_zhang",
+      "shortNavName": "Kiêu Ngạo",
+      "title": "Kiêu Ngạo (嚣张)",
+      "vietnameseTitle": "Kiêu Ngạo",
+      "originalTitle": "嚣张",
+      "traditionalTitle": "囂張",
+      "pinyin": "xiao zhang arrogant ly vinh hao",
+      "composer": "Lý Vinh Hạo",
+      "performer": "en",
+      "composerOriginal": "李荣浩 • Arr: 猫られ",
+      "keySignature": "Si trưởng (5 dấu #)",
+      "timeSignature": "4/4",
+      "bpm": 134,
+      "measures": 140,
+      "keyAndMeter": "Si trưởng (5 dấu #) • 4/4 • 134 BPM",
+      "overview": "Bản pop ballad mạnh mẽ giọng Si trưởng (140 ô nhịp gồm ô lấy đà, Allegro 134 BPM, chuyển soạn 猫られ), giàu hợp âm rải và bè bass bát độ.",
+      "coverImage": "xiao_zhang.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Mở đầu (Intro)",
+          "startMeasure": 1,
+          "endMeasure": 17,
+          "bpm": 130,
+          "focus": "Anacrusis ô 1, hợp âm rải ô 9/13/16 và câu cao trào mở đầu ô 10."
+        },
+        {
+          "title": "Phiên khúc 1",
+          "startMeasure": 18,
+          "endMeasure": 49,
+          "bpm": 134,
+          "focus": "Ngân pedal gọn ô 18–26, nốt hoa mỹ ô 40 và crescendo vào điệp khúc."
+        },
+        {
+          "title": "Điệp khúc & Cầu nối",
+          "startMeasure": 50,
+          "endMeasure": 119,
+          "bpm": 138,
+          "focus": "Bè bass quãng 8 giọng G#m–B/D#–C#m–F#–B và đổi khóa Sol tay trái ô 82–83/114–118."
+        },
+        {
+          "title": "Điệp khúc cuối & Kết",
+          "startMeasure": 120,
+          "endMeasure": 140,
+          "bpm": 140,
+          "focus": "Bùng nổ ff ô 120–125, hạ mp ô 129 và rit. 124→112→104→98 về hợp âm G# ô 138–139."
+        }
+      ]
+    },
+    {
+      "id": "SHEET_QING_HUA_CI",
+      "slug": "qing_hua_ci",
+      "shortNavName": "Sứ Thanh Hoa",
+      "title": "Sứ Thanh Hoa (青花瓷)",
+      "vietnameseTitle": "Sứ Thanh Hoa",
+      "originalTitle": "青花瓷",
+      "traditionalTitle": "青花瓷",
+      "pinyin": "qing hua ci blue and white porcelain chau kiet luan jay chou",
+      "composer": "Châu Kiệt Luân",
+      "performer": "Châu Kiệt Luân",
+      "composerOriginal": "周杰伦 • 方文山 • Arr: 猫られ",
+      "keySignature": "La trưởng → Si♭ trưởng",
+      "timeSignature": "4/4",
+      "bpm": 105,
+      "measures": 104,
+      "keyAndMeter": "La trưởng → Si♭ trưởng • 4/4 • 105 BPM",
+      "overview": "Tuyệt phẩm Trung Hoa phong của Châu Kiệt Luân (104 ô nhịp, Andante 105 BPM, chuyển soạn 猫られ), chuyển tông La trưởng sang Si♭ trưởng ở ô 81.",
+      "coverImage": "qing_hua_ci.png",
+      "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
+      "sections": [
+        {
+          "title": "Dạo đầu Cổ Tranh",
+          "startMeasure": 1,
+          "endMeasure": 9,
+          "bpm": 100,
+          "focus": "Nốt láy mordent ô 1, chạy móc tam đi lên tay trái ô 5 và rung tr trên C#6 ô 8."
+        },
+        {
+          "title": "Lời 1 & Điệp khúc 1 (A trưởng)",
+          "startMeasure": 10,
+          "endMeasure": 40,
+          "bpm": 105,
+          "focus": "Bass đảo phách êm ái, dồn lực accent ô 25 và bung mở Điệp khúc ff ô 26–40."
+        },
+        {
+          "title": "Lời 2 & Điệp khúc 2",
+          "startMeasure": 41,
+          "endMeasure": 80,
+          "bpm": 106,
+          "focus": "Hợp âm C#7 ô 45, chạy 8va ô 48 và mẫu láy mordent đặc biệt tay trái ô 73."
+        },
+        {
+          "title": "Chuyển tông B♭ & Kết bài",
+          "startMeasure": 81,
+          "endMeasure": 104,
+          "bpm": 110,
+          "focus": "Cặp liên sáu Fmaj7 ô 81, nốt láy kép ô 89 và rit. 96→86→76 về Bbsus2 ô 103–104."
         }
       ]
     }

@@ -1,0 +1,52 @@
+{
+  "prefix": "l2_u12a_a_minor_chords",
+  "systemCount": 2,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u12a_a_minor_chords_s01.png",
+      "width": 1984,
+      "height": 598,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3691
+        },
+        {
+          "n": 2,
+          "x": 0.3691,
+          "w": 0.2991
+        },
+        {
+          "n": 3,
+          "x": 0.6682,
+          "w": 0.2991
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u12a_a_minor_chords_s02.png",
+      "width": 1984,
+      "height": 498,
+      "measures": [
+        {
+          "n": 4,
+          "x": 0.0,
+          "w": 0.3476
+        },
+        {
+          "n": 5,
+          "x": 0.3476,
+          "w": 0.305
+        },
+        {
+          "n": 6,
+          "x": 0.6526,
+          "w": 0.3148
+        }
+      ]
+    }
+  ]
+}

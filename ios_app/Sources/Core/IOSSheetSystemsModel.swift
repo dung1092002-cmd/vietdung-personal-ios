@@ -30,7 +30,7 @@ enum IOSSheetSystemsLoader {
     static func loadSystems(prefix: String) -> [IOSSystemStrip] {
         if let hit = cache[prefix] { return hit }
         guard let url = MusicXmlScoreParser.resolveBundleUrl(
-            name: "\(prefix).systems", ext: "json", subdirs: ["Scores/Engraved", "Engraved", nil]
+            name: "\(prefix).systems", ext: "json", subdirs: ["Scores/Engraved", "Alfred/Engraved", "Engraved", nil]
         ), let data = try? Data(contentsOf: url),
               let decoded = try? JSONDecoder().decode(IOSSystemsManifestPayload.self, from: data) else {
             return []

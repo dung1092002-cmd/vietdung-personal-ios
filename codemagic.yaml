@@ -2,7 +2,7 @@ workflows:
   vietdung2-universal-ipa:
     name: Build VietDung2 Universal iOS & iPadOS IPA (M2 Fast)
     instance_type: mac_mini_m2
-    max_build_duration: 15
+    max_build_duration: 20
     environment:
       xcode: latest
     triggering:
@@ -43,7 +43,7 @@ workflows:
           mkdir -p dist/Payload
           cp -R build/Build/Products/Release-iphoneos/VietDung2.app dist/Payload/
           cd dist
-          zip -r -9 -q VietDung2.ipa Payload
+          zip -r -6 -q VietDung2.ipa Payload
           rm -rf Payload
           shasum -a 256 VietDung2.ipa > VietDung2.ipa.sha256.txt
           cat VietDung2.ipa.sha256.txt

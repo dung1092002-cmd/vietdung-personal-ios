@@ -1624,6 +1624,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1" />
+          <articulations>
+            <tenuto />
+          </articulations>
         </notations>
       </note>
       <note>
@@ -8013,6 +8016,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1" />
+          <articulations>
+            <tenuto />
+          </articulations>
         </notations>
       </note>
       <direction placement="below">
@@ -11502,7 +11508,7 @@
       <direction placement="below">
         <direction-type>
           <dynamics>
-            <f />
+            <ff />
           </dynamics>
         </direction-type>
         <staff>1</staff>
@@ -16063,6 +16069,9 @@
         <staff>1</staff>
         <notations>
           <slur type="stop" number="1" />
+          <articulations>
+            <tenuto />
+          </articulations>
         </notations>
       </note>
       <direction placement="below">
@@ -17919,7 +17928,7 @@
       <direction placement="below">
         <direction-type>
           <dynamics>
-            <p />
+            <pp />
           </dynamics>
         </direction-type>
         <staff>1</staff>

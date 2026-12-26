@@ -1,0 +1,29 @@
+{
+  "prefix": "l1_u6b_lh_g_c_chord_drill",
+  "systemCount": 1,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l1_u6b_lh_g_c_chord_drill_s01.png",
+      "width": 1983,
+      "height": 600,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3671
+        },
+        {
+          "n": 2,
+          "x": 0.3671,
+          "w": 0.2945
+        },
+        {
+          "n": 3,
+          "x": 0.6616,
+          "w": 0.3046
+        }
+      ]
+    }
+  ]
+}

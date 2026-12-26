@@ -1,0 +1,174 @@
+{
+  "prefix": "l2_u913_when_johnny_comes_marching_home",
+  "systemCount": 6,
+  "systems": [
+    {
+      "index": 1,
+      "file": "l2_u913_when_johnny_comes_marching_home_s01.png",
+      "width": 1987,
+      "height": 620,
+      "measures": [
+        {
+          "n": 1,
+          "x": 0.0,
+          "w": 0.3201
+        },
+        {
+          "n": 2,
+          "x": 0.3201,
+          "w": 0.2253
+        },
+        {
+          "n": 3,
+          "x": 0.5452,
+          "w": 0.2203
+        },
+        {
+          "n": 4,
+          "x": 0.7656,
+          "w": 0.2038
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "file": "l2_u913_when_johnny_comes_marching_home_s02.png",
+      "width": 1987,
+      "height": 469,
+      "measures": [
+        {
+          "n": 5,
+          "x": 0.0,
+          "w": 0.3047
+        },
+        {
+          "n": 6,
+          "x": 0.3047,
+          "w": 0.2243
+        },
+        {
+          "n": 7,
+          "x": 0.5289,
+          "w": 0.2202
+        },
+        {
+          "n": 8,
+          "x": 0.7492,
+          "w": 0.2202
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "file": "l2_u913_when_johnny_comes_marching_home_s03.png",
+      "width": 1987,
+      "height": 466,
+      "measures": [
+        {
+          "n": 9,
+          "x": 0.0,
+          "w": 0.3041
+        },
+        {
+          "n": 10,
+          "x": 0.3041,
+          "w": 0.2184
+        },
+        {
+          "n": 11,
+          "x": 0.5224,
+          "w": 0.2144
+        },
+        {
+          "n": 12,
+          "x": 0.7368,
+          "w": 0.2326
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "file": "l2_u913_when_johnny_comes_marching_home_s04.png",
+      "width": 1987,
+      "height": 440,
+      "measures": [
+        {
+          "n": 13,
+          "x": 0.0,
+          "w": 0.2886
+        },
+        {
+          "n": 14,
+          "x": 0.2886,
+          "w": 0.2274
+        },
+        {
+          "n": 15,
+          "x": 0.516,
+          "w": 0.2274
+        },
+        {
+          "n": 16,
+          "x": 0.7432,
+          "w": 0.2262
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "file": "l2_u913_when_johnny_comes_marching_home_s05.png",
+      "width": 1987,
+      "height": 525,
+      "measures": [
+        {
+          "n": 17,
+          "x": 0.0,
+          "w": 0.2631
+        },
+        {
+          "n": 18,
+          "x": 0.2631,
+          "w": 0.197
+        },
+        {
+          "n": 19,
+          "x": 0.4601,
+          "w": 0.2815
+        },
+        {
+          "n": 20,
+          "x": 0.7415,
+          "w": 0.2279
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "file": "l2_u913_when_johnny_comes_marching_home_s06.png",
+      "width": 1987,
+      "height": 645,
+      "measures": [
+        {
+          "n": 21,
+          "x": 0.0,
+          "w": 0.3054
+        },
+        {
+          "n": 22,
+          "x": 0.3054,
+          "w": 0.2353
+        },
+        {
+          "n": 23,
+          "x": 0.5407,
+          "w": 0.2301
+        },
+        {
+          "n": 24,
+          "x": 0.7708,
+          "w": 0.1986
+        }
+      ]
+    }
+  ]
+}
