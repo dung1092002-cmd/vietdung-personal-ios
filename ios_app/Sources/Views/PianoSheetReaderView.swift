@@ -5,6 +5,7 @@ struct PianoSheetReaderView: View {
     let isRegular: Bool
     var contentRevision: Int = 0
     let openFallingFullScreen: (CompiledPianoScore, Int) -> Void
+    var openImprovWaterfall88: ((CompiledPianoScore) -> Void)? = nil
 
     @ObservedObject private var scorePlayer = ExpressiveScorePlayer.shared
     @ObservedObject private var libState = IOSPianoLibraryStateStore.shared
@@ -24,17 +25,8 @@ struct PianoSheetReaderView: View {
 
     var body: some View {
         let _ = contentRevision
-        Group {
-            if let entry = selectedEntry {
-                detailView(for: entry)
-            } else {
-                libraryListView
-            }
-        }
-        .fullScreenCover(isPresented: Binding(
-            get: { showFullPageSheet && selectedEntry != nil },
-            set: { showFullPageSheet = $0 }
-        )) {
+        Group { if let entry = selectedEntry { detailView(for: entry) } else { libraryListView } }
+        .fullScreenCover(isPresented: Binding(get: { showFullPageSheet && selectedEntry != nil }, set: { showFullPageSheet = $0 })) {
             if let entry = selectedEntry {
                 let useEng = entry.hasFullMusicXml && !showRawCompare && !entry.fullScore.engravedPageNames.isEmpty
                 FullScreenEngravedSheetModal(entry: entry, piano: piano, player: scorePlayer, useEngraved: useEng, currentPage: $selectedPage)
@@ -195,11 +187,15 @@ struct PianoSheetReaderView: View {
                     HStack(spacing: 8) {
                         Button { isFullMode = true } label: { Text("Toàn bài").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent).tint(isFullMode ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.surfaceSubtle).foregroundStyle(isFullMode ? AppllamaTokens.Primitive.obsidian950 : .primary)
                         Button { isFullMode = false } label: { Text("Chia đoạn").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent).tint(!isFullMode ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.surfaceSubtle).foregroundStyle(!isFullMode ? AppllamaTokens.Primitive.obsidian950 : .primary)
-                        Button { scorePlayer.togglePlay(entry.fullScore, engine: piano) } label: { Label(playing ? "Dừng" : "Nghe", systemImage: playing ? "stop.fill" : "play.fill").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent)
+                        Button { scorePlayer.togglePlay(entry.fullScore, engine: piano) } label: { Label(playing ? "Dừng phát" : "Nghe bản nhạc", systemImage: playing ? "stop.fill" : "play.fill").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent)
                         Button { scorePlayer.stop(); openFallingFullScreen(entry.fullScore, 1) } label: { Label("Thác nốt", systemImage: "sparkles.tv.fill").font(.caption.weight(.bold)) }.buttonStyle(.bordered)
+                        if let openImprovWaterfall88 {
+                            Button { openImprovWaterfall88(entry.fullScore) } label: { Label("Thác nước 88 phím", systemImage: "water.waves").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
+                        }
                         Button { showFullPageSheet = true } label: { Label("Toàn màn hình", systemImage: "arrow.up.left.and.arrow.down.right").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
                     }
                 }
+                PianoSheetDetailControlsView(score: entry.fullScore, player: scorePlayer)
             }.appllamaCard(padding: AppllamaTokens.Space.s12)
 
             if isFullMode {

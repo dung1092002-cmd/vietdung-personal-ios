@@ -36,6 +36,7 @@ struct WaterfallNoteBar: Identifiable {
     let startSec: Double
     let durationSec: Double
     let velocity: UInt8
+    let isAccent: Bool
 }
 
 enum WaterfallTimelineGeometry {
@@ -50,7 +51,8 @@ enum WaterfallTimelineGeometry {
             let shifted = min(108, max(21, Int(ev.midiNote) + transpose))
             bars.append(WaterfallNoteBar(
                 id: ev.id, note: UInt8(shifted), isRightHand: ev.isRightHand,
-                startSec: ev.startSec, durationSec: max(0.08, ev.durationSec), velocity: ev.velocity
+                startSec: ev.startSec, durationSec: max(0.08, ev.durationSec),
+                velocity: ev.velocity, isAccent: ev.isAccent
             ))
         }
         return bars

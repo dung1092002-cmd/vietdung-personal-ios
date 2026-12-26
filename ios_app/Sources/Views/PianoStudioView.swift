@@ -34,9 +34,12 @@ struct PianoStudioView: View {
                         switch activeTab {
                         case 0: overviewSection(isWide: isWide).padding(.horizontal, hPad)
                         case 1:
-                            PianoSheetReaderView(piano: piano, isRegular: isWide, contentRevision: study.contentRevision) { sc, startM in
+                            PianoSheetReaderView(piano: piano, isRegular: isWide, contentRevision: study.contentRevision, openFallingFullScreen: { sc, startM in
                                 fallingCoverTarget = FallingNotesLaunchTarget(score: sc, startMeasure: startM)
-                            }.padding(.horizontal, hPad)
+                            }, openImprovWaterfall88: { sc in
+                                if scorePlayer.activeScoreId != sc.id { scorePlayer.play(sc, engine: piano) }
+                                activeTab = 2
+                            }).padding(.horizontal, hPad)
                         case 2: PianoImprovStageView(piano: piano, midi: midi).padding(.horizontal, hPad)
                         default: historySection.padding(.horizontal, hPad)
                         }

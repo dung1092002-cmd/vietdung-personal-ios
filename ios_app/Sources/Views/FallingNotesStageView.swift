@@ -1,11 +1,18 @@
 import SwiftUI
 
-/// 2-row Dark Studio header bar for Thác Nốt Rơi 88 Phím Pro (Portrait-safe horizontal scroll).
+/// 2-row Dark Studio header bar for Thác Nốt Rơi 88 Phím Pro matching PC FallingNotesWindow.Controls.cs:
+/// Live BPM + Dynamic readout, interactive Timeline Scrubber, Biểu diễn / Đều nhịp tập, Metronome, Count-in, A–B Loop & Transpose.
 struct FallingNotesHeaderBar: View {
     let title: String
     let baseBpm: Double
     let totalMeasures: Int
     let currentMeasure: Int
+    let playheadSec: Double
+    let totalScoreSec: Double
+    let loopStartFrac: Double?
+    let loopEndFrac: Double?
+    let hudState: IOSExpressionHudState
+    let transientHint: String?
     let isPortrait: Bool
     let isPlaying: Bool
     @Binding var muteGuideAudio: Bool
@@ -15,16 +22,27 @@ struct FallingNotesHeaderBar: View {
     @Binding var loopA: Int?
     @Binding var loopB: Int?
     @Binding var usePedal: Bool
+    @Binding var metronomeOn: Bool
+    @Binding var countInOn: Bool
     @Binding var waitMode: Bool
+    @Binding var steadyPracticeMode: Bool
     @Binding var showNoteLabels: Bool
     let onExit: () -> Void
     let onTogglePlay: () -> Void
     let onStepMeasure: (Int) -> Void
+    let onSeekFraction: (Double) -> Void
     let onLoopB: () -> Void
     let onMuteToggle: () -> Void
+    let onSteadyModeToggle: () -> Void
 
     var body: some View {
-        let effBpm = Int((baseBpm * speedScale).rounded())
+        let effBpm = Int(hudState.liveBpm.rounded())
+        let subtitle: String = {
+            if let hint = transientHint, !hint.isEmpty { return hint }
+            if muteGuideAudio { return "Mẫu: TẮT (Chỉ đàn tay) • \(effBpm) BPM • \(hudState.dynSymbol) (\(hudState.dynLabelVi)) • Ô \(currentMeasure)/\(totalMeasures)" }
+            return "\(effBpm) BPM • \(hudState.dynSymbol) (\(hudState.dynLabelVi)) • \(hudState.tempoLabelVi) • Ô \(currentMeasure)/\(totalMeasures)"
+        }()
+
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Button(action: onExit) {
@@ -37,10 +55,24 @@ struct FallingNotesHeaderBar: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.caption.weight(.bold)).foregroundStyle(.white).lineLimit(1)
-                    Text(muteGuideAudio ? "Mẫu: TẮT • Chỉ tiếng đàn bạn đánh" : "\(effBpm) BPM • Ô \(currentMeasure)/\(totalMeasures)")
-                        .font(.caption2).foregroundStyle(muteGuideAudio ? AppllamaTokens.Primitive.goldBrand : .white.opacity(0.68)).appllamaTabular().lineLimit(1)
+                    Text(subtitle)
+                        .font(.caption2)
+                        .foregroundStyle((muteGuideAudio || transientHint != nil) ? AppllamaTokens.Primitive.goldBrand : .white.opacity(0.74))
+                        .appllamaTabular().lineLimit(1)
                 }
+
                 Spacer(minLength: 4)
+
+                if !isPortrait {
+                    IOSWaterfallTimelineScrubber(
+                        currentMeasure: currentMeasure, totalMeasures: totalMeasures,
+                        currentSec: playheadSec, totalSec: totalScoreSec,
+                        loopStartFrac: loopStartFrac, loopEndFrac: loopEndFrac,
+                        loopA: loopA, loopB: loopB, onSeekFraction: onSeekFraction
+                    )
+                    .frame(minWidth: 170, maxWidth: 280)
+                    .padding(.horizontal, 6)
+                }
 
                 Button { onStepMeasure(-1) } label: { Image(systemName: "backward.end.fill").font(.caption) }
                     .foregroundStyle(.white.opacity(0.85)).padding(6)
@@ -54,13 +86,24 @@ struct FallingNotesHeaderBar: View {
                 Button { onStepMeasure(1) } label: { Image(systemName: "forward.end.fill").font(.caption) }
                     .foregroundStyle(.white.opacity(0.85)).padding(6)
             }
-            .padding(.horizontal, 10).padding(.vertical, isPortrait ? 6 : 7)
+            .padding(.horizontal, 10).padding(.vertical, isPortrait ? 5 : 6)
             .background(AppllamaTokens.Primitive.studioRow1)
+
+            if isPortrait {
+                IOSWaterfallTimelineScrubber(
+                    currentMeasure: currentMeasure, totalMeasures: totalMeasures,
+                    currentSec: playheadSec, totalSec: totalScoreSec,
+                    loopStartFrac: loopStartFrac, loopEndFrac: loopEndFrac,
+                    loopA: loopA, loopB: loopB, onSeekFraction: onSeekFraction
+                )
+                .padding(.horizontal, 12).padding(.vertical, 3)
+                .background(AppllamaTokens.Primitive.studioRow1)
+            }
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     Button { muteGuideAudio.toggle(); onMuteToggle() } label: {
-                        Label(muteGuideAudio ? "Mẫu: TẮT (Chỉ đàn tay)" : "Mẫu: Bật",
+                        Label(muteGuideAudio ? "Mẫu: TẮT" : "Mẫu: Bật",
                               systemImage: muteGuideAudio ? "speaker.slash.fill" : "speaker.wave.2.fill")
                             .font(.caption2.weight(.bold)).padding(.horizontal, 10).padding(.vertical, 5)
                     }
@@ -72,7 +115,9 @@ struct FallingNotesHeaderBar: View {
                         pillLabel(handFilter.rawValue, icon: "hand.raised")
                     }
                     Menu {
-                        ForEach([0.5, 0.75, 0.85, 1.0, 1.15, 1.3], id: \.self) { s in Button("\(Int(s * 100))% (\(Int((baseBpm * s).rounded())) BPM)") { speedScale = s } }
+                        ForEach([0.5, 0.75, 0.85, 1.0, 1.15, 1.3], id: \.self) { s in
+                            Button("\(Int(s * 100))% (\(Int((baseBpm * s).rounded())) BPM)") { speedScale = s }
+                        }
                     } label: { pillLabel("Tốc độ: \(Int(speedScale * 100))%", icon: "speedometer") }
 
                     HStack(spacing: 4) {
@@ -91,11 +136,27 @@ struct FallingNotesHeaderBar: View {
                     if loopA != nil || loopB != nil {
                         Button("Hủy lặp") { loopA = nil; loopB = nil }.font(.caption2).foregroundStyle(.white.opacity(0.8)).padding(.horizontal, 6)
                     }
-                    toggleChip("Pedal", icon: "waveform", isOn: $usePedal)
+
+                    Button {
+                        steadyPracticeMode.toggle()
+                        onSteadyModeToggle()
+                        AppllamaHaptics.selection()
+                    } label: {
+                        Label(steadyPracticeMode ? "Đều nhịp tập" : "Biểu diễn", systemImage: "music.note")
+                            .font(.caption2.weight(.semibold)).padding(.horizontal, 9).padding(.vertical, 5)
+                    }
+                    .background(!steadyPracticeMode ? AppllamaTokens.Primitive.studioActive : AppllamaTokens.Primitive.studioPill)
+                    .foregroundStyle(!steadyPracticeMode ? AppllamaTokens.Primitive.goldBrand : .white.opacity(0.82))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(!steadyPracticeMode ? AppllamaTokens.Primitive.goldBrand.opacity(0.75) : AppllamaTokens.Primitive.studioBorder, lineWidth: 1))
+
+                    toggleChip(usePedal ? "Pedal: Bật" : "Pedal: Tắt", icon: "waveform", isOn: $usePedal)
+                    toggleChip(metronomeOn ? "Nhịp: Bật" : "Nhịp: Tắt", icon: "metronome", isOn: $metronomeOn)
+                    toggleChip(countInOn ? "Đếm 4: Bật" : "Đếm 4: Tắt", icon: "timer", isOn: $countInOn)
                     toggleChip("Đợi phím", icon: "clock", isOn: $waitMode)
                     toggleChip("Tên nốt", icon: "textformat", isOn: $showNoteLabels)
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
+                .padding(.horizontal, 10).padding(.vertical, 5)
             }
             .background(AppllamaTokens.Primitive.studioRow2)
             Rectangle().fill(AppllamaTokens.Primitive.studioBorder.opacity(0.6)).frame(height: 1)

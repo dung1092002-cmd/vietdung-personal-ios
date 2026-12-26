@@ -20,6 +20,17 @@ struct PedalEvent: Hashable {
     let down: Bool
 }
 
+struct ExpressionCue: Hashable {
+    let beat: Double
+    let sec: Double
+    let kind: String      // "dyn", "wedge", "wedge_end", "tempo"
+    let symbol: String    // "pp", "p", "mp", "mf", "f", "ff", "rit.", "accel.", "a tempo", "cresc.", "dim."
+    let labelVi: String   // Vietnamese guidance label
+    let targetVel: Int    // 26..124 or 0
+    let targetBpm: Double // BPM or 0
+    let trend: Int        // -1 = dim/rit, 0 = steady, +1 = cresc/accel
+}
+
 struct MeasureTimeline: Identifiable, Hashable {
     var id: Int { measureNumber }
     let measureNumber: Int
@@ -57,6 +68,7 @@ struct CompiledPianoScore: Identifiable, Hashable {
     let measures: [MeasureTimeline]
     let engravedPageNames: [String]
     let sections: [ScoreSectionDef]
+    var expressions: [ExpressionCue] = []
 
     var totalSec: Double {
         events.map { $0.startSec + $0.durationSec }.max() ?? 1.0
@@ -100,11 +112,23 @@ struct CompiledPianoScore: Identifiable, Hashable {
             )
         }
 
+        var subExpr: [ExpressionCue] = []
+        if let prevDyn = expressions.last(where: { $0.kind == "dyn" && $0.sec <= s0 + 0.001 }) {
+            subExpr.append(ExpressionCue(beat: 0, sec: 0, kind: prevDyn.kind, symbol: prevDyn.symbol, labelVi: prevDyn.labelVi, targetVel: prevDyn.targetVel, targetBpm: prevDyn.targetBpm, trend: prevDyn.trend))
+        }
+        if let prevTempo = expressions.last(where: { $0.kind == "tempo" && $0.sec <= s0 + 0.001 }) {
+            subExpr.append(ExpressionCue(beat: 0, sec: 0, kind: prevTempo.kind, symbol: prevTempo.symbol, labelVi: prevTempo.labelVi, targetVel: prevTempo.targetVel, targetBpm: prevTempo.targetBpm, trend: prevTempo.trend))
+        }
+        for c in expressions where c.sec > s0 + 0.001 && c.sec <= sEnd + 0.05 {
+            subExpr.append(ExpressionCue(beat: max(0, c.beat - b0), sec: max(0, c.sec - s0), kind: c.kind, symbol: c.symbol, labelVi: c.labelVi, targetVel: c.targetVel, targetBpm: c.targetBpm, trend: c.trend))
+        }
+
         return CompiledPianoScore(
             id: subId, title: subTitle, composer: composer, keyAndMeter: keyAndMeter,
             baseBpm: baseBpm, totalMeasures: mList.count, isFullMusicXml: isFullMusicXml,
             events: subEvents, pedals: subPedals, measures: subMeasures,
-            engravedPageNames: engravedPageNames, sections: sections
+            engravedPageNames: engravedPageNames, sections: sections,
+            expressions: subExpr.sorted { $0.sec < $1.sec }
         )
     }
 
