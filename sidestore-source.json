@@ -9,10 +9,19 @@
       "bundleIdentifier": "com.vietdung.personal.v2",
       "developerName": "VietDung Personal",
       "subtitle": "Tiếng Anh • Piano 88 phím • Nhạc Sạch Chống Rè • Sổ Thu Chi",
-      "localizedDescription": "v2.9.0 (build 290): Đồng bộ 100% 5 Tab Tiếng Anh (Tổng quan | Bài học | Từ vựng | Từ điển | IELTS), Từ điển ngoại tuyến Anh-Việt/Việt-Anh, Oxford 3000/5000 IPA UK-US + 34 Chủ đề (329 phần), 689 bộ kiểm tra tương tác 40 câu (27.560 câu), IELTS Academic Reading (329 bài chủ đề + đề IDP chính thức) và tách riêng 360 đề Writing Task 1 (đủ 7 dạng biểu đồ/bản đồ/quy trình vẽ vector ngoại tuyến) & 360 đề Task 2.",
+      "localizedDescription": "v2.10.0 (build 300): Sửa triệt để tương phản màu chữ Sáng/Tối WCAG >= 4.5:1 toàn app (Piano/Alfred TOC & 5 tab Tiếng Anh), thang chữ Aa 16-18-20-22 dùng chung lưu tự động không cắt nút, bổ sung Từ mới Oxford theo ngày (Nhịp A 30 từ & Nhịp B 40 từ) khớp 100% ID với PC.",
       "iconURL": "https://raw.githubusercontent.com/dung1092002-cmd/vietdung-personal-ios/main/ios_app/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
       "tintColor": "#C5A059",
       "versions": [
+        {
+          "version": "2.10.0",
+          "buildVersion": "300",
+          "date": "2026-12-28",
+          "localizedDescription": "v2.10.0 (build 300): Sửa triệt để tương phản màu chữ Sáng/Tối WCAG >= 4.5:1 toàn app (Piano/Alfred TOC & 5 tab Tiếng Anh), thang chữ Aa 16-18-20-22 dùng chung lưu tự động không cắt nút, bổ sung Từ mới Oxford theo ngày (Nhịp A 30 từ & Nhịp B 40 từ) khớp 100% ID với PC.",
+          "downloadURL": "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.10.0/VietDung2.ipa",
+          "size": 225089551,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "2.9.0",
           "buildVersion": "290",
