@@ -15,10 +15,10 @@ struct IOSOxfordVocabAndTopicView: View {
 
     var body: some View {
         let ox = IOSOxfordCatalog.shared
-        ox.ensureLoaded()
+        let _ = ox.ensureLoaded()
         let dueCount = IOSOxfordSrsEngine.dueQueue(studio.oxfordCourse, todayVn: studio.todayVnKey).count
 
-        return VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     subModePill("Từ mới theo ngày", mode: 0)

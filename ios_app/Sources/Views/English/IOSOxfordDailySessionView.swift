@@ -13,7 +13,7 @@ struct IOSOxfordDailySessionView: View {
 
     var body: some View {
         let ox = IOSOxfordCatalog.shared
-        ox.ensureLoaded()
+        let _ = ox.ensureLoaded()
         let today = studio.todayVnKey
         let dueCards = IOSOxfordSrsEngine.dueQueue(studio.oxfordCourse, todayVn: today)
 
