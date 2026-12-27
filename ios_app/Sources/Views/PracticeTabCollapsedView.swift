@@ -46,7 +46,7 @@ struct PracticeTabCollapsedView: View {
             HStack {
                 Label("Luyện cảm âm", systemImage: "headphones")
                     .font(PracticeQuietTokens.font(size: 18, weight: .semibold))
-                    .foregroundStyle(PracticeQuietTokens.navy)
+                    .foregroundStyle(PracticeQuietTokens.headingInk)
                 Spacer()
                 Button("Đặt lại") { ear.resetStats() }
                     .font(PracticeQuietTokens.font(size: 12.5, weight: .medium))
@@ -60,55 +60,24 @@ struct PracticeTabCollapsedView: View {
                         Text(m.rawValue)
                             .font(PracticeQuietTokens.font(size: 13.5, weight: active ? .semibold : .medium))
                             .padding(.horizontal, 12).padding(.vertical, 6)
-                            .background(active ? PracticeQuietTokens.navy : PracticeQuietTokens.cardBg)
-                            .foregroundStyle(active ? Color.white : PracticeQuietTokens.navy)
+                            .background(active ? PracticeQuietTokens.activePillBg : PracticeQuietTokens.cardBg)
+                            .foregroundStyle(active ? PracticeQuietTokens.activePillInk : PracticeQuietTokens.headingInk)
                             .clipShape(Capsule(style: .continuous))
-                            .overlay(Capsule(style: .continuous).stroke(active ? PracticeQuietTokens.navy : PracticeQuietTokens.cardBorder, lineWidth: 1))
+                            .overlay(Capsule(style: .continuous).stroke(active ? PracticeQuietTokens.activePillBg : PracticeQuietTokens.cardBorder, lineWidth: 1))
                     }.buttonStyle(.plain)
                 }
             }
 
-            HStack(spacing: 10) {
-                Text("Giọng \(ear.keyName)")
-                    .font(PracticeQuietTokens.font(size: 14, weight: .semibold))
-                    .foregroundStyle(PracticeQuietTokens.navy)
-                if ear.mode == .melodyRecall {
-                    Menu {
-                        ForEach([3, 4, 5], id: \.self) { n in
-                            Button("\(n) nốt") { ear.noteCount = n }
-                        }
-                    } label: {
-                        HStack(spacing: 4) {
-                            Text("\(ear.noteCount) nốt")
-                            Image(systemName: "chevron.down").font(.caption2)
-                        }
-                        .font(PracticeQuietTokens.font(size: 13, weight: .medium))
-                        .foregroundStyle(PracticeQuietTokens.navy)
-                        .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(PracticeQuietTokens.creamBg)
-                        .clipShape(Capsule(style: .continuous))
-                        .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    earKeyAndCountControls
+                    Spacer(minLength: 4)
+                    earReplayAndNextButtons
                 }
-                Spacer()
-                Button { ear.playPrompt(engine: piano) } label: {
-                    Label("Nghe lại mẫu", systemImage: "play.fill")
-                        .font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
-                        .padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(PracticeQuietTokens.gold)
-                        .foregroundStyle(PracticeQuietTokens.navy)
-                        .clipShape(Capsule(style: .continuous))
-                }.buttonStyle(.plain)
-
-                Button { ear.nextQuestion(playAudio: true, engine: piano) } label: {
-                    Label("Câu mới", systemImage: "arrow.clockwise")
-                        .font(PracticeQuietTokens.font(size: 13.5, weight: .medium))
-                        .padding(.horizontal, 11).padding(.vertical, 7)
-                        .background(PracticeQuietTokens.cardBg)
-                        .foregroundStyle(PracticeQuietTokens.navy)
-                        .clipShape(Capsule(style: .continuous))
-                        .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
-                }.buttonStyle(.plain)
+                VStack(alignment: .leading, spacing: 8) {
+                    earKeyAndCountControls
+                    earReplayAndNextButtons
+                }
             }
 
             if ear.mode != .melodyRecall && !ear.choices.isEmpty {
@@ -120,8 +89,8 @@ struct PracticeTabCollapsedView: View {
                                 Text(c)
                                     .font(PracticeQuietTokens.font(size: 13, weight: right ? .semibold : .medium))
                                     .padding(.horizontal, 11).padding(.vertical, 6)
-                                    .background(right ? PracticeQuietTokens.gold : PracticeQuietTokens.creamBg)
-                                    .foregroundStyle(PracticeQuietTokens.navy)
+                                    .background(right ? PracticeQuietTokens.gold : PracticeQuietTokens.subtleBg)
+                                    .foregroundStyle(right ? PracticeQuietTokens.darkInkOnGold : PracticeQuietTokens.headingInk)
                                     .clipShape(Capsule(style: .continuous))
                             }.buttonStyle(.plain).disabled(ear.lastAnswered)
                         }
@@ -149,6 +118,55 @@ struct PracticeTabCollapsedView: View {
         .background(PracticeQuietTokens.cardBg)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
+    }
+
+    private var earKeyAndCountControls: some View {
+        HStack(spacing: 10) {
+            Text("Giọng \(ear.keyName)")
+                .font(PracticeQuietTokens.font(size: 14, weight: .semibold))
+                .foregroundStyle(PracticeQuietTokens.headingInk)
+            if ear.mode == .melodyRecall {
+                Menu {
+                    ForEach([3, 4, 5], id: \.self) { n in Button("\(n) nốt") { ear.noteCount = n } }
+                } label: {
+                    HStack(spacing: 4) {
+                        Text("\(ear.noteCount) nốt")
+                        Image(systemName: "chevron.down").font(.caption2)
+                    }
+                    .font(PracticeQuietTokens.font(size: 13, weight: .medium))
+                    .foregroundStyle(PracticeQuietTokens.headingInk)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(PracticeQuietTokens.subtleBg)
+                    .clipShape(Capsule(style: .continuous))
+                    .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
+                }
+            }
+        }
+    }
+
+    private var earReplayAndNextButtons: some View {
+        HStack(spacing: 8) {
+            Button { ear.playPrompt(engine: piano) } label: {
+                Label("Nghe lại mẫu", systemImage: "play.fill")
+                    .font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(PracticeQuietTokens.gold)
+                    .foregroundStyle(PracticeQuietTokens.darkInkOnGold)
+                    .clipShape(Capsule(style: .continuous))
+            }.buttonStyle(.plain)
+
+            Button { ear.nextQuestion(playAudio: true, engine: piano) } label: {
+                Label("Câu mới", systemImage: "arrow.clockwise")
+                    .font(PracticeQuietTokens.font(size: 13.5, weight: .medium))
+                    .fixedSize(horizontal: true, vertical: false)
+                    .padding(.horizontal, 11).padding(.vertical, 7)
+                    .background(PracticeQuietTokens.cardBg)
+                    .foregroundStyle(PracticeQuietTokens.headingInk)
+                    .clipShape(Capsule(style: .continuous))
+                    .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
+            }.buttonStyle(.plain)
+        }
     }
 
     private func statItem(_ label: String, _ val: String) -> some View {
@@ -187,7 +205,7 @@ struct PracticeTabCollapsedView: View {
                         .font(PracticeQuietTokens.font(size: 14, weight: .semibold))
                         .padding(.horizontal, 16).padding(.vertical, 9)
                         .background(PracticeQuietTokens.gold)
-                        .foregroundStyle(PracticeQuietTokens.navy)
+                        .foregroundStyle(PracticeQuietTokens.darkInkOnGold)
                         .clipShape(Capsule(style: .continuous))
                 }.buttonStyle(.plain)
 

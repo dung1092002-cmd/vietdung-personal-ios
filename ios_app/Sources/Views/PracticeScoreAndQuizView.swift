@@ -27,7 +27,7 @@ struct PracticePieceCardView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(piece.titleVi)
                     .font(PracticeQuietTokens.font(size: 19, weight: .semibold))
-                    .foregroundStyle(PracticeQuietTokens.navy)
+                    .foregroundStyle(PracticeQuietTokens.headingInk)
                 Text(meta)
                     .font(PracticeQuietTokens.font(size: 13.5))
                     .foregroundStyle(PracticeQuietTokens.mutedInk)
@@ -35,17 +35,17 @@ struct PracticePieceCardView: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    pillBtn(playing ? "⏸ Dừng mẫu" : "♪ Nghe mẫu", bg: playing ? PracticeQuietTokens.navy : PracticeQuietTokens.cardBg, fg: playing ? .white : PracticeQuietTokens.navy) {
+                    pillBtn(playing ? "⏸ Dừng mẫu" : "♪ Nghe mẫu", bg: playing ? PracticeQuietTokens.activePillBg : PracticeQuietTokens.cardBg, fg: playing ? PracticeQuietTokens.activePillInk : PracticeQuietTokens.headingInk) {
                         player.togglePlay(compiled, engine: piano)
                     }
-                    pillBtn("▶ Luyện trên Đàn ảo", bg: PracticeQuietTokens.creamBg, fg: PracticeQuietTokens.navy) {
+                    pillBtn("▶ Luyện trên Đàn ảo", bg: PracticeQuietTokens.subtleBg, fg: PracticeQuietTokens.headingInk) {
                         onPracticeOnVirtualPiano(piece)
                     }
-                    pillBtn("✦ Thác nốt", bg: PracticeQuietTokens.gold, fg: PracticeQuietTokens.navy) {
+                    pillBtn("✦ Thác nốt", bg: PracticeQuietTokens.gold, fg: PracticeQuietTokens.darkInkOnGold) {
                         player.stop()
                         onOpenWaterfall(compiled)
                     }
-                    pillBtn("⛶ Toàn màn", bg: PracticeQuietTokens.cardBg, fg: PracticeQuietTokens.navy) {
+                    pillBtn("⛶ Toàn màn", bg: PracticeQuietTokens.cardBg, fg: PracticeQuietTokens.headingInk) {
                         onOpenFullscreenSheet(IOSAlfredCatalog.toFullscreenEntry(piece))
                     }
                 }
@@ -72,13 +72,13 @@ struct PracticePieceCardView: View {
                     HStack {
                         Text(strips.count > 1 ? "Bản nhạc thực hành (\(strips.count) khuông)" : "Bản nhạc thực hành")
                             .font(PracticeQuietTokens.font(size: 13, weight: .medium))
-                            .foregroundStyle(PracticeQuietTokens.mutedInk)
+                            .foregroundStyle(PracticeQuietTokens.darkInkOnGold)
                         Spacer()
                         HStack(spacing: 6) {
                             smallZoomBtn("−") { zoom = max(0.75, (zoom - 0.25)) }
                             Text("\(Int((zoom * 100).rounded()))%")
                                 .font(PracticeQuietTokens.font(size: 13, weight: .semibold))
-                                .foregroundStyle(PracticeQuietTokens.navy)
+                                .foregroundStyle(PracticeQuietTokens.darkInkOnGold)
                                 .appllamaTabular()
                                 .frame(minWidth: 42)
                             smallZoomBtn("+") { zoom = min(2.25, (zoom + 0.25)) }
@@ -153,8 +153,8 @@ struct PracticePieceCardView: View {
             Text(title)
                 .font(PracticeQuietTokens.font(size: 12.5, weight: .medium))
                 .padding(.horizontal, 9).padding(.vertical, 5)
-                .background(PracticeQuietTokens.creamBg)
-                .foregroundStyle(PracticeQuietTokens.navy)
+                .background(PracticeQuietTokens.subtleBg)
+                .foregroundStyle(PracticeQuietTokens.headingInk)
                 .clipShape(Capsule(style: .continuous))
                 .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
         }.buttonStyle(.plain)

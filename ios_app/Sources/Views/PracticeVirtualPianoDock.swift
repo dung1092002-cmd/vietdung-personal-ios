@@ -43,7 +43,7 @@ struct PracticeVirtualPianoDock: View {
                 HStack(spacing: 8) {
                     Label("Đàn ảo", systemImage: "pianokeys")
                         .font(PracticeQuietTokens.font(size: 16, weight: .semibold))
-                        .foregroundStyle(PracticeQuietTokens.navy)
+                        .foregroundStyle(PracticeQuietTokens.headingInk)
 
                     Menu {
                         ForEach(PianoExerciseSpec.drills) { d in
@@ -55,9 +55,9 @@ struct PracticeVirtualPianoDock: View {
                             Image(systemName: "chevron.down").font(.caption2)
                         }
                         .font(PracticeQuietTokens.font(size: 13, weight: .medium))
-                        .foregroundStyle(PracticeQuietTokens.navy)
+                        .foregroundStyle(PracticeQuietTokens.headingInk)
                         .padding(.horizontal, 11).padding(.vertical, 6)
-                        .background(PracticeQuietTokens.creamBg)
+                        .background(PracticeQuietTokens.subtleBg)
                         .clipShape(Capsule(style: .continuous))
                         .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
                         .frame(maxWidth: 250, alignment: .leading)
@@ -71,7 +71,7 @@ struct PracticeVirtualPianoDock: View {
                                 .font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
                                 .padding(.horizontal, 13).padding(.vertical, 7)
                                 .background(PracticeQuietTokens.gold)
-                                .foregroundStyle(PracticeQuietTokens.navy)
+                                .foregroundStyle(PracticeQuietTokens.darkInkOnGold)
                                 .clipShape(Capsule(style: .continuous))
                         }.buttonStyle(.plain)
                     } else {
@@ -79,8 +79,8 @@ struct PracticeVirtualPianoDock: View {
                             Text("Chấm nốt")
                                 .font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
                                 .padding(.horizontal, 13).padding(.vertical, 7)
-                                .background(PracticeQuietTokens.navy)
-                                .foregroundStyle(Color.white)
+                                .background(PracticeQuietTokens.activePillBg)
+                                .foregroundStyle(PracticeQuietTokens.activePillInk)
                                 .clipShape(Capsule(style: .continuous))
                         }.buttonStyle(.plain)
 
@@ -88,8 +88,8 @@ struct PracticeVirtualPianoDock: View {
                             Text("Hủy lượt")
                                 .font(PracticeQuietTokens.font(size: 13, weight: .medium))
                                 .padding(.horizontal, 11).padding(.vertical, 7)
-                                .background(PracticeQuietTokens.creamBg)
-                                .foregroundStyle(PracticeQuietTokens.navy)
+                                .background(PracticeQuietTokens.subtleBg)
+                                .foregroundStyle(PracticeQuietTokens.headingInk)
                                 .clipShape(Capsule(style: .continuous))
                         }.buttonStyle(.plain)
                     }
@@ -100,8 +100,8 @@ struct PracticeVirtualPianoDock: View {
                         Label("Ẩn đàn", systemImage: "chevron.down")
                             .font(PracticeQuietTokens.font(size: 13, weight: .medium))
                             .padding(.horizontal, 11).padding(.vertical, 7)
-                            .background(PracticeQuietTokens.creamBg)
-                            .foregroundStyle(PracticeQuietTokens.navy)
+                            .background(PracticeQuietTokens.subtleBg)
+                            .foregroundStyle(PracticeQuietTokens.headingInk)
                             .clipShape(Capsule(style: .continuous))
                             .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
                     }.buttonStyle(.plain)

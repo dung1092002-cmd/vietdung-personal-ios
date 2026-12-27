@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// 2-Column IELTS Reading Study/Exam Split Stage with DeadlineUtc timer and non-overwriting history.
+/// 2-Column IELTS Reading Study/Exam Split Stage with live Aa scaling, DeadlineUtc timer and non-overwriting history.
 struct IOSIeltsReadingStageView: View {
     @ObservedObject var studio: IOSEnglishStudioCoordinator
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     let test: IOSReadingTestItem
     let isExamMode: Bool
     let isRegular: Bool
@@ -21,7 +22,7 @@ struct IOSIeltsReadingStageView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Button("← Kho đề Reading") { studio.activeReadingTest = nil }.buttonStyle(.bordered)
+                Button("← Kho đề Reading") { studio.activeReadingTest = nil }.font(fontScale.font(.meta)).buttonStyle(.bordered)
                 if test.Passages.count > 1 {
                     Picker("Passage", selection: $passageIndex) {
                         ForEach(0..<test.Passages.count, id: \.self) { i in Text("Passage \(i + 1)").tag(i) }
@@ -30,20 +31,22 @@ struct IOSIeltsReadingStageView: View {
                 Spacer()
                 if sess.isExamMode, let dl = sess.deadlineEpoch, !sess.isSubmitted {
                     let rem = max(0, Int(dl - nowEpoch))
-                    Text(String(format: "⏱ %02d:%02d", rem / 60, rem % 60)).font(.subheadline.monospacedDigit().weight(.bold))
+                    Text(String(format: "⏱ %02d:%02d", rem / 60, rem % 60))
+                        .font(fontScale.font(.subbody, weight: .bold, monospaced: true))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
                 } else {
-                    Toggle("Dịch đoạn", isOn: $showParagraphVi).font(.caption).fixedSize()
+                    Toggle("Dịch đoạn", isOn: $showParagraphVi).font(fontScale.font(.meta)).fixedSize()
                 }
                 if !sess.isSubmitted {
-                    Button("Nộp bài") { submitReading() }.buttonStyle(.borderedProminent)
+                    Button("Nộp bài") { submitReading() }.font(fontScale.font(.meta, weight: .bold)).buttonStyle(.borderedProminent)
                 }
             }
             .appllamaCard(padding: 10)
 
-            if isRegular {
+            if isRegular && fontScale.basePx <= 20 {
                 HStack(alignment: .top, spacing: 14) {
-                    ScrollView { passageColumn(passage: passage, submitted: sess.isSubmitted) }.frame(maxWidth: .infinity)
-                    ScrollView { questionsColumn(passage: passage, sess: sess) }.frame(maxWidth: .infinity)
+                    passageColumn(passage: passage, submitted: sess.isSubmitted).frame(maxWidth: .infinity)
+                    questionsColumn(passage: passage, sess: sess).frame(maxWidth: .infinity)
                 }
             } else {
                 passageColumn(passage: passage, submitted: sess.isSubmitted)
@@ -62,16 +65,19 @@ struct IOSIeltsReadingStageView: View {
 
     private func passageColumn(passage: IOSReadingPassage, submitted: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(passage.TitleEn).font(.title3.weight(.bold))
-            Text(passage.SubtitleVi).font(.caption).foregroundStyle(.secondary)
+            Text(passage.TitleEn).font(fontScale.font(.sectionTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
+            Text(passage.SubtitleVi).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
             ForEach(passage.Paragraphs, id: \.Label) { para in
                 VStack(alignment: .leading, spacing: 4) {
                     Text("[\(para.Label)] \(para.TextEn)")
-                        .font(.system(size: studio.lectureFontPx - 1))
+                        .font(fontScale.font(.body))
+                        .foregroundStyle(EnglishStudioIosTokens.bodyInk)
                         .lineSpacing(4)
                         .textSelection(.enabled)
                     if (showParagraphVi || submitted) && !para.TranslationVi.isEmpty {
-                        Text(para.TranslationVi).font(.caption).foregroundStyle(.secondary)
+                        Text(para.TranslationVi)
+                            .font(fontScale.font(.subbody))
+                            .foregroundStyle(EnglishStudioIosTokens.mutedInk)
                     }
                 }
                 .appllamaSubPanel()
@@ -85,7 +91,9 @@ struct IOSIeltsReadingStageView: View {
             ForEach(passage.Questions) { q in
                 let curAns = sess.answers[q.Number] ?? ""
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Câu \(q.Number). \(q.PromptEn)").font(.subheadline.weight(.semibold))
+                    Text("Câu \(q.Number). \(q.PromptEn)")
+                        .font(fontScale.font(.subbody, weight: .semibold))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
                     if let opts = q.Options, !opts.isEmpty {
                         ForEach(opts, id: \.self) { opt in
                             let token = String(opt.split(separator: " ").first ?? Substring(opt)).replacingOccurrences(of: ".", with: "")
@@ -96,19 +104,36 @@ struct IOSIeltsReadingStageView: View {
                             } label: {
                                 HStack {
                                     Image(systemName: picked ? "checkmark.circle.fill" : "circle")
-                                    Text(opt).font(.caption).multilineTextAlignment(.leading)
+                                        .foregroundStyle(picked ? EnglishStudioIosTokens.selectedRowBorder : EnglishStudioIosTokens.mutedInk)
+                                    Text(opt)
+                                        .font(fontScale.font(.subbody))
+                                        .foregroundStyle(picked ? EnglishStudioIosTokens.selectedRowInk : EnglishStudioIosTokens.bodyInk)
+                                        .multilineTextAlignment(.leading)
                                     Spacer()
-                                }.padding(6)
-                            }.buttonStyle(.plain)
+                                }
+                                .padding(8)
+                                .background(picked ? EnglishStudioIosTokens.selectedRowBg : Color.clear)
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(picked ? EnglishStudioIosTokens.selectedRowBorder : Color.clear, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
                         }
                     } else if ["TrueFalseNotGiven", "YesNoNotGiven"].contains(q.QuestionType) {
                         let choices = q.QuestionType == "YesNoNotGiven" ? ["YES", "NO", "NOT GIVEN"] : ["TRUE", "FALSE", "NOT GIVEN"]
-                        HStack {
+                        HStack(spacing: 6) {
                             ForEach(choices, id: \.self) { ch in
-                                Button(ch) { if !sess.isSubmitted { setAnswer(qNum: q.Number, val: ch) } }
-                                    .font(.caption.weight(.semibold))
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(curAns == ch ? EnglishStudioIosTokens.navyPrimary : Color.secondary.opacity(0.35))
+                                let sel = curAns == ch
+                                Button {
+                                    if !sess.isSubmitted { setAnswer(qNum: q.Number, val: ch) }
+                                } label: {
+                                    Text(ch)
+                                        .font(fontScale.font(.meta, weight: sel ? .bold : .semibold))
+                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                        .background(sel ? EnglishStudioIosTokens.primaryPillBg : AppllamaTokens.Semantic.surfaceSubtle)
+                                        .foregroundStyle(sel ? EnglishStudioIosTokens.primaryPillInk : EnglishStudioIosTokens.titleInk)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                     } else {
@@ -116,12 +141,16 @@ struct IOSIeltsReadingStageView: View {
                             get: { curAns },
                             set: { if !sess.isSubmitted { setAnswer(qNum: q.Number, val: $0) } }
                         ))
-                        .textFieldStyle(.roundedBorder).font(.subheadline)
+                        .font(fontScale.font(.subbody))
+                        .padding(8)
+                        .background(EnglishStudioIosTokens.inputFieldBg)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(EnglishStudioIosTokens.inputFieldBorder, lineWidth: 1))
                     }
                     if sess.isSubmitted || (!sess.isExamMode && !curAns.isEmpty) {
                         let ok = IOSIeltsReadingCatalog.isQuestionCorrect(q, userRaw: curAns)
                         Text(ok ? "✓ Chính xác (\(q.EvidenceParagraph ?? ""))" : "Đáp án: \(q.AcceptedAnswers.joined(separator: " / ")) · \(q.ExplanationVi ?? "")")
-                            .font(.caption)
+                            .font(fontScale.font(.meta))
                             .foregroundStyle(ok ? AppllamaTokens.Semantic.positive : AppllamaTokens.Semantic.warning)
                     }
                 }

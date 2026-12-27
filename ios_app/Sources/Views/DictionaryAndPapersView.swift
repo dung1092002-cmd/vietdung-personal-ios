@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// Sidebar Dictionary & 39 Bilingual Scientific Papers Hub (shares unified offline Dictionary engine).
+/// Sidebar Dictionary & 39 Bilingual Scientific Papers Hub (shares unified offline Dictionary engine & persistent Aa font scale).
 struct DictionaryAndPapersView: View {
     @ObservedObject var study: StandaloneSeedStore
 
     @Environment(\.horizontalSizeClass) private var sizeClass
     @StateObject private var studio = IOSEnglishStudioCoordinator()
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     @State private var tabMode: Int = 0 // 0: Full Offline Dictionary, 1: 39 Scientific Papers
     @State private var paperQuery: String = ""
     @State private var selectedPaperIndex: Int = 0
@@ -15,12 +16,16 @@ struct DictionaryAndPapersView: View {
         let isRegular = sizeClass == .regular
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
-                Picker("Chuyên mục", selection: $tabMode) {
-                    Text("Từ điển Anh – Việt & Việt – Anh").tag(0)
-                    Text("Bài báo khoa học (\(study.papers.count))").tag(1)
+                HStack(spacing: 10) {
+                    Picker("Chuyên mục", selection: $tabMode) {
+                        Text("Từ điển Anh – Việt & Việt – Anh").tag(0)
+                        Text("Bài báo khoa học (\(study.papers.count))").tag(1)
+                    }
+                    .pickerStyle(.segmented)
+                    .onChange(of: tabMode) { _ in AppllamaHaptics.selection() }
+
+                    IOSEnglishAaControlView()
                 }
-                .pickerStyle(.segmented)
-                .onChange(of: tabMode) { _ in AppllamaHaptics.selection() }
 
                 if tabMode == 0 {
                     IOSEnglishDictionaryTabView(studio: studio, study: study, isRegular: isRegular)
@@ -35,7 +40,7 @@ struct DictionaryAndPapersView: View {
         .navigationTitle(tabMode == 0 ? "Từ điển" : "Bài báo khoa học")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            studio.warmUpIfNeeded(legacyEssays: study.progress.savedEssays)
+            studio.warmUpIfNeeded(currentLessonDay: study.progress.currentDay, legacyEssays: study.progress.savedEssays)
         }
     }
 
@@ -49,8 +54,20 @@ struct DictionaryAndPapersView: View {
             }
 
         return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
-            TextField("Lọc tiêu đề bài báo khoa học...", text: $paperQuery)
-                .textFieldStyle(.roundedBorder)
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                TextField(
+                    "",
+                    text: $paperQuery,
+                    prompt: Text("Lọc tiêu đề bài báo khoa học...").foregroundColor(EnglishStudioIosTokens.mutedInk)
+                )
+                .font(fontScale.font(.subbody))
+                .foregroundStyle(EnglishStudioIosTokens.titleInk)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 9)
+            .background(EnglishStudioIosTokens.inputFieldBg)
+            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(EnglishStudioIosTokens.inputFieldBorder, lineWidth: 1))
 
             if filteredPapers.isEmpty {
                 AppllamaEmptyStateCard(
@@ -69,18 +86,20 @@ struct DictionaryAndPapersView: View {
                         }
                     }
                     Toggle("Song ngữ Anh – Việt (tắt để chỉ đọc bản gốc tiếng Anh)", isOn: $showPaperTranslation)
-                        .font(.subheadline.weight(.semibold))
+                        .font(fontScale.font(.subbody, weight: .semibold))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
                 }
                 .appllamaCard()
 
                 VStack(alignment: .leading, spacing: AppllamaTokens.Space.s8) {
                     Label(paper.journal, systemImage: "building.columns")
-                        .font(.caption.weight(.semibold)).foregroundStyle(AppllamaTokens.Semantic.accent)
+                        .font(fontScale.font(.meta, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.activeTabInk)
                     Text(paper.titleEn)
-                        .font(.system(.title3, design: .serif).weight(.semibold))
+                        .font(fontScale.font(.sectionTitle, weight: .bold))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
                         .textSelection(.enabled)
                     if showPaperTranslation {
-                        Text(paper.titleVi).font(.subheadline).foregroundStyle(.secondary)
+                        Text(paper.titleVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                     }
                 }
                 .appllamaCard()
@@ -89,19 +108,19 @@ struct DictionaryAndPapersView: View {
                 ForEach(0..<count, id: \.self) { pIdx in
                     let en = pIdx < paper.paragraphsEn.count ? paper.paragraphsEn[pIdx] : ""
                     let vi = pIdx < paper.paragraphsVi.count ? paper.paragraphsVi[pIdx] : ""
-                    if isRegular && showPaperTranslation {
+                    if isRegular && showPaperTranslation && fontScale.basePx <= 20 {
                         HStack(alignment: .top, spacing: AppllamaTokens.Space.s16) {
-                            Text(en).font(.subheadline).lineSpacing(4).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(en).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).lineSpacing(4).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
                             Divider()
-                            Text(vi).font(.subheadline).lineSpacing(4).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(vi).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.mutedInk).lineSpacing(4).frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .appllamaCard()
                     } else {
                         VStack(alignment: .leading, spacing: AppllamaTokens.Space.s8) {
-                            Text(en).font(.subheadline).lineSpacing(4).textSelection(.enabled)
+                            Text(en).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).lineSpacing(4).textSelection(.enabled)
                             if showPaperTranslation && !vi.isEmpty {
                                 Divider()
-                                Text(vi).font(.subheadline).lineSpacing(3).foregroundStyle(.secondary)
+                                Text(vi).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.mutedInk).lineSpacing(3)
                             }
                         }
                         .appllamaCard()
@@ -111,16 +130,16 @@ struct DictionaryAndPapersView: View {
                 if !paper.glossary.isEmpty {
                     VStack(alignment: .leading, spacing: AppllamaTokens.Space.s8) {
                         Label("Thuật ngữ học thuật trọng tâm trong bài", systemImage: "list.bullet.rectangle")
-                            .font(.subheadline.weight(.semibold))
+                            .font(fontScale.font(.cardTitle, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                         ForEach(paper.glossary, id: \.term) { g in
                             Button {
                                 tabMode = 0
                                 studio.runDictionarySearch(g.term, recordRecent: true)
                             } label: {
                                 HStack {
-                                    Text(g.term).font(.subheadline.weight(.semibold))
+                                    Text(g.term).font(fontScale.font(.subbody, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                                     Spacer()
-                                    Text(g.meaningVi).font(.caption).foregroundStyle(.secondary)
+                                    Text(g.meaningVi).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                                 }
                                 .padding(.vertical, 4)
                             }

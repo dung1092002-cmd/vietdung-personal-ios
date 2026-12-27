@@ -99,10 +99,15 @@ struct AdaptiveRootShellView: View {
         .preferredColorScheme(resolvedColorScheme)
         .sheet(isPresented: $showCommandSheet) {
             QuickCommandSheet(activeSection: $activeSection, study: study)
+                .preferredColorScheme(resolvedColorScheme)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
-        .onAppear { applyKeepAwake() }
+        .onAppear {
+            applyKeepAwake()
+            applyWindowUserInterfaceStyle()
+        }
+        .onChange(of: themeMode) { _ in applyWindowUserInterfaceStyle() }
         .onChange(of: keepScreenAwake) { _ in applyKeepAwake() }
         .onChange(of: scenePhase) { nextPhase in
             applyKeepAwake(isActive: nextPhase == .active)
@@ -121,6 +126,23 @@ struct AdaptiveRootShellView: View {
         }
         #endif
         .background(keyboardShortcutsBridge)
+    }
+
+    private func applyWindowUserInterfaceStyle() {
+        #if canImport(UIKit)
+        let style: UIUserInterfaceStyle
+        switch themeMode {
+        case "light": style = .light
+        case "dark": style = .dark
+        default: style = .unspecified
+        }
+        for scene in UIApplication.shared.connectedScenes {
+            guard let winScene = scene as? UIWindowScene else { continue }
+            for win in winScene.windows where win.overrideUserInterfaceStyle != style {
+                win.overrideUserInterfaceStyle = style
+            }
+        }
+        #endif
     }
 
     private func applyKeepAwake(isActive: Bool? = nil) {

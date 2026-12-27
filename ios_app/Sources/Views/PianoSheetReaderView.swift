@@ -90,8 +90,8 @@ struct PianoSheetReaderView: View {
         let favBtn = Button { favoritesOnly.toggle(); AppllamaHaptics.selection() } label: {
             Label("Yêu thích", systemImage: favoritesOnly ? "star.fill" : "star").font(.caption.weight(.semibold))
                 .padding(.horizontal, 12).frame(minHeight: 42)
-                .background(favoritesOnly ? AppllamaTokens.Primitive.goldBrand.opacity(0.24) : AppllamaTokens.Semantic.surfaceElevated)
-                .foregroundStyle(favoritesOnly ? AppllamaTokens.Primitive.navyBrand : .primary)
+                .background(favoritesOnly ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.surfaceElevated)
+                .foregroundStyle(favoritesOnly ? AppllamaTokens.Primitive.obsidian950 : .primary)
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(AppllamaTokens.Semantic.hairline))
         }.buttonStyle(.plain)

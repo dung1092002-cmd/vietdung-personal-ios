@@ -5,6 +5,7 @@ struct PracticeCourseTocSheet: View {
     let onSelectLesson: (String) -> Void
     @Environment(\.dismiss) private var dismiss
 
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
     @State private var selectedBook: Int = 1
     @State private var selectedUnitId: String = "ALL"
     @State private var query: String = ""
@@ -39,7 +40,7 @@ struct PracticeCourseTocSheet: View {
                             Image(systemName: "chevron.down").font(.caption2)
                         }
                         .font(PracticeQuietTokens.font(size: 13.5, weight: .medium))
-                        .foregroundStyle(PracticeQuietTokens.navy)
+                        .foregroundStyle(PracticeQuietTokens.headingInk)
                         .padding(.horizontal, 12).padding(.vertical, 7)
                         .background(PracticeQuietTokens.cardBg)
                         .clipShape(Capsule(style: .continuous))
@@ -50,8 +51,13 @@ struct PracticeCourseTocSheet: View {
 
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(PracticeQuietTokens.mutedInk)
-                    TextField("Tìm bài học, trang sách, kỹ thuật...", text: $query)
+                    TextField(
+                        "",
+                        text: $query,
+                        prompt: Text("Tìm bài học, trang sách, kỹ thuật...").foregroundColor(PracticeQuietTokens.mutedInk)
+                    )
                         .font(PracticeQuietTokens.font(size: 14))
+                        .foregroundStyle(PracticeQuietTokens.headingInk)
                     if !query.isEmpty {
                         Button { query = "" } label: {
                             Image(systemName: "xmark.circle.fill").foregroundStyle(PracticeQuietTokens.mutedInk)
@@ -89,7 +95,7 @@ struct PracticeCourseTocSheet: View {
                                             HStack(spacing: 10) {
                                                 Text("[\(lesson.pageLabel)]  \(lesson.lessonTag) · \(lesson.titleVi)")
                                                     .font(PracticeQuietTokens.font(size: 14.5, weight: isCur ? .semibold : .medium))
-                                                    .foregroundStyle(PracticeQuietTokens.navy)
+                                                    .foregroundStyle(isCur ? PracticeQuietTokens.goldSoftInk : PracticeQuietTokens.headingInk)
                                                     .multilineTextAlignment(.leading)
                                                 Spacer(minLength: 8)
                                                 if isDone {
@@ -99,8 +105,8 @@ struct PracticeCourseTocSheet: View {
                                                 Text("Mở bài ↗")
                                                     .font(PracticeQuietTokens.font(size: 12.5, weight: .semibold))
                                                     .padding(.horizontal, 10).padding(.vertical, 5)
-                                                    .background(isCur ? PracticeQuietTokens.gold : PracticeQuietTokens.creamBg)
-                                                    .foregroundStyle(PracticeQuietTokens.navy)
+                                                    .background(isCur ? PracticeQuietTokens.gold : PracticeQuietTokens.subtleBg)
+                                                    .foregroundStyle(isCur ? PracticeQuietTokens.darkInkOnGold : PracticeQuietTokens.headingInk)
                                                     .clipShape(Capsule(style: .continuous))
                                             }
                                             .padding(.horizontal, 14).padding(.vertical, 11)
@@ -122,8 +128,10 @@ struct PracticeCourseTocSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Đóng") { dismiss() }
+                        .foregroundStyle(PracticeQuietTokens.headingInk)
                 }
             }
+            .preferredColorScheme(themeMode == "light" ? .light : (themeMode == "dark" ? .dark : nil))
             .onAppear {
                 if let cur = IOSAlfredCatalog.findLesson(progress.currentLessonId) {
                     selectedBook = cur.book.bookNumber

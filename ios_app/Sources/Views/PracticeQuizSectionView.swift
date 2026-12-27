@@ -18,18 +18,18 @@ struct PracticeQuizSectionView: View {
             HStack {
                 Text("Bài tập tương tác  ·  Đúng \(rightCount)/\(quizzes.count) câu")
                     .font(PracticeQuietTokens.font(size: 19, weight: .semibold))
-                    .foregroundStyle(PracticeQuietTokens.navy)
+                    .foregroundStyle(PracticeQuietTokens.headingInk)
                 Spacer()
                 Button(revealAll ? "Ẩn đáp án chuẩn" : "Xem đáp án chuẩn") { revealAll.toggle() }
                     .font(PracticeQuietTokens.font(size: 13, weight: .medium))
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.navy)
+                    .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.headingInk)
                     .clipShape(Capsule(style: .continuous))
                     .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
                 Button("Làm lại bài tập") { progress.resetQuizzes(for: lesson); revealAll = false }
                     .font(PracticeQuietTokens.font(size: 13, weight: .medium))
                     .padding(.horizontal, 12).padding(.vertical, 6)
-                    .background(PracticeQuietTokens.creamBg).foregroundStyle(PracticeQuietTokens.navy)
+                    .background(PracticeQuietTokens.subtleBg).foregroundStyle(PracticeQuietTokens.headingInk)
                     .clipShape(Capsule(style: .continuous))
             }
 
@@ -39,13 +39,13 @@ struct PracticeQuizSectionView: View {
                     HStack {
                         Text("Câu \(qi + 1). \(q.questionVi)")
                             .font(PracticeQuietTokens.font(size: 15, weight: .semibold))
-                            .foregroundStyle(PracticeQuietTokens.navy)
+                            .foregroundStyle(PracticeQuietTokens.headingInk)
                         Spacer()
                         if let tm = q.targetMidi, (21...108).contains(tm) {
                             Button("♪ Nghe cao độ") { piano.emitPreviewSoundOn(note: UInt8(tm), velocity: 90) }
                                 .font(PracticeQuietTokens.font(size: 13, weight: .medium))
                                 .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.navy)
+                                .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.headingInk)
                                 .clipShape(Capsule(style: .continuous))
                         }
                     }
@@ -80,7 +80,7 @@ struct PracticeQuizSectionView: View {
                         let ok = picked == q.answerIndex
                         Text((picked != nil ? (ok ? "✓ Chính xác: " : "✗ Giải thích: ") : "Đáp án chuẩn: ") + exp)
                             .font(PracticeQuietTokens.font(size: 14))
-                            .foregroundStyle(PracticeQuietTokens.navy)
+                            .foregroundStyle(picked != nil && ok ? PracticeQuietTokens.okInk : PracticeQuietTokens.goldSoftInk)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(picked != nil && ok ? PracticeQuietTokens.okBg : PracticeQuietTokens.goldSoft)

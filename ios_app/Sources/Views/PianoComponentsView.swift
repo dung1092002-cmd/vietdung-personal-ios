@@ -120,7 +120,7 @@ struct FiveLineStaffCardView: View {
                     }
                     for bass in step.leftHand {
                         let rect = CGRect(x: x - 5, y: size.height - 13, width: 10, height: 7)
-                        ctx.fill(Path(ellipseIn: rect), with: .color(piano.activeHeldNotes[bass] != nil ? AppllamaTokens.Semantic.positive : AppllamaTokens.Primitive.navyBrand))
+                        ctx.fill(Path(ellipseIn: rect), with: .color(piano.activeHeldNotes[bass] != nil ? AppllamaTokens.Semantic.positive : PracticeQuietTokens.lhBlue))
                     }
                 }
             }

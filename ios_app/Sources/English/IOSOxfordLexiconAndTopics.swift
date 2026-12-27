@@ -1,65 +1,37 @@
 import Foundation
 
 struct IOSOxfordWordEntry: Identifiable, Hashable {
-    let id: String
-    let pool: String
-    let idx: Int
-    let term: String
-    let sense: String
-    let pos: String
-    let cefr: String
-    let ukIpa: String
-    let usIpa: String
-    let meaningVi: String
-    let exampleEn: String
-    let exampleVi: String
-    let topicPartId: String
-    let topicTitleVi: String
-    let situationVi: String
+    let id, pool: String; let idx: Int
+    let term, sense, pos, cefr, theme, ukIpa, usIpa, meaningVi, exampleEn, exampleVi: String
+    let topicPartId, topicTitleVi, situationVi: String
 }
 
 struct IOSOxfordTopicPart: Identifiable, Hashable {
     var id: String { partId }
-    let partId: String
-    let topicCode: String
-    let topicVi: String
-    let topicEn: String
-    let partNumber: Int
-    let totalPartsInTopic: Int
-    let situationVi: String
-    let primaryCefr: String
+    let partId, topicCode, topicVi, topicEn: String
+    let partNumber, totalPartsInTopic: Int
+    let situationVi, primaryCefr, lessonDomainHint: String
     let wordIds: [String]
-
-    var displayTitle: String {
-        totalPartsInTopic <= 1 ? topicVi : "\(topicVi) · Phần \(partNumber)/\(totalPartsInTopic)"
-    }
+    var displayTitle: String { totalPartsInTopic <= 1 ? topicVi : "\(topicVi) · Phần \(partNumber)" }
+    var displayTitleWithTotal: String { totalPartsInTopic <= 1 ? topicVi : "\(topicVi) · Phần \(partNumber)/\(totalPartsInTopic)" }
 }
 
 struct IOSOxfordTopicGroup: Identifiable, Hashable {
     var id: String { topicCode }
-    let topicCode: String
-    let topicVi: String
-    let topicEn: String
-    let parts: [IOSOxfordTopicPart]
-    let totalWords: Int
+    let topicCode, topicVi, topicEn, lessonDomainHint: String
+    let parts: [IOSOxfordTopicPart]; let totalWords: Int
 }
 
-struct IOSOxfordSrsCard: Codable, Hashable {
-    var wordId: String
-    var stage: Int // 0..5 -> +1,+3,+7,+14,+30,+60 days
-    var dueDayOffset: Int
-    var correctStreak: Int
-    var lapses: Int
+struct IOSLegacyOxfordSrsCardV1: Codable {
+    var wordId: String; var stage, dueDayOffset, correctStreak, lapses: Int
 }
 
-struct IOSOxfordSrsState: Codable {
-    var planCode: String = "A" // A=30/day+review, B=90-day(40/day), C=2340 milestone
-    var halfLoadMode: Bool = false
-    var cards: [String: IOSOxfordSrsCard] = [:]
-    var completedParts: Set<String> = []
+struct IOSLegacyOxfordSrsStateV1: Codable {
+    var planCode: String = "A"; var halfLoadMode: Bool = false
+    var cards: [String: IOSLegacyOxfordSrsCardV1] = [:]; var completedParts: Set<String> = []
 }
 
-/// Offline Oxford 3000 Core + 5000 Academic + US IPA + 34 Semantic Topics & 329 Parts Catalog on iOS/iPadOS.
+/// Offline Oxford 3000 Core (2,991 valid IDs) + 5000 Academic + US IPA + 34 Semantic Topics & 329 Parts Catalog.
 final class IOSOxfordCatalog {
     static let shared = IOSOxfordCatalog()
 
@@ -114,23 +86,26 @@ final class IOSOxfordCatalog {
 
         struct RawTopicRow {
             let code: String; let vi: String; let en: String; let sitVi: String
-            let partId: String; let pNum: Int; let pTot: Int; let ord: Int
+            let partId: String; let pNum: Int; let pTot: Int; let ord: Int; let domainHint: String
         }
         var topicMeta: [String: RawTopicRow] = [:]
         var topicOrder: [String] = []
         if let topTxt = IOSGzipReader.readLearningGzipText("oxford_core_topics.tsv.gz") {
             for line in topTxt.split(whereSeparator: \.isNewline) where !line.hasPrefix("#") {
                 let c = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-                guard c.count >= 11 else { continue }
+                guard c.count >= 12 else { continue }
                 let wid = c[0].trimmingCharacters(in: .whitespaces)
                 let tCode = c[1].trimmingCharacters(in: .whitespaces)
                 if !topicOrder.contains(tCode) { topicOrder.append(tCode) }
                 topicMeta[wid] = RawTopicRow(
-                    code: tCode, vi: c[2], en: c[3], sitVi: c[5],
+                    code: tCode, vi: c[2].trimmingCharacters(in: .whitespaces),
+                    en: c[3].trimmingCharacters(in: .whitespaces),
+                    sitVi: c[5].trimmingCharacters(in: .whitespaces),
                     partId: c[7].trimmingCharacters(in: .whitespaces),
                     pNum: max(1, Int(c[8].trimmingCharacters(in: .whitespaces)) ?? 1),
                     pTot: max(1, Int(c[9].trimmingCharacters(in: .whitespaces)) ?? 1),
-                    ord: max(1, Int(c[10].trimmingCharacters(in: .whitespaces)) ?? 1)
+                    ord: max(1, Int(c[10].trimmingCharacters(in: .whitespaces)) ?? 1),
+                    domainHint: c[11].trimmingCharacters(in: .whitespaces)
                 )
             }
         }
@@ -142,7 +117,7 @@ final class IOSOxfordCatalog {
 
         if let lexRoot = IOSGzipReader.learningURL("lexicon"),
            let files = try? FileManager.default.contentsOfDirectory(at: lexRoot, includingPropertiesForKeys: nil) {
-            for url in files.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) where url.pathExtension.lowercased() == "tsv" {
+            for url in files.sorted(by: { $0.lastPathComponent.lowercased() < $1.lastPathComponent.lowercased() }) where url.pathExtension.lowercased() == "tsv" {
                 let fname = url.lastPathComponent.lowercased()
                 let isCore = fname.hasPrefix("core_")
                 let isAcad = fname.hasPrefix("acad_")
@@ -154,13 +129,17 @@ final class IOSOxfordCatalog {
                     let wid = "\(pool)_\(String(format: "%04d", idx))"
                     guard idMap[wid] == nil else { continue }
                     let term = c[1].trimmingCharacters(in: .whitespaces)
+                    guard !term.isEmpty else { continue }
                     let norm = Self.normalizeTerm(term)
                     let us = usById[wid] ?? usByTerm[norm] ?? ""
                     let tm = topicMeta[wid]
-                    let topTitle = tm.map { $0.pTot <= 1 ? $0.vi : "\($0.vi) · Phần \($0.pNum)/\($0.pTot)" } ?? ""
+                    let topTitle = tm.map { $0.pTot <= 1 ? $0.vi : "\($0.vi) · Phần \($0.pNum)" } ?? ""
                     let entry = IOSOxfordWordEntry(
-                        id: wid, pool: pool, idx: idx, term: term, sense: c[2].trimmingCharacters(in: .whitespaces),
-                        pos: c[4].trimmingCharacters(in: .whitespaces), cefr: EnglishStudioIosTokens.cleanCefr(c[5]),
+                        id: wid, pool: pool, idx: idx, term: term,
+                        sense: c[2].trimmingCharacters(in: .whitespaces),
+                        pos: c[4].trimmingCharacters(in: .whitespaces),
+                        cefr: EnglishStudioIosTokens.cleanCefr(c[5]),
+                        theme: c[6].trimmingCharacters(in: .whitespaces),
                         ukIpa: c[3].trimmingCharacters(in: .whitespaces), usIpa: us,
                         meaningVi: c[7].trimmingCharacters(in: .whitespaces),
                         exampleEn: c.count > 8 ? c[8].trimmingCharacters(in: .whitespaces) : "",
@@ -185,14 +164,16 @@ final class IOSOxfordCatalog {
         }
         var builtParts: [IOSOxfordTopicPart] = []
         for (pid, rows) in groupedByPart {
-            let sorted = rows.sorted { $0.0 == $1.0 ? $0.1 < $1.1 : $0.0 < $1.0 }
+            let sorted = rows.sorted {
+                $0.0 == $1.0 ? ($0.1.caseInsensitiveCompare($1.1) == .orderedAscending) : ($0.0 < $1.0)
+            }
             let f = sorted[0].2
             let wids = sorted.map(\.1)
-            let cefr = wids.compactMap { idMap[$0]?.cefr }.filter { !$0.isEmpty }.sorted().first ?? "A1"
+            let cefr = wids.compactMap { idMap[$0]?.cefr }.filter { !$0.isEmpty }.sorted { $0.caseInsensitiveCompare($1) == .orderedAscending }.first ?? "A1"
             builtParts.append(IOSOxfordTopicPart(
                 partId: pid, topicCode: f.code, topicVi: f.vi, topicEn: f.en,
                 partNumber: f.pNum, totalPartsInTopic: f.pTot, situationVi: f.sitVi,
-                primaryCefr: cefr, wordIds: wids
+                primaryCefr: cefr, lessonDomainHint: f.domainHint, wordIds: wids
             ))
         }
         builtParts.sort {
@@ -201,7 +182,7 @@ final class IOSOxfordCatalog {
             return aIdx == bIdx ? $0.partNumber < $1.partNumber : aIdx < bIdx
         }
         self.parts = builtParts
-        self.partById = Dictionary(uniqueKeysWithValues: builtParts.map { ($0.partId, $0) })
+        self.partById = Dictionary(uniqueKeysWithValues: builtParts.map { ($0.partId.uppercased(), $0) })
 
         var groups: [IOSOxfordTopicGroup] = []
         for code in topicOrder {
@@ -209,23 +190,16 @@ final class IOSOxfordCatalog {
             guard let first = sub.first else { continue }
             groups.append(IOSOxfordTopicGroup(
                 topicCode: code, topicVi: first.topicVi, topicEn: first.topicEn,
-                parts: sub, totalWords: sub.reduce(0) { $0 + $1.wordIds.count }
+                lessonDomainHint: first.lessonDomainHint, parts: sub,
+                totalWords: sub.reduce(0) { $0 + $1.wordIds.count }
             ))
         }
         self.topics = groups
     }
 
-    func wordsForDay(_ day: Int, planCode: String, halfLoad: Bool) -> [IOSOxfordWordEntry] {
+    func getPart(_ partId: String) -> IOSOxfordTopicPart? {
         ensureLoaded()
-        guard !core3000.isEmpty else { return [] }
-        let basePerDay = planCode == "B" ? 40 : (planCode == "C" ? 26 : 30)
-        let count = halfLoad ? max(10, basePerDay / 2) : basePerDay
-        let start = ((max(1, day) - 1) * count) % core3000.count
-        var slice: [IOSOxfordWordEntry] = []
-        for i in 0..<min(count, core3000.count) {
-            slice.append(core3000[(start + i) % core3000.count])
-        }
-        return slice
+        return partById[partId.uppercased()]
     }
 
     func searchParts(_ query: String, cefr: String = "") -> [IOSOxfordTopicPart] {
@@ -233,8 +207,8 @@ final class IOSOxfordCatalog {
         let qFold = Self.foldVi(query)
         let cf = cefr.uppercased()
         return parts.filter { part in
-            if !cf.isEmpty && cf != "ALL" {
-                let hasCefr = part.wordIds.contains { byId[$0]?.cefr == cf }
+            if !cf.isEmpty && cf != "ALL" && cf != "TẤT CẢ" {
+                let hasCefr = part.wordIds.contains { byId[$0]?.cefr.uppercased() == cf }
                 if !hasCefr { return false }
             }
             guard !qFold.isEmpty else { return true }

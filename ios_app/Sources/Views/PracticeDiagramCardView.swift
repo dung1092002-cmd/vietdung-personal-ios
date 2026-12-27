@@ -116,7 +116,7 @@ struct PracticeDiagramCardView: View {
                 ctx.stroke(pB, with: .color(PracticeQuietTokens.mutedInk.opacity(0.45)), lineWidth: 1.1)
             }
             var bar = Path(); bar.move(to: CGPoint(x: 20, y: 24)); bar.addLine(to: CGPoint(x: 20, y: 154))
-            ctx.stroke(bar, with: .color(PracticeQuietTokens.navy), lineWidth: 2.2)
+            ctx.stroke(bar, with: .color(PracticeQuietTokens.headingInk), lineWidth: 2.2)
             ctx.draw(Text("𝄞 Khóa Sol (RH)").font(.system(size: 14, weight: .bold)).foregroundColor(PracticeQuietTokens.rhBronze), at: CGPoint(x: 82, y: 14))
             ctx.draw(Text("𝄢 Khóa Fa (LH)").font(.system(size: 14, weight: .bold)).foregroundColor(PracticeQuietTokens.lhBlue), at: CGPoint(x: 80, y: 100))
 
@@ -128,11 +128,11 @@ struct PracticeDiagramCardView: View {
                 let cx = w * fx
                 if ledger {
                     var lp = Path(); lp.move(to: CGPoint(x: cx - 14, y: y)); lp.addLine(to: CGPoint(x: cx + 14, y: y))
-                    ctx.stroke(lp, with: .color(PracticeQuietTokens.navy), lineWidth: 1.5)
+                    ctx.stroke(lp, with: .color(PracticeQuietTokens.headingInk), lineWidth: 1.5)
                 }
                 let col = y <= 92 ? PracticeQuietTokens.rhBronze : PracticeQuietTokens.lhBlue
                 ctx.fill(Path(ellipseIn: CGRect(x: cx - 7, y: y - 5, width: 14, height: 10)), with: .color(col))
-                ctx.draw(Text(lbl).font(.system(size: 11.5, weight: .semibold)).foregroundColor(PracticeQuietTokens.navy), at: CGPoint(x: cx, y: y + 16))
+                ctx.draw(Text(lbl).font(.system(size: 11.5, weight: .semibold)).foregroundColor(PracticeQuietTokens.headingInk), at: CGPoint(x: cx, y: y + 16))
             }
         }
         .frame(height: 174)

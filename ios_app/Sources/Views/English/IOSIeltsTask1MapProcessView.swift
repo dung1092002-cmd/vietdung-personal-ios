@@ -3,6 +3,7 @@ import SwiftUI
 /// Offline vector renderer for IELTS Task 1 Map Comparison (Before & After + Compass Rose) & Process Diagrams.
 struct IOSTask1MapComparisonView: View {
     let spec: IOSTask1VisualSpec
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -27,19 +28,19 @@ struct IOSTask1MapComparisonView: View {
             RoundedRectangle(cornerRadius: 3).fill(fill)
                 .overlay(RoundedRectangle(cornerRadius: 3).stroke(stroke, lineWidth: 1))
                 .frame(width: 11, height: 11)
-            Text(label).font(.caption2)
+            Text(label).font(.caption2).foregroundStyle(EnglishStudioIosTokens.bodyInk)
         }
     }
 
     private var compassRose: some View {
         VStack(spacing: 1) {
-            Text("N").font(.system(size: 9, weight: .bold))
+            Text("N").font(.system(size: 9, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
             HStack(spacing: 4) {
-                Text("W").font(.system(size: 8, weight: .semibold))
-                Image(systemName: "plus").font(.system(size: 9, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
-                Text("E").font(.system(size: 8, weight: .semibold))
+                Text("W").font(.system(size: 8, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                Image(systemName: "plus").font(.system(size: 9, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.activeTabInk)
+                Text("E").font(.system(size: 8, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
             }
-            Text("S").font(.system(size: 9, weight: .bold))
+            Text("S").font(.system(size: 9, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
         }
         .padding(5)
         .background(AppllamaTokens.Semantic.surfaceSubtle)
@@ -48,7 +49,7 @@ struct IOSTask1MapComparisonView: View {
 
     private func singleMapPanel(title: String, zones: [IOSTask1MapZone]) -> some View {
         VStack(spacing: 6) {
-            Text(title).font(.caption.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+            Text(title).font(fontScale.font(.meta, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
             GeometryReader { geo in
                 let W = geo.size.width
                 let H = geo.size.height
@@ -64,6 +65,7 @@ struct IOSTask1MapComparisonView: View {
                         let zy = min(H - zh - 3, max(3, H * CGFloat(z.Y)))
                         Text(z.Label)
                             .font(.system(size: 10, weight: .semibold))
+                            .foregroundStyle(EnglishStudioIosTokens.titleInk)
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
                             .padding(3)
@@ -94,16 +96,17 @@ struct IOSTask1MapComparisonView: View {
 
 struct IOSTask1ProcessFlowView: View {
     let spec: IOSTask1VisualSpec
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(spec.IsCyclicalProcess
                  ? "↺ Quy trình khép kín tuần hoàn (\(spec.ProcessSteps.count) giai đoạn lặp lại)"
                  : "→ Quy trình tuyến tính theo thứ tự (\(spec.ProcessSteps.count) bước từ đầu vào đến thành phẩm)")
-                .font(.caption.weight(.semibold))
+                .font(fontScale.font(.meta, weight: .semibold))
                 .foregroundStyle(EnglishStudioIosTokens.cefrBadgeInk)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(EnglishStudioIosTokens.warmBannerBg)
+                .background(EnglishStudioIosTokens.cefrBadgeBg)
                 .clipShape(Capsule(style: .continuous))
 
             ForEach(Array(spec.ProcessSteps.enumerated()), id: \.element.id) { idx, step in
@@ -111,13 +114,13 @@ struct IOSTask1ProcessFlowView: View {
                     HStack(alignment: .top, spacing: 10) {
                         Text("Step \(step.StepNo)")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(EnglishStudioIosTokens.primaryPillInk)
                             .padding(.horizontal, 8).padding(.vertical, 4)
-                            .background(EnglishStudioIosTokens.navyPrimary)
+                            .background(EnglishStudioIosTokens.primaryPillBg)
                             .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(step.StageTitle).font(.subheadline.weight(.bold))
-                            Text(step.Detail).font(.caption).foregroundStyle(.secondary)
+                            Text(step.StageTitle).font(fontScale.font(.subbody, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
+                            Text(step.Detail).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                         }
                         Spacer(minLength: 0)
                     }
@@ -128,14 +131,14 @@ struct IOSTask1ProcessFlowView: View {
                             Image(systemName: "arrow.down.circle.fill")
                                 .foregroundStyle(EnglishStudioIosTokens.goldAccent)
                             Text("Chuyển sang Bước \(step.StepNo + 1)")
-                                .font(.caption2.weight(.medium)).foregroundStyle(.secondary)
+                                .font(.caption2.weight(.medium)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                         }
                     } else if spec.IsCyclicalProcess {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                                .foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                                .foregroundStyle(EnglishStudioIosTokens.activeTabInk)
                             Text("Quay lại Bước 1 (Chu trình khép kín)")
-                                .font(.caption2.weight(.semibold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                                .font(.caption2.weight(.semibold)).foregroundStyle(EnglishStudioIosTokens.activeTabInk)
                         }
                     }
                 }
@@ -147,19 +150,23 @@ struct IOSTask1ProcessFlowView: View {
 struct IOSIeltsTask1FullscreenSheet: View {
     let item: IOSIeltsTask1PromptItem
     @Environment(\.dismiss) private var dismiss
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     @State private var zoom: CGFloat = 1.25
 
     var body: some View {
         NavigationStack {
             ScrollView([.vertical, .horizontal]) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(item.PromptEn).font(.subheadline.weight(.medium))
+                    Text(item.PromptEn)
+                        .font(fontScale.font(.body, weight: .medium))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
                     if let vis = item.Visual {
                         IOSIeltsTask1VisualCanvasView(spec: vis, zoomScale: zoom)
                     }
                 }
                 .padding()
             }
+            .background(AppllamaTokens.Semantic.canvas)
             .navigationTitle("\(item.PromptId) · \(item.VisualTypeLabelVi)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

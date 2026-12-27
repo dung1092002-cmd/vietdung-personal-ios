@@ -7,10 +7,16 @@ struct EnglishHubView: View {
     @ObservedObject var ai: IndependentAiClient
     let openDictionary: () -> Void
 
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
     @Environment(\.horizontalSizeClass) private var sizeClass
     @StateObject private var studio = IOSEnglishStudioCoordinator()
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     @State private var quickSearchText: String = ""
     @State private var aiQuestion: String = ""
+
+    private var preferredScheme: ColorScheme? {
+        themeMode == "light" ? .light : (themeMode == "dark" ? .dark : nil)
+    }
 
     var body: some View {
         let isRegular = sizeClass == .regular
@@ -24,13 +30,9 @@ struct EnglishHubView: View {
                     AppllamaSkeletonCard(rows: 5)
                 case let .error(msg):
                     AppllamaEmptyStateCard(
-                        icon: "exclamationmark.triangle",
-                        title: "Chưa nạp được học liệu",
-                        detail: msg,
-                        ctaTitle: "Thử nạp lại"
-                    ) {
-                        Task { await study.loadBundledSeed() }
-                    }
+                        icon: "exclamationmark.triangle", title: "Chưa nạp được học liệu",
+                        detail: msg, ctaTitle: "Thử nạp lại"
+                    ) { Task { await study.loadBundledSeed() } }
                 default:
                     activeTabContent(isRegular: isRegular)
                 }
@@ -44,20 +46,23 @@ struct EnglishHubView: View {
         .navigationTitle("Tiếng Anh")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            studio.warmUpIfNeeded(legacyEssays: study.progress.savedEssays)
+            studio.warmUpIfNeeded(currentLessonDay: study.progress.currentDay, legacyEssays: study.progress.savedEssays)
         }
         .sheet(isPresented: $studio.showQuickLookupSheet) {
             quickLookupDrawerSheet
+                .preferredColorScheme(preferredScheme)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $studio.showAiTutorSheet) {
             privateAiTutorSheet
+                .preferredColorScheme(preferredScheme)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $studio.activeQuiz40Deck) { deck in
             IOSQuiz40InteractiveView(deck: deck, studio: studio)
+                .preferredColorScheme(preferredScheme)
         }
     }
 
@@ -93,8 +98,8 @@ struct EnglishHubView: View {
                     } label: {
                         VStack(spacing: 5) {
                             Text(tab.label)
-                                .font(.subheadline.weight(active ? .bold : .medium))
-                                .foregroundStyle(active ? EnglishStudioIosTokens.navyPrimary : .secondary)
+                                .font(fontScale.font(.subbody, weight: active ? .bold : .medium))
+                                .foregroundStyle(active ? EnglishStudioIosTokens.activeTabInk : EnglishStudioIosTokens.mutedInk)
                             Capsule()
                                 .fill(active ? EnglishStudioIosTokens.goldAccent : Color.clear)
                                 .frame(height: 3)
@@ -108,32 +113,33 @@ struct EnglishHubView: View {
 
     private var headerUtilityControls: some View {
         HStack(spacing: 8) {
-            HStack(spacing: 4) {
-                Image(systemName: "magnifyingglass").font(.caption).foregroundStyle(.secondary)
-                TextField("Tra nhanh...", text: $quickSearchText)
-                    .font(.caption)
-                    .frame(minWidth: 115, maxWidth: 165)
-                    .submitLabel(.search)
-                    .onSubmit {
-                        guard !quickSearchText.trimmingCharacters(in: .whitespaces).isEmpty else { return }
-                        studio.openQuickLookup(quickSearchText)
-                    }
-            }
-            .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(AppllamaTokens.Semantic.surfaceSubtle)
-            .clipShape(Capsule())
-
-            Menu("Aa \(Int(studio.lectureFontPx))") {
-                ForEach([16.0, 18.0, 20.0, 22.0], id: \.self) { px in
-                    Button("Cỡ chữ bài học \(Int(px))px") { studio.lectureFontPx = px }
+            HStack(spacing: 5) {
+                Image(systemName: "magnifyingglass").font(.caption).foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                TextField(
+                    "",
+                    text: $quickSearchText,
+                    prompt: Text("Tra nhanh...").foregroundColor(EnglishStudioIosTokens.mutedInk)
+                )
+                .font(fontScale.font(.meta))
+                .foregroundStyle(EnglishStudioIosTokens.titleInk)
+                .frame(minWidth: 118, maxWidth: 170)
+                .submitLabel(.search)
+                .onSubmit {
+                    guard !quickSearchText.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+                    studio.openQuickLookup(quickSearchText)
                 }
             }
-            .font(.caption.weight(.bold))
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(EnglishStudioIosTokens.inputFieldBg)
+            .clipShape(Capsule())
+            .overlay(Capsule().stroke(EnglishStudioIosTokens.inputFieldBorder, lineWidth: 1))
 
-            Button {
-                studio.showAiTutorSheet = true
-            } label: {
-                Label("Gia sư AI", systemImage: "sparkles").font(.caption.weight(.semibold))
+            IOSEnglishAaControlView()
+
+            Button { studio.showAiTutorSheet = true } label: {
+                Label("Gia sư AI", systemImage: "sparkles")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(EnglishStudioIosTokens.titleInk)
             }
             .buttonStyle(.bordered)
         }
@@ -159,46 +165,48 @@ struct EnglishHubView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if let entry = studio.quickLookupEntry {
                         HStack {
-                            Text(entry.term).font(.title2.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                            Text(entry.term)
+                                .font(fontScale.font(.heroWord, weight: .bold))
+                                .foregroundStyle(EnglishStudioIosTokens.titleInk)
                             if !entry.primaryCefr.isEmpty {
-                                Text(entry.primaryCefr).font(.caption.weight(.bold))
+                                Text(entry.primaryCefr).font(fontScale.font(.meta, weight: .bold))
                                     .padding(.horizontal, 8).padding(.vertical, 3)
                                     .background(EnglishStudioIosTokens.cefrBadgeBg)
                                     .foregroundStyle(EnglishStudioIosTokens.cefrBadgeInk).clipShape(Capsule())
                             }
                         }
                         HStack(spacing: 10) {
-                            Text("UK \(entry.ukIpa)").font(.subheadline)
-                            Button("🔊 UK") { AppllamaSpeechService.shared.speakUk(entry.term) }.font(.caption).buttonStyle(.bordered)
-                            Text("US \(entry.usIpa.isEmpty ? "—" : entry.usIpa)").font(.subheadline)
-                            Button("🔊 US") { AppllamaSpeechService.shared.speakUs(entry.term) }.font(.caption).buttonStyle(.bordered)
+                            Text("UK \(entry.ukIpa)").font(fontScale.font(.ipa)).foregroundStyle(EnglishStudioIosTokens.bodyInk)
+                            Button("🔊 UK") { AppllamaSpeechService.shared.speakUk(entry.term) }.font(fontScale.font(.meta)).buttonStyle(.bordered)
+                            Text("US \(entry.usIpa.isEmpty ? "—" : entry.usIpa)").font(fontScale.font(.ipa)).foregroundStyle(EnglishStudioIosTokens.bodyInk)
+                            Button("🔊 US") { AppllamaSpeechService.shared.speakUs(entry.term) }.font(fontScale.font(.meta)).buttonStyle(.bordered)
                         }
                         Divider()
                         ForEach(entry.senses.prefix(3)) { s in
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("\(s.posVi) — \(s.meaningVi)").font(.headline)
+                                Text("\(s.posVi) — \(s.meaningVi)").font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                                 if !s.exampleEn.isEmpty {
-                                    Text(s.exampleEn).font(.subheadline.italic())
-                                    Text(s.exampleVi).font(.caption).foregroundStyle(.secondary)
+                                    Text(s.exampleEn).font(fontScale.font(.body, italic: true)).foregroundStyle(EnglishStudioIosTokens.bodyInk)
+                                    Text(s.exampleVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                                 }
-                            }
-                            .appllamaSubPanel()
+                            }.appllamaSubPanel()
                         }
                         Button("Xem đầy đủ tại Từ điển ↗") {
                             studio.openFullDictionary(query: entry.term, posHint: entry.senses.first?.pos ?? "", currentDay: study.progress.currentDay, captureReturn: true)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .font(fontScale.font(.subbody, weight: .bold)).buttonStyle(.borderedProminent)
                     } else {
                         Text("Không tìm thấy từ \"\(studio.dictQuery)\" trong ngăn Tra nhanh.")
-                            .font(.headline)
+                            .font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                         Button("Mở Từ điển để xem gợi ý gần đúng ↗") {
                             studio.openFullDictionary(query: studio.dictQuery, currentDay: study.progress.currentDay, captureReturn: true)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .font(fontScale.font(.subbody, weight: .bold)).buttonStyle(.borderedProminent)
                     }
                 }
                 .padding()
             }
+            .background(AppllamaTokens.Semantic.canvas)
             .navigationTitle("Tra nhanh (Không đổi SRS)")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { studio.showQuickLookupSheet = false } } }
@@ -209,9 +217,8 @@ struct EnglishHubView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Hỏi ngữ pháp, cách phân biệt từ vựng Oxford hoặc nhờ gợi ý dàn ý IELTS Ngày \(study.progress.currentDay).")
-                    .font(.caption).foregroundStyle(.secondary)
-                TextField("Nhập câu hỏi cho Gia sư AI...", text: $aiQuestion)
-                    .textFieldStyle(.roundedBorder)
+                    .font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                TextField("Nhập câu hỏi cho Gia sư AI...", text: $aiQuestion).textFieldStyle(.roundedBorder)
                 Button(ai.isRequesting ? "Đang phân tích..." : "Gửi câu hỏi") {
                     let lessonTitle = study.activeEnglishLesson?.title ?? ""
                     ai.evaluateStudyWork(
@@ -224,11 +231,12 @@ struct EnglishHubView: View {
                 .buttonStyle(.borderedProminent).disabled(aiQuestion.isEmpty || ai.isRequesting)
                 ScrollView {
                     Text(ai.latestFeedback.isEmpty ? ai.statusNote : ai.latestFeedback)
-                        .font(.subheadline).textSelection(.enabled)
+                        .font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).textSelection(.enabled)
                 }
                 Spacer()
             }
             .padding()
+            .background(AppllamaTokens.Semantic.canvas)
             .navigationTitle("Gia sư AI")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Đóng") { studio.showAiTutorSheet = false } } }

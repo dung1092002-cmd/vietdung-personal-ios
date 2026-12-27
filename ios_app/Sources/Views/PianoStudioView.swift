@@ -9,6 +9,7 @@ struct PianoStudioView: View {
     @StateObject private var earStore = IOSEarTrainingStore.shared
     @ObservedObject private var scorePlayer = ExpressiveScorePlayer.shared
 
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
     @State private var activeTab: Int = 0 // 0=Tổng quan, 1=Thư viện, 2=Ngẫu hứng, 3=Luyện đàn, 4=Lịch sử
     @State private var readerExpanded: Bool = false
     @State private var showCourseToc: Bool = false
@@ -56,9 +57,12 @@ struct PianoStudioView: View {
         }
         .sheet(isPresented: $showCourseToc) {
             PracticeCourseTocSheet(progress: alfredProgress) { lid in selectAlfredLesson(lid); readerExpanded = true }
+                .preferredColorScheme(themeMode == "light" ? .light : (themeMode == "dark" ? .dark : nil))
         }
         .sheet(item: $shareTakeItem) { take in
-            PianoAiReviewSheet(take: take, ai: ai).presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
+            PianoAiReviewSheet(take: take, ai: ai)
+                .preferredColorScheme(themeMode == "light" ? .light : (themeMode == "dark" ? .dark : nil))
+                .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         }
         .fullScreenCover(item: $fallingCoverTarget) { t in
             FallingNotesFullScreenView(piano: piano, score: t.score, initialMeasure: t.startMeasure)

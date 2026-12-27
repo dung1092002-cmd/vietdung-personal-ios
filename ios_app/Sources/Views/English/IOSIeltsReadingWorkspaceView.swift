@@ -3,6 +3,7 @@ import SwiftUI
 /// IELTS Academic Reading Hub (34 Oxford Topics + Official IDP Full Tests & Rights Catalog).
 struct IOSIeltsReadingWorkspaceView: View {
     @ObservedObject var studio: IOSEnglishStudioCoordinator
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     let isRegular: Bool
 
     @State private var hubTab: Int = 0
@@ -37,60 +38,72 @@ struct IOSIeltsReadingWorkspaceView: View {
                             ForEach(grp.parts) { part in
                                 HStack {
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(part.displayTitle).font(.subheadline.weight(.semibold))
-                                        Text("\(part.situationVi) · \(part.wordIds.count) từ mới 100% trong bài").font(.caption).foregroundStyle(.secondary)
+                                        Text(part.displayTitle)
+                                            .font(fontScale.font(.subbody, weight: .semibold))
+                                            .foregroundStyle(EnglishStudioIosTokens.titleInk)
+                                        Text("\(part.situationVi) · \(part.wordIds.count) từ mới 100% trong bài")
+                                            .font(fontScale.font(.meta))
+                                            .foregroundStyle(EnglishStudioIosTokens.mutedInk)
                                     }
                                     Spacer()
-                                    Button("Học") { startReading(cat.makeTopicTest(partId: part.partId), exam: false) }.buttonStyle(.bordered)
-                                    Button("Thi 20p") { startReading(cat.makeTopicTest(partId: part.partId), exam: true) }.buttonStyle(.borderedProminent)
+                                    Button("Học") { startReading(cat.makeTopicTest(partId: part.partId), exam: false) }
+                                        .font(fontScale.font(.meta)).buttonStyle(.bordered)
+                                    Button("Thi 20p") { startReading(cat.makeTopicTest(partId: part.partId), exam: true) }
+                                        .font(fontScale.font(.meta, weight: .bold)).buttonStyle(.borderedProminent)
                                 }
                                 Divider()
                             }
                         }
                         .padding(.top, 6)
                     }
+                    .font(fontScale.font(.subbody, weight: .semibold))
+                    .foregroundStyle(EnglishStudioIosTokens.titleInk)
                     .appllamaCard()
                 }
             } else if hubTab == 1 {
                 ForEach(cat.officialItems) { item in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Text(item.LabelBadgeVi).font(.caption2.weight(.bold))
+                            Text(item.LabelBadgeVi).font(fontScale.font(.meta, weight: .bold))
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(EnglishStudioIosTokens.cefrBadgeBg)
                                 .foregroundStyle(EnglishStudioIosTokens.cefrBadgeInk)
                                 .clipShape(Capsule())
-                            Text(item.Publisher).font(.caption).foregroundStyle(.secondary)
+                            Text(item.Publisher).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                             Spacer()
-                            Text("\(item.totalQuestions) câu · \(item.DurationMinutes)p").font(.caption.monospacedDigit())
+                            Text("\(item.totalQuestions) câu · \(item.DurationMinutes)p")
+                                .font(fontScale.font(.meta, monospaced: true)).foregroundStyle(EnglishStudioIosTokens.bodyInk)
                         }
-                        Text(item.Title).font(.headline)
-                        Text(item.SubtitleVi).font(.caption).foregroundStyle(.secondary)
+                        Text(item.Title).font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
+                        Text(item.SubtitleVi).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                         if item.isPlayable {
                             HStack {
-                                Button("Chế độ Học") { startReading(item, exam: false) }.buttonStyle(.bordered)
-                                Button("Thi thử tính giờ") { startReading(item, exam: true) }.buttonStyle(.borderedProminent)
+                                Button("Chế độ Học") { startReading(item, exam: false) }.font(fontScale.font(.meta)).buttonStyle(.bordered)
+                                Button("Thi thử tính giờ") { startReading(item, exam: true) }.font(fontScale.font(.meta, weight: .bold)).buttonStyle(.borderedProminent)
                             }
                         } else if let url = URL(string: item.SourceUrl), !item.SourceUrl.isEmpty {
-                            Link("Mở nguồn chính thức (\(item.AccessRequirementVi)) ↗", destination: url).font(.caption.weight(.semibold))
+                            Link("Mở nguồn chính thức (\(item.AccessRequirementVi)) ↗", destination: url)
+                                .font(fontScale.font(.meta, weight: .semibold))
                         }
                     }
                     .appllamaCard()
                 }
             } else {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Lịch sử các lượt nộp Reading (\(studio.readingState.history.count) lượt — không ghi đè)").font(.headline)
+                    Text("Lịch sử các lượt nộp Reading (\(studio.readingState.history.count) lượt — không ghi đè)")
+                        .font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                     if studio.readingState.history.isEmpty {
-                        Text("Chưa có lượt nộp bài Reading nào.").font(.caption).foregroundStyle(.secondary)
+                        Text("Chưa có lượt nộp bài Reading nào.")
+                            .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                     }
                     ForEach(studio.readingState.history) { h in
                         HStack {
                             VStack(alignment: .leading) {
-                                Text(h.title).font(.subheadline.weight(.semibold))
-                                Text("\(h.mode) · \(h.submittedIso)").font(.caption2).foregroundStyle(.secondary)
+                                Text(h.title).font(fontScale.font(.subbody, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
+                                Text("\(h.mode) · \(h.submittedIso)").font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                             }
                             Spacer()
-                            Text("\(h.score)/\(h.total)").font(.headline.monospacedDigit()).foregroundStyle(AppllamaTokens.Semantic.positive)
+                            Text("\(h.score)/\(h.total)").font(fontScale.font(.cardTitle, weight: .bold, monospaced: true)).foregroundStyle(AppllamaTokens.Semantic.positive)
                         }
                         Divider()
                     }

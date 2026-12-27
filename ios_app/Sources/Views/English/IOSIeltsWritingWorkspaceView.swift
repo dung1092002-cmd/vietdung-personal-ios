@@ -5,8 +5,10 @@ struct IOSIeltsWritingWorkspaceView: View {
     @ObservedObject var studio: IOSEnglishStudioCoordinator
     @ObservedObject var study: StandaloneSeedStore
     @ObservedObject var ai: IndependentAiClient
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     let isRegular: Bool
 
+    @AppStorage("vd2.settings.themeMode") private var themeMode: String = "system"
     @State private var inlineZoom: CGFloat = 1.0
     @State private var showFullscreenVisual: Bool = false
     @State private var draftText: String = ""
@@ -31,6 +33,7 @@ struct IOSIeltsWritingWorkspaceView: View {
         .fullScreenCover(isPresented: $showFullscreenVisual) {
             if let t1 = bundle?.Task1 {
                 IOSIeltsTask1FullscreenSheet(item: t1)
+                    .preferredColorScheme(themeMode == "light" ? .light : (themeMode == "dark" ? .dark : nil))
             }
         }
     }
@@ -68,10 +71,10 @@ struct IOSIeltsWritingWorkspaceView: View {
             studio.selectIeltsMode(mode)
         } label: {
             Text(title)
-                .font(.subheadline.weight(active ? .bold : .medium))
+                .font(fontScale.font(.subbody, weight: active ? .bold : .medium))
                 .padding(.horizontal, 12).padding(.vertical, 8)
-                .background(active ? EnglishStudioIosTokens.navyPrimary : AppllamaTokens.Semantic.surfaceSubtle)
-                .foregroundStyle(active ? Color.white : Color.primary)
+                .background(active ? EnglishStudioIosTokens.primaryPillBg : AppllamaTokens.Semantic.surfaceSubtle)
+                .foregroundStyle(active ? EnglishStudioIosTokens.primaryPillInk : EnglishStudioIosTokens.titleInk)
                 .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -87,8 +90,11 @@ struct IOSIeltsWritingWorkspaceView: View {
                 }
             } label: {
                 HStack(spacing: 4) {
-                    Text("Ngày \(curDay)").font(.subheadline.weight(.semibold)).appllamaTabular()
-                    Image(systemName: "chevron.down").font(.caption2)
+                    Text("Ngày \(curDay)")
+                        .font(fontScale.font(.subbody, weight: .semibold))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
+                        .appllamaTabular()
+                    Image(systemName: "chevron.down").font(.caption2).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 7)
                 .background(AppllamaTokens.Semantic.surfaceSubtle)
@@ -105,21 +111,21 @@ struct IOSIeltsWritingWorkspaceView: View {
             studio: studio, study: study, draftText: $draftText,
             activeSlotKey: activeSlotKey, onImmediateCommit: commitCurrentDraftImmediate
         )
-        if isRegular {
+        if isRegular && fontScale.basePx <= 20 {
             HStack(alignment: .top, spacing: 16) {
-                ScrollView { leftPromptAndVisualColumn }.frame(maxWidth: .infinity)
-                ScrollView { editorPane }.frame(maxWidth: .infinity)
+                leftPromptAndVisualColumn.frame(maxWidth: .infinity)
+                editorPane.frame(maxWidth: .infinity)
             }
         } else {
             VStack(alignment: .leading, spacing: 14) {
                 if studio.ieltsMode == 0, bundle?.Task1.Visual != nil {
                     Button { showFullscreenVisual = true } label: {
                         Label("Xem hình đề bài (Mở lớn)", systemImage: "chart.bar.xaxis")
-                            .font(.subheadline.weight(.bold))
+                            .font(fontScale.font(.subbody, weight: .bold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 10)
                             .background(EnglishStudioIosTokens.goldAccent)
-                            .foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                            .foregroundStyle(EnglishStudioIosTokens.goldCtaInk)
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.plain)
@@ -138,30 +144,30 @@ struct IOSIeltsWritingWorkspaceView: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Academic Writing Task 1 · Tối thiểu 150 từ · Gợi ý 20 phút")
-                        .font(.headline.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                        .font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                     if let t1 {
                         Text("Mã đề: \(t1.PromptId)  ·  \(t1.VisualTypeLabelVi)  ·  \(t1.SourceBadgeVi)")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Text(t1.PromptEn).font(.system(size: studio.lectureFontPx - 1.5)).lineSpacing(3).textSelection(.enabled)
+                            .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                        Text(t1.PromptEn).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).lineSpacing(3).textSelection(.enabled)
                     }
                 }
                 .appllamaCard()
 
                 if check.ok, let t1, let vis = t1.Visual {
                     HStack(spacing: 8) {
-                        Button("− Thu nhỏ") { inlineZoom = max(0.75, inlineZoom - 0.2) }.buttonStyle(.bordered).font(.caption)
-                        Button("Vừa khung (\(Int((inlineZoom * 100).rounded()))%)") { inlineZoom = 1.0 }.buttonStyle(.bordered).font(.caption)
-                        Button("+ Phóng to") { inlineZoom = min(1.8, inlineZoom + 0.2) }.buttonStyle(.bordered).font(.caption)
+                        Button("− Thu nhỏ") { inlineZoom = max(0.75, inlineZoom - 0.2) }.buttonStyle(.bordered).font(fontScale.font(.meta))
+                        Button("Vừa khung (\(Int((inlineZoom * 100).rounded()))%)") { inlineZoom = 1.0 }.buttonStyle(.bordered).font(fontScale.font(.meta))
+                        Button("+ Phóng to") { inlineZoom = min(1.8, inlineZoom + 0.2) }.buttonStyle(.bordered).font(fontScale.font(.meta))
                         Spacer(minLength: 4)
                         Button("Toàn màn hình") { showFullscreenVisual = true }
-                            .font(.caption.weight(.bold)).buttonStyle(.borderedProminent)
+                            .font(fontScale.font(.meta, weight: .bold)).buttonStyle(.borderedProminent)
                     }
                     IOSIeltsTask1VisualCanvasView(spec: vis, zoomScale: inlineZoom)
                 } else {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Đề chưa đủ điều kiện hiển thị hình", systemImage: "exclamationmark.triangle.fill")
-                            .font(.subheadline.weight(.bold)).foregroundStyle(AppllamaTokens.Semantic.danger)
-                        Text(check.errorVi).font(.caption)
+                            .font(fontScale.font(.subbody, weight: .bold)).foregroundStyle(AppllamaTokens.Semantic.danger)
+                        Text(check.errorVi).font(fontScale.font(.meta))
                         HStack {
                             Button("Tải lại dữ liệu hình") { IOSIeltsWritingCatalog.shared.ensureLoaded(); loadActiveSlotIntoEditor() }.buttonStyle(.bordered)
                             Button("Chuyển đề kế tiếp") { commitCurrentDraftImmediate(); study.selectDay(min(360, curDay + 1)) }.buttonStyle(.borderedProminent)
@@ -171,9 +177,9 @@ struct IOSIeltsWritingWorkspaceView: View {
                 }
 
                 if let t1 {
-                    DisclosureGroup("Hướng dẫn triển khai & chọn ý") { Text(t1.StrategyGuideVi).font(.subheadline).padding(.top, 6) }.appllamaCard()
-                    DisclosureGroup("Tiêu chí chấm Task 1 (Task Achievement & 3 tiêu chí)") { Text(t1.RubricVi).font(.subheadline).padding(.top, 6) }.appllamaCard()
-                    DisclosureGroup("Bài mẫu tham khảo tự biên soạn (Offline)") { Text(t1.ModelAnswerEn).font(.subheadline).lineSpacing(3).padding(.top, 6).textSelection(.enabled) }.appllamaCard()
+                    DisclosureGroup("Hướng dẫn triển khai & chọn ý") { Text(t1.StrategyGuideVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.bodyInk).padding(.top, 6) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
+                    DisclosureGroup("Tiêu chí chấm Task 1 (Task Achievement & 3 tiêu chí)") { Text(t1.RubricVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.bodyInk).padding(.top, 6) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
+                    DisclosureGroup("Bài mẫu tham khảo tự biên soạn (Offline)") { Text(t1.ModelAnswerEn).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).lineSpacing(3).padding(.top, 6).textSelection(.enabled) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
                 }
             }
         } else {
@@ -181,21 +187,21 @@ struct IOSIeltsWritingWorkspaceView: View {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Academic Writing Task 2 · Tối thiểu 250 từ · Gợi ý 40 phút")
-                        .font(.headline.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                        .font(fontScale.font(.cardTitle, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                     if let t2 {
                         Text("Mã đề: \(t2.PromptId)  ·  \(t2.EssayTypeLabelVi)  ·  \(t2.SourceBadgeVi)")
-                            .font(.caption).foregroundStyle(.secondary)
-                        Text(t2.PromptEn).font(.system(size: studio.lectureFontPx - 1, weight: .semibold)).lineSpacing(3).textSelection(.enabled).appllamaSubPanel()
+                            .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
+                        Text(t2.PromptEn).font(fontScale.font(.body, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.titleInk).lineSpacing(3).textSelection(.enabled).appllamaSubPanel()
                     }
                     Text("Lưu ý: Gợi ý 4 đoạn hoặc khoảng 250–290 từ chỉ là định hướng luyện tập; bài viết trên 290 từ hoàn toàn hợp lệ, không có giới hạn từ tối đa.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
                 }
                 .appllamaCard()
 
                 if let t2 {
-                    DisclosureGroup("Hướng dẫn lập dàn ý Task 2") { Text(t2.PlanningGuideVi).font(.subheadline).padding(.top, 6) }.appllamaCard()
-                    DisclosureGroup("Tiêu chí chấm Task 2 (Task Response & 3 tiêu chí)") { Text(t2.RubricVi).font(.subheadline).padding(.top, 6) }.appllamaCard()
-                    DisclosureGroup("Bài luận mẫu tham khảo tự biên soạn (Offline)") { Text(t2.ModelAnswerEn).font(.subheadline).lineSpacing(3).padding(.top, 6).textSelection(.enabled) }.appllamaCard()
+                    DisclosureGroup("Hướng dẫn lập dàn ý Task 2") { Text(t2.PlanningGuideVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.bodyInk).padding(.top, 6) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
+                    DisclosureGroup("Tiêu chí chấm Task 2 (Task Response & 3 tiêu chí)") { Text(t2.RubricVi).font(fontScale.font(.subbody)).foregroundStyle(EnglishStudioIosTokens.bodyInk).padding(.top, 6) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
+                    DisclosureGroup("Bài luận mẫu tham khảo tự biên soạn (Offline)") { Text(t2.ModelAnswerEn).font(fontScale.font(.body)).foregroundStyle(EnglishStudioIosTokens.bodyInk).lineSpacing(3).padding(.top, 6).textSelection(.enabled) }.font(fontScale.font(.subbody, weight: .semibold)).appllamaCard()
                 }
             }
         }

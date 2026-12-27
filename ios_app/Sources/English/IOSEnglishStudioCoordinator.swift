@@ -25,14 +25,13 @@ struct IOSEnglishReturnContext: Equatable {
     let label: String
 }
 
-/// Central @MainActor coordinator for the 5-Tab English Studio, Dictionary state, Quiz40, Reading, and Writing Task 1/2 on iOS.
+/// Central @MainActor coordinator for the 5-Tab English Studio, Daily Oxford Schedule, Dictionary, Quiz40, Reading & Writing.
 @MainActor
 final class IOSEnglishStudioCoordinator: ObservableObject {
     @Published var activeTab: Int = IOSEnglishTabId.overview
     @Published var lessonSection: Int = 0 // 0=Ngữ pháp, 1=Từ & mẫu câu, 2=Nghe, 3=Nói, 4=Đọc, 5=Viết
-    @Published var vocabSubMode: Int = 1  // 0=Hôm nay (SRS), 1=Theo chủ đề (34 chủ đề)
+    @Published var vocabSubMode: Int = 0  // 0=Từ mới theo ngày (DEFAULT!), 1=Theo chủ đề, 2=Ôn đến hạn
     @Published var ieltsMode: Int = 0     // 0=Writing Task 1 (default first open!), 1=Reading, 2=Writing Task 2
-    @Published var lectureFontPx: Double = 18
 
     @Published var catalogsReady: Bool = false
     @Published var quickLookupEntry: IOSDictionaryEntry? = nil
@@ -42,15 +41,20 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
 
     // Dictionary state
     @Published var dictQuery: String = ""
-    @Published var dictFilterMode: Int = 0 // 0=Kết quả, 1=Gần đây, 2=Yêu thích, 3=Đã lưu ôn
+    @Published var dictFilterMode: Int = 0
     @Published var dictResponse: IOSDictionarySearchResponse? = nil
     @Published var dictSelectedEntry: IOSDictionaryEntry? = nil
     @Published var dictHighlightPos: String = ""
     @Published var dictState = IOSDictionaryProfileState()
 
-    // Oxford & Quiz40 & Reading & Writing states
-    @Published var oxfordState = IOSOxfordSrsState()
+    // Oxford Course V2 Schedule & SRS state
+    @Published var oxfordCourse = IOSOxfordCourseState()
+    @Published var oxfordSchedule: [IOSOxfordSessionSlot] = []
+    @Published var viewingSessionNumber: Int = 1
+    @Published var selectedTodaySliceIdx: Int = 0
     @Published var selectedTopicPartId: String = "LIF_P01"
+
+    // Quiz40, Reading & Writing states
     @Published var activeQuiz40Deck: IOSQuiz40Deck? = nil
     @Published var quiz40State = IOSQuiz40ProgressState()
     @Published var activeReadingTest: IOSReadingTestItem? = nil
@@ -58,7 +62,7 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
     @Published var writingState = IOSIeltsWritingProfileState()
     @Published var saveStatusWarning: String = ""
 
-    private let dir = IOSGzipReader.appSupportDir()
+    let dir = IOSGzipReader.appSupportDir()
     private var warmedUp = false
 
     init() {
@@ -66,11 +70,11 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
         if let remembered = writingState.rememberedIeltsMode, (0...2).contains(remembered) {
             ieltsMode = remembered
         } else {
-            ieltsMode = 0 // First open defaults to Writing Task 1 so chart is immediately visible!
+            ieltsMode = 0
         }
     }
 
-    func warmUpIfNeeded(legacyEssays: [Int: String]) {
+    func warmUpIfNeeded(currentLessonDay: Int, legacyEssays: [Int: String]) {
         guard !warmedUp else { return }
         warmedUp = true
         Task.detached(priority: .userInitiated) {
@@ -79,7 +83,10 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
             IOSIeltsWritingCatalog.shared.ensureLoaded()
             IOSIeltsReadingCatalog.shared.ensureLoaded()
             await MainActor.run {
-                self.migrateLegacyEssaysIfNeeded(legacyEssays)
+                self.migrateLegacyStatesIfNeeded(currentLessonDay: currentLessonDay, legacyEssays: legacyEssays)
+                if self.oxfordCourse.isActivated {
+                    self.rebuildOxfordSchedule()
+                }
                 if self.dictResponse == nil {
                     self.runDictionarySearch("", recordRecent: false)
                 }
@@ -103,22 +110,10 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
 
     func openFullDictionary(query: String, posHint: String = "", currentDay: Int, captureReturn: Bool) {
         if captureReturn && activeTab != IOSEnglishTabId.dictionary {
-            let lbl: String
-            if activeTab == IOSEnglishTabId.ielts && ieltsMode == 0 {
-                lbl = "Quay lại bản nháp Task 1 (Ngày \(currentDay))"
-            } else if activeTab == IOSEnglishTabId.ielts && ieltsMode == 2 {
-                lbl = "Quay lại bản nháp Task 2 (Ngày \(currentDay))"
-            } else if activeTab == IOSEnglishTabId.ielts {
-                lbl = "Quay lại bài Đọc IELTS"
-            } else if activeTab == IOSEnglishTabId.lesson {
-                lbl = "Quay lại Bài học Ngày \(currentDay)"
-            } else {
-                lbl = "Quay lại vị trí vừa học"
-            }
-            returnContext = IOSEnglishReturnContext(
-                tabId: activeTab, dayNumber: currentDay,
-                lessonSection: lessonSection, ieltsMode: ieltsMode, label: lbl
-            )
+            let lbl = activeTab == IOSEnglishTabId.ielts
+                ? (ieltsMode == 0 ? "Quay lại bản nháp Task 1 (Ngày \(currentDay))" : (ieltsMode == 2 ? "Quay lại bản nháp Task 2 (Ngày \(currentDay))" : "Quay lại bài Đọc IELTS"))
+                : (activeTab == IOSEnglishTabId.lesson ? "Quay lại Bài học Ngày \(currentDay)" : "Quay lại vị trí vừa học")
+            returnContext = IOSEnglishReturnContext(tabId: activeTab, dayNumber: currentDay, lessonSection: lessonSection, ieltsMode: ieltsMode, label: lbl)
         }
         showQuickLookupSheet = false
         dictHighlightPos = posHint
@@ -141,7 +136,7 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
         dictQuery = trimmed
         let resp = IOSOfflineDictionaryEngine.shared.search(trimmed)
         dictResponse = resp
-        dictSelectedEntry = resp.primaryHit // Nil on miss -> immediately clears stale meaning!
+        dictSelectedEntry = resp.primaryHit
         if recordRecent, let hit = resp.primaryHit, !trimmed.isEmpty {
             dictState.recentQueries.removeAll { $0.caseInsensitiveCompare(hit.term) == .orderedSame }
             dictState.recentQueries.insert(hit.term, at: 0)
@@ -153,9 +148,7 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
     func toggleDictFavorite(_ term: String) {
         if let idx = dictState.favoriteTerms.firstIndex(where: { $0.caseInsensitiveCompare(term) == .orderedSame }) {
             dictState.favoriteTerms.remove(at: idx)
-        } else {
-            dictState.favoriteTerms.insert(term, at: 0)
-        }
+        } else { dictState.favoriteTerms.insert(term, at: 0) }
         saveDictionaryState()
     }
 
@@ -164,71 +157,38 @@ final class IOSEnglishStudioCoordinator: ObservableObject {
         if let idx = dictState.savedSenseCards.firstIndex(where: { $0.cardKey == key }) {
             dictState.savedSenseCards.remove(at: idx)
         } else {
-            dictState.savedSenseCards.insert(IOSSavedSenseCard(
-                cardKey: key, term: entry.term, pos: sense.pos, posVi: sense.posVi,
-                cefr: sense.cefr.isEmpty ? entry.primaryCefr : sense.cefr,
-                ukIpa: entry.ukIpa, usIpa: entry.usIpa, senseNumber: sense.senseNumber,
-                meaningVi: sense.meaningVi, exampleEn: sense.exampleEn, exampleVi: sense.exampleVi
-            ), at: 0)
+            dictState.savedSenseCards.insert(IOSSavedSenseCard(cardKey: key, term: entry.term, pos: sense.pos, posVi: sense.posVi, cefr: sense.cefr.isEmpty ? entry.primaryCefr : sense.cefr, ukIpa: entry.ukIpa, usIpa: entry.usIpa, senseNumber: sense.senseNumber, meaningVi: sense.meaningVi, exampleEn: sense.exampleEn, exampleVi: sense.exampleVi), at: 0)
         }
         saveDictionaryState()
     }
 
-    private func migrateLegacyEssaysIfNeeded(_ legacyEssays: [Int: String]) {
-        guard !writingState.legacyMigrated else { return }
-        writingState.legacyMigrated = true
-        for (day, txt) in legacyEssays {
-            let clean = txt.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !clean.isEmpty else { continue }
-            let cls = IOSIeltsWritingCatalog.classifyLegacyDraft(clean)
-            if cls == 1 || cls == 2, let b = IOSIeltsWritingCatalog.shared.bundle(forDay: day) {
-                let pid = cls == 1 ? b.Task1.PromptId : b.Task2.PromptId
-                let sk = IOSIeltsWritingCatalog.makeSlotKey(lessonId: b.LessonId, taskNumber: cls, promptId: pid)
-                if writingState.slots[sk] == nil {
-                    writingState.slots[sk] = IOSIeltsWritingSlotRecord(
-                        slotKey: sk, lessonId: b.LessonId, dayNumber: day, taskNumber: cls,
-                        promptId: pid, draftText: clean, wordCount: IOSIeltsWritingCatalog.countWords(clean)
-                    )
-                }
-            } else {
-                writingState.unclassifiedLegacyDrafts[day] = clean
-            }
-        }
-        saveWritingState()
-    }
-
     private func loadAllStates() {
         dictState = loadJSON("dictionary-state.v1.json") ?? IOSDictionaryProfileState()
-        oxfordState = loadJSON("oxford-srs.v1.json") ?? IOSOxfordSrsState()
+        if let v2: IOSOxfordCourseState = loadJSON("oxford-course.v2.json") {
+            oxfordCourse = v2
+            viewingSessionNumber = max(1, v2.activeSessionNumber)
+        }
         quiz40State = loadJSON("quiz40-progress.v1.json") ?? IOSQuiz40ProgressState()
         readingState = loadJSON("ielts-reading-progress.v1.json") ?? IOSReadingProgressState()
         writingState = loadJSON("ielts-writing-progress.v1.json") ?? IOSIeltsWritingProfileState()
     }
 
     func saveDictionaryState() { _ = saveJSON(dictState, "dictionary-state.v1.json") }
-    func saveOxfordState() { _ = saveJSON(oxfordState, "oxford-srs.v1.json") }
+    func saveOxfordCourse() { _ = saveJSON(oxfordCourse, "oxford-course.v2.json") }
     func saveQuiz40State() { _ = saveJSON(quiz40State, "quiz40-progress.v1.json") }
     func saveReadingState() { _ = saveJSON(readingState, "ielts-reading-progress.v1.json") }
     func saveWritingState() {
-        if saveJSON(writingState, "ielts-writing-progress.v1.json") {
-            saveStatusWarning = ""
-        } else {
-            saveStatusWarning = "Không lưu được xuống bộ nhớ máy — nội dung nháp vẫn được giữ trên màn hình."
-        }
+        saveStatusWarning = saveJSON(writingState, "ielts-writing-progress.v1.json") ? "" : "Không lưu được xuống bộ nhớ máy — nội dung nháp vẫn được giữ trên màn hình."
     }
 
-    private func loadJSON<T: Decodable>(_ file: String) -> T? {
+    func loadJSON<T: Decodable>(_ file: String) -> T? {
         guard let d = try? Data(contentsOf: dir.appendingPathComponent(file)) else { return nil }
         return try? JSONDecoder().decode(T.self, from: d)
     }
 
-    private func saveJSON<T: Encodable>(_ val: T, _ file: String) -> Bool {
+    func saveJSON<T: Encodable>(_ val: T, _ file: String) -> Bool {
         guard let d = try? JSONEncoder().encode(val) else { return false }
-        do {
-            try d.write(to: dir.appendingPathComponent(file), options: .atomic)
-            return true
-        } catch {
-            return false
-        }
+        do { try d.write(to: dir.appendingPathComponent(file), options: .atomic); return true }
+        catch { return false }
     }
 }

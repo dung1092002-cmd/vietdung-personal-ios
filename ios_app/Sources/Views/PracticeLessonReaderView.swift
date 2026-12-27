@@ -75,12 +75,12 @@ struct PracticeLessonReaderView: View {
             }
         } label: {
             HStack {
-                Text("Mục lục: \(cur.num) — \(cur.title)").font(PracticeQuietTokens.font(size: 14, weight: .medium)).foregroundStyle(PracticeQuietTokens.navy)
+                Text("Mục lục: \(cur.num) — \(cur.title)").font(PracticeQuietTokens.font(size: 14, weight: .medium)).foregroundStyle(PracticeQuietTokens.headingInk)
                 Spacer()
-                Image(systemName: "chevron.down").font(.caption)
+                Image(systemName: "chevron.down").font(.caption).foregroundStyle(PracticeQuietTokens.headingInk)
             }
             .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(PracticeQuietTokens.creamBg)
+            .background(PracticeQuietTokens.subtleBg)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
             .padding(.horizontal, 14).padding(.vertical, 8)
@@ -117,13 +117,13 @@ struct PracticeLessonReaderView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 if !tocRailCollapsed {
-                    Text("Mục lục").font(PracticeQuietTokens.font(size: 15, weight: .semibold)).foregroundStyle(PracticeQuietTokens.navy)
+                    Text("Mục lục").font(PracticeQuietTokens.font(size: 15, weight: .semibold)).foregroundStyle(PracticeQuietTokens.headingInk)
                 }
                 Spacer()
                 Button { withAnimation(.easeInOut(duration: 0.16)) { tocRailCollapsed.toggle() } } label: {
                     Image(systemName: tocRailCollapsed ? "chevron.right" : "chevron.left")
-                        .font(.caption.weight(.bold)).foregroundStyle(PracticeQuietTokens.navy)
-                        .frame(width: 28, height: 28).background(PracticeQuietTokens.creamBg).clipShape(Circle())
+                        .font(.caption.weight(.bold)).foregroundStyle(PracticeQuietTokens.headingInk)
+                        .frame(width: 28, height: 28).background(PracticeQuietTokens.subtleBg).clipShape(Circle())
                 }.buttonStyle(.plain)
             }.padding(.bottom, 4)
 
@@ -136,20 +136,21 @@ struct PracticeLessonReaderView: View {
                     if tocRailCollapsed {
                         Text("\(idx + 1)")
                             .font(PracticeQuietTokens.font(size: 13.5, weight: active ? .bold : .semibold))
-                            .foregroundStyle(PracticeQuietTokens.navy).frame(width: 36, height: 36)
-                            .background(active ? PracticeQuietTokens.goldSoft : PracticeQuietTokens.creamBg).clipShape(Circle())
+                            .foregroundStyle(active ? PracticeQuietTokens.goldSoftInk : PracticeQuietTokens.headingInk).frame(width: 36, height: 36)
+                            .background(active ? PracticeQuietTokens.goldSoft : PracticeQuietTokens.subtleBg).clipShape(Circle())
                             .overlay(Circle().stroke(active ? PracticeQuietTokens.gold : PracticeQuietTokens.cardBorder, lineWidth: 1))
                     } else {
                         HStack(alignment: .top, spacing: 10) {
                             Text(s.num).font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
                                 .foregroundStyle(active ? PracticeQuietTokens.goldBronze : PracticeQuietTokens.mutedInk).frame(width: 24, alignment: .leading)
                             Text(s.title).font(PracticeQuietTokens.font(size: 14, weight: active ? .semibold : .medium))
-                                .foregroundStyle(PracticeQuietTokens.navy).multilineTextAlignment(.leading)
+                                .foregroundStyle(active ? PracticeQuietTokens.goldSoftInk : PracticeQuietTokens.headingInk).multilineTextAlignment(.leading)
                             Spacer(minLength: 0)
                         }
                         .padding(.horizontal, 12).padding(.vertical, 10)
                         .background(active ? PracticeQuietTokens.goldSoft : Color.clear)
                         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(active ? PracticeQuietTokens.rememberBorder : Color.clear, lineWidth: 1))
                     }
                 }.buttonStyle(.plain)
             }
@@ -224,7 +225,7 @@ struct PracticeLessonReaderView: View {
             }
             .font(PracticeQuietTokens.font(size: 13.5, weight: .medium))
             .padding(.horizontal, 14).padding(.vertical, 8)
-            .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.navy)
+            .background(PracticeQuietTokens.cardBg).foregroundStyle(PracticeQuietTokens.headingInk)
             .clipShape(Capsule(style: .continuous))
             .overlay(Capsule(style: .continuous).stroke(PracticeQuietTokens.cardBorder, lineWidth: 1))
         }.buttonStyle(.plain)
@@ -235,9 +236,10 @@ struct PracticeLessonReaderView: View {
             Text(isDone ? "✓  Đã hoàn thành" : "✓  Đánh dấu hoàn thành")
                 .font(PracticeQuietTokens.font(size: 13.5, weight: .semibold))
                 .padding(.horizontal, 16).padding(.vertical, 8)
-                .background(isDone ? PracticeQuietTokens.navy : PracticeQuietTokens.gold)
-                .foregroundStyle(isDone ? Color.white : PracticeQuietTokens.navy)
+                .background(isDone ? PracticeQuietTokens.okBg : PracticeQuietTokens.gold)
+                .foregroundStyle(isDone ? PracticeQuietTokens.okInk : PracticeQuietTokens.darkInkOnGold)
                 .clipShape(Capsule(style: .continuous))
+                .overlay(Capsule(style: .continuous).stroke(isDone ? PracticeQuietTokens.okBorder : Color.clear, lineWidth: 1))
         }.buttonStyle(.plain)
     }
 }

@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Interactive 40-question 4-stage player shell (1-10 Flip, 11-20 Match Pairs, 21-30 Cloze, 31-40 Application).
+/// Interactive 40-question 4-stage player shell (1-10 Flip, 11-20 Match Pairs, 21-30 Cloze, 31-40 Application) with Aa control.
 struct IOSQuiz40InteractiveView: View {
     let deck: IOSQuiz40Deck
     @ObservedObject var studio: IOSEnglishStudioCoordinator
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
     @Environment(\.dismiss) private var dismiss
 
     @State private var isTestMode: Bool = false
@@ -45,14 +46,21 @@ struct IOSQuiz40InteractiveView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Đóng") { dismiss() }
                 }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    IOSEnglishAaControlView()
+                }
             }
         }
     }
 
     private var overviewCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(deck.Title).font(.title3.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
-            Text(deck.Subtitle).font(.subheadline).foregroundStyle(.secondary)
+            Text(deck.Title)
+                .font(fontScale.font(.sectionTitle, weight: .bold))
+                .foregroundStyle(EnglishStudioIosTokens.titleInk)
+            Text(deck.Subtitle)
+                .font(fontScale.font(.subbody))
+                .foregroundStyle(EnglishStudioIosTokens.mutedInk)
 
             Picker("Chế độ làm bài", selection: $isTestMode) {
                 Text("Luyện tập (giải thích ngay)").tag(false)
@@ -68,30 +76,38 @@ struct IOSQuiz40InteractiveView: View {
             }
             .appllamaSubPanel()
 
-            HStack {
-                Button("Bắt đầu / Tiếp tục (\(answeredCount)/40 câu)") {
-                    stepIndex = min(max(0, attempt.currentStep), max(0, orderedSteps.count - 1))
-                    cardFlipped = false
-                    showOverview = false
-                }
-                .buttonStyle(.borderedProminent)
-
-                Button("Làm mới từ đầu") {
-                    studio.quiz40State.attempts[attemptKey] = IOSQuiz40AttemptRecord(deckId: deck.DeckId, isTestMode: isTestMode)
-                    studio.saveQuiz40State()
-                    stepIndex = 0; cardFlipped = false; showOverview = false
-                }
-                .buttonStyle(.bordered)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) { startQuizButtons }
+                VStack(alignment: .leading, spacing: 8) { startQuizButtons }
             }
         }
         .appllamaCard()
     }
 
+    @ViewBuilder
+    private var startQuizButtons: some View {
+        Button("Bắt đầu / Tiếp tục (\(answeredCount)/40 câu)") {
+            stepIndex = min(max(0, attempt.currentStep), max(0, orderedSteps.count - 1))
+            cardFlipped = false
+            showOverview = false
+        }
+        .font(fontScale.font(.subbody, weight: .bold))
+        .buttonStyle(.borderedProminent)
+
+        Button("Làm mới từ đầu") {
+            studio.quiz40State.attempts[attemptKey] = IOSQuiz40AttemptRecord(deckId: deck.DeckId, isTestMode: isTestMode)
+            studio.saveQuiz40State()
+            stepIndex = 0; cardFlipped = false; showOverview = false
+        }
+        .font(fontScale.font(.subbody))
+        .buttonStyle(.bordered)
+    }
+
     private func stageRow(_ title: String, _ desc: String) -> some View {
-        HStack {
-            Text(title).font(.caption.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+        HStack(alignment: .top) {
+            Text(title).font(fontScale.font(.meta, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
             Spacer()
-            Text(desc).font(.caption).foregroundStyle(.secondary)
+            Text(desc).font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk).multilineTextAlignment(.trailing)
         }
     }
 
@@ -101,11 +117,13 @@ struct IOSQuiz40InteractiveView: View {
         let idx = min(max(0, stepIndex), max(0, steps.count - 1))
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Button("4 Chặng") { showOverview = true }.font(.caption).buttonStyle(.bordered)
+                Button("4 Chặng") { showOverview = true }.font(fontScale.font(.meta)).buttonStyle(.bordered)
                 Spacer()
-                Text("Bước \(idx + 1)/\(steps.count)  ·  Đã trả lời \(answeredCount)/40").font(.caption.monospacedDigit().weight(.semibold))
+                Text("Bước \(idx + 1)/\(steps.count)  ·  Đã trả lời \(answeredCount)/40")
+                    .font(fontScale.font(.meta, weight: .semibold, monospaced: true))
+                    .foregroundStyle(EnglishStudioIosTokens.bodyInk)
                 Spacer()
-                Button("Nộp 40 câu") { submitAttempt() }.font(.caption.weight(.bold)).buttonStyle(.borderedProminent)
+                Button("Nộp 40 câu") { submitAttempt() }.font(fontScale.font(.meta, weight: .bold)).buttonStyle(.borderedProminent)
             }
 
             IOSQuiz40QuestionCardsView(
@@ -114,12 +132,12 @@ struct IOSQuiz40InteractiveView: View {
             )
 
             HStack {
-                Button("← Trước") { moveStep(idx - 1) }.buttonStyle(.bordered).disabled(idx <= 0)
+                Button("← Trước") { moveStep(idx - 1) }.font(fontScale.font(.subbody)).buttonStyle(.bordered).disabled(idx <= 0)
                 Spacer()
                 if idx < steps.count - 1 {
-                    Button("Tiếp theo →") { moveStep(idx + 1) }.buttonStyle(.borderedProminent)
+                    Button("Tiếp theo →") { moveStep(idx + 1) }.font(fontScale.font(.subbody, weight: .bold)).buttonStyle(.borderedProminent)
                 } else {
-                    Button("Hoàn tất & Chấm điểm 40 câu") { submitAttempt() }.buttonStyle(.borderedProminent)
+                    Button("Hoàn tất & Chấm điểm 40 câu") { submitAttempt() }.font(fontScale.font(.subbody, weight: .bold)).buttonStyle(.borderedProminent)
                 }
             }
         }
@@ -129,12 +147,14 @@ struct IOSQuiz40InteractiveView: View {
         let score = computeTotalScore()
         return VStack(alignment: .leading, spacing: 12) {
             Text("Kết quả: \(score) / 40 câu đúng (\(Int((Double(score) / 40.0 * 100).rounded()))%)")
-                .font(.title2.weight(.bold)).foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                .font(fontScale.font(.heroWord, weight: .bold))
+                .foregroundStyle(EnglishStudioIosTokens.titleInk)
             Button("Làm lại bộ 40 câu này") {
                 studio.quiz40State.attempts[attemptKey] = IOSQuiz40AttemptRecord(deckId: deck.DeckId, isTestMode: isTestMode)
                 studio.saveQuiz40State()
                 stepIndex = 0
             }
+            .font(fontScale.font(.subbody, weight: .bold))
             .buttonStyle(.borderedProminent)
         }
         .appllamaCard()

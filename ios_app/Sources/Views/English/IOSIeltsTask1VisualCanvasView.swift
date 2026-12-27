@@ -1,19 +1,20 @@
 import SwiftUI
 
-/// Native SwiftUI vector renderer for IELTS Academic Writing Task 1 visuals (GroupedBar, LineGraph, PiePair, DataTable, MixedChart, delegating Map & Process).
+/// Native SwiftUI vector renderer for IELTS Academic Writing Task 1 visuals (adaptive Light & Dark axes, labels & series).
 struct IOSIeltsTask1VisualCanvasView: View {
     let spec: IOSTask1VisualSpec
     var zoomScale: CGFloat = 1.0
+    @ObservedObject private var fontScale = IOSEnglishFontScaleStore.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(spec.ChartTitle)
-                .font(.headline.weight(.bold))
-                .foregroundStyle(EnglishStudioIosTokens.navyPrimary)
+                .font(fontScale.font(.cardTitle, weight: .bold))
+                .foregroundStyle(EnglishStudioIosTokens.titleInk)
             if !spec.SubtitleUnit.isEmpty {
                 Text(spec.SubtitleUnit)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .font(fontScale.font(.meta))
+                    .foregroundStyle(EnglishStudioIosTokens.mutedInk)
             }
 
             ScrollView(.horizontal, showsIndicators: zoomScale > 1.05) {
@@ -28,8 +29,8 @@ struct IOSIeltsTask1VisualCanvasView: View {
 
             if !spec.SourceCaptionVi.isEmpty {
                 Text(spec.SourceCaptionVi)
-                    .font(.caption2.italic())
-                    .foregroundStyle(.secondary)
+                    .font(fontScale.font(.meta, italic: true))
+                    .foregroundStyle(EnglishStudioIosTokens.mutedInk)
             }
         }
         .appllamaCard()
@@ -65,13 +66,16 @@ struct IOSIeltsTask1VisualCanvasView: View {
     }
 
     private func legendRow(_ names: [String]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], alignment: .leading, spacing: 6) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 125), spacing: 8)], alignment: .leading, spacing: 6) {
             ForEach(Array(names.enumerated()), id: \.offset) { idx, name in
                 HStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 3)
                         .fill(EnglishStudioIosTokens.seriesColor(idx))
                         .frame(width: 12, height: 12)
-                    Text(name).font(.caption.weight(.semibold)).lineLimit(1)
+                    Text(name)
+                        .font(fontScale.font(.meta, weight: .semibold))
+                        .foregroundStyle(EnglishStudioIosTokens.titleInk)
+                        .lineLimit(1)
                 }
             }
         }
@@ -84,6 +88,8 @@ struct IOSIeltsTask1VisualCanvasView: View {
         var ticks: [Double] = []
         var cur = yMin
         while cur <= yMax + 0.001 { ticks.append(cur); cur += step }
+        let axisCol = EnglishStudioIosTokens.chartAxisInk
+        let valCol = EnglishStudioIosTokens.titleInk
 
         return VStack(alignment: .leading, spacing: 8) {
             legendRow(spec.Series.map(\.Name))
@@ -98,13 +104,13 @@ struct IOSIeltsTask1VisualCanvasView: View {
                     var p = Path()
                     p.move(to: CGPoint(x: L, y: py))
                     p.addLine(to: CGPoint(x: size.width - R, y: py))
-                    ctx.stroke(p, with: .color(Color.secondary.opacity(abs(tv - yMin) < 0.001 ? 0.55 : 0.18)), lineWidth: abs(tv - yMin) < 0.001 ? 1.3 : 0.8)
-                    ctx.draw(Text(Self.fmt(tv)).font(.caption2).foregroundColor(.secondary), at: CGPoint(x: L - 8, y: py), anchor: .trailing)
+                    ctx.stroke(p, with: .color(axisCol.opacity(abs(tv - yMin) < 0.001 ? 0.65 : 0.24)), lineWidth: abs(tv - yMin) < 0.001 ? 1.3 : 0.8)
+                    ctx.draw(Text(Self.fmt(tv)).font(.caption2).foregroundColor(axisCol), at: CGPoint(x: L - 8, y: py), anchor: .trailing)
                 }
                 var yAxis = Path()
                 yAxis.move(to: CGPoint(x: L, y: T))
                 yAxis.addLine(to: CGPoint(x: L, y: T + plotH))
-                ctx.stroke(yAxis, with: .color(Color.secondary.opacity(0.55)), lineWidth: 1.2)
+                ctx.stroke(yAxis, with: .color(axisCol.opacity(0.65)), lineWidth: 1.2)
 
                 let catCount = max(1, spec.Categories.count)
                 let serCount = max(1, spec.Series.count)
@@ -122,9 +128,9 @@ struct IOSIeltsTask1VisualCanvasView: View {
                             let by = T + plotH - bh
                             let rect = CGRect(x: bx, y: by, width: max(6, barW), height: bh)
                             ctx.fill(Path(roundedRect: rect, cornerRadius: 2.5), with: .color(EnglishStudioIosTokens.seriesColor(s)))
-                            ctx.draw(Text(Self.fmt(val)).font(.system(size: 10, weight: .bold)), at: CGPoint(x: rect.midX, y: by - 8), anchor: .center)
+                            ctx.draw(Text(Self.fmt(val)).font(.system(size: 10, weight: .bold)).foregroundColor(valCol), at: CGPoint(x: rect.midX, y: by - 8), anchor: .center)
                         }
-                        ctx.draw(Text(spec.Categories[c]).font(.caption2.weight(.medium)), at: CGPoint(x: L + CGFloat(c) * slotW + slotW / 2, y: T + plotH + 14), anchor: .center)
+                        ctx.draw(Text(spec.Categories[c]).font(.caption2.weight(.medium)).foregroundColor(axisCol), at: CGPoint(x: L + CGFloat(c) * slotW + slotW / 2, y: T + plotH + 14), anchor: .center)
                     }
                 } else {
                     let insetX: CGFloat = 22
@@ -150,14 +156,14 @@ struct IOSIeltsTask1VisualCanvasView: View {
                     }
                     for c in 0..<catCount {
                         let px = L + (catCount == 1 ? plotW / 2 : insetX + CGFloat(c) * (span / CGFloat(catCount - 1)))
-                        ctx.draw(Text(spec.Categories[c]).font(.caption2.weight(.medium)), at: CGPoint(x: px, y: T + plotH + 14), anchor: .center)
+                        ctx.draw(Text(spec.Categories[c]).font(.caption2.weight(.medium)).foregroundColor(axisCol), at: CGPoint(x: px, y: T + plotH + 14), anchor: .center)
                     }
                 }
             }
             .frame(minWidth: 320, idealWidth: 500, minHeight: 245, maxHeight: 270)
             if !spec.XAxisLabel.isEmpty || !spec.YAxisLabel.isEmpty {
                 Text("Trục tung: \(spec.YAxisLabel)   •   Trục hoành: \(spec.XAxisLabel)")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.mutedInk)
             }
         }
     }
@@ -169,7 +175,7 @@ struct IOSIeltsTask1VisualCanvasView: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 185), spacing: 14)], spacing: 14) {
                 ForEach(Array(pies.enumerated()), id: \.offset) { _, pie in
                     VStack(spacing: 6) {
-                        Text(pie.Subtitle).font(.subheadline.weight(.bold))
+                        Text(pie.Subtitle).font(fontScale.font(.subbody, weight: .bold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
                         Canvas { ctx, size in
                             let center = CGPoint(x: size.width / 2, y: size.height / 2)
                             let radius = min(size.width, size.height) * 0.44
@@ -182,20 +188,15 @@ struct IOSIeltsTask1VisualCanvasView: View {
                                 wedge.addArc(center: center, radius: radius, startAngle: .degrees(startDeg), endAngle: .degrees(startDeg + sweep), clockwise: false)
                                 wedge.closeSubpath()
                                 ctx.fill(wedge, with: .color(EnglishStudioIosTokens.seriesColor(i)))
-                                ctx.stroke(wedge, with: .color(.white), lineWidth: 1.4)
-                                if sweep >= 20 {
-                                    let midRad = (startDeg + sweep / 2) * .pi / 180
-                                    let lx = center.x + CGFloat(cos(midRad)) * radius * 0.62
-                                    let ly = center.y + CGFloat(sin(midRad)) * radius * 0.62
-                                    ctx.draw(Text("\(Self.fmt(pie.SlicePercentages[i]))%").font(.system(size: 10, weight: .bold)).foregroundColor(.white), at: CGPoint(x: lx, y: ly))
-                                }
+                                ctx.stroke(wedge, with: .color(AppllamaTokens.Semantic.surfaceElevated), lineWidth: 1.4)
                                 startDeg += sweep
                             }
                         }
                         .frame(width: 146, height: 146)
                         VStack(spacing: 2) {
                             ForEach(0..<min(pie.SliceLabels.count, pie.SlicePercentages.count), id: \.self) { i in
-                                Text("\(pie.SliceLabels[i]): \(Self.fmt(pie.SlicePercentages[i]))%").font(.caption2)
+                                Text("\(pie.SliceLabels[i]): \(Self.fmt(pie.SlicePercentages[i]))%")
+                                    .font(fontScale.font(.meta)).foregroundStyle(EnglishStudioIosTokens.bodyInk)
                             }
                         }
                     }
@@ -207,22 +208,25 @@ struct IOSIeltsTask1VisualCanvasView: View {
     private func dataTableView(_ table: IOSTask1TableSpec) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             if !table.Title.isEmpty {
-                Text("\(table.Title) \(table.UnitNote.isEmpty ? "" : "(\(table.UnitNote))")").font(.caption.weight(.semibold))
+                Text("\(table.Title) \(table.UnitNote.isEmpty ? "" : "(\(table.UnitNote))")")
+                    .font(fontScale.font(.meta, weight: .semibold)).foregroundStyle(EnglishStudioIosTokens.titleInk)
             }
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     ForEach(Array(table.Columns.enumerated()), id: \.offset) { cIdx, col in
-                        Text(col).font(.caption.weight(.bold)).foregroundStyle(.white)
+                        Text(col).font(fontScale.font(.meta, weight: .bold)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, alignment: cIdx == 0 ? .leading : .trailing)
                             .padding(.horizontal, 8).padding(.vertical, 7)
                     }
                 }
-                .background(EnglishStudioIosTokens.navyPrimary)
+                .background(EnglishStudioIosTokens.tableHeaderBg)
 
                 ForEach(Array(table.Rows.enumerated()), id: \.offset) { rIdx, row in
                     HStack(spacing: 0) {
                         ForEach(Array(row.enumerated()), id: \.offset) { cIdx, cell in
-                            Text(cell).font(cIdx == 0 ? .caption.weight(.semibold) : .caption.monospacedDigit())
+                            Text(cell)
+                                .font(fontScale.font(.meta, weight: cIdx == 0 ? .semibold : .regular, monospaced: cIdx > 0))
+                                .foregroundStyle(EnglishStudioIosTokens.titleInk)
                                 .frame(maxWidth: .infinity, alignment: cIdx == 0 ? .leading : .trailing)
                                 .padding(.horizontal, 8).padding(.vertical, 6)
                         }

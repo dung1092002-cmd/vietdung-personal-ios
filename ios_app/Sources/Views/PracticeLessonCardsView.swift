@@ -43,7 +43,7 @@ struct PracticeLessonCardsView: View {
                     .frame(width: 24, height: 24)
                     .background(PracticeQuietTokens.goldBadge)
                     .clipShape(Circle())
-                (Text("Mục tiêu").font(PracticeQuietTokens.font(size: 15, weight: .semibold)).foregroundColor(PracticeQuietTokens.navy)
+                (Text("Mục tiêu").font(PracticeQuietTokens.font(size: 15, weight: .semibold)).foregroundColor(PracticeQuietTokens.goldSoftInk)
                  + Text("  ·  \(lesson.goalVi)").font(PracticeQuietTokens.font(size: 15)).foregroundColor(PracticeQuietTokens.bodyInk))
                     .lineSpacing(4)
             }
@@ -51,6 +51,7 @@ struct PracticeLessonCardsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(PracticeQuietTokens.goldSoft)
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(PracticeQuietTokens.rememberBorder, lineWidth: 1))
         }
     }
 
@@ -216,7 +217,7 @@ struct PracticeLessonCardsView: View {
     }
 
     private func blockHeading(_ t: String) -> some View {
-        Text(t).font(PracticeQuietTokens.font(size: 19, weight: .semibold)).foregroundStyle(PracticeQuietTokens.navy)
+        Text(t).font(PracticeQuietTokens.font(size: 19, weight: .semibold)).foregroundStyle(PracticeQuietTokens.headingInk)
     }
 
     private func blockBody(_ t: String) -> some View {
@@ -227,12 +228,12 @@ struct PracticeLessonCardsView: View {
         HStack(alignment: .center, spacing: 12) {
             HStack(spacing: 6) {
                 Image(systemName: "lightbulb").foregroundStyle(PracticeQuietTokens.goldBronze)
-                Text("Ghi nhớ").font(PracticeQuietTokens.font(size: 14.5, weight: .semibold)).foregroundStyle(PracticeQuietTokens.navy)
+                Text("Ghi nhớ").font(PracticeQuietTokens.font(size: 14.5, weight: .semibold)).foregroundStyle(PracticeQuietTokens.goldSoftInk)
             }
             Rectangle().fill(PracticeQuietTokens.rememberBorder).frame(width: 1, height: 22)
             Text(text)
                 .font(PracticeQuietTokens.font(size: 14.5))
-                .foregroundStyle(PracticeQuietTokens.navy)
+                .foregroundStyle(PracticeQuietTokens.goldSoftInk)
                 .lineSpacing(4)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
