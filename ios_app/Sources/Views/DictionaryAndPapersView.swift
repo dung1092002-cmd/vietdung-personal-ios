@@ -1,12 +1,13 @@
 import SwiftUI
 
+/// Sidebar Dictionary & 39 Bilingual Scientific Papers Hub (shares unified offline Dictionary engine).
 struct DictionaryAndPapersView: View {
     @ObservedObject var study: StandaloneSeedStore
 
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var tabMode: Int = 0 // 0: Cambridge Dictionary, 1: 39 Scientific Papers
-    @State private var searchText: String = ""
-    @State private var selectedWord: SeedVocabWord?
+    @StateObject private var studio = IOSEnglishStudioCoordinator()
+    @State private var tabMode: Int = 0 // 0: Full Offline Dictionary, 1: 39 Scientific Papers
+    @State private var paperQuery: String = ""
     @State private var selectedPaperIndex: Int = 0
     @State private var showPaperTranslation: Bool = true
 
@@ -15,124 +16,48 @@ struct DictionaryAndPapersView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
                 Picker("Chuyên mục", selection: $tabMode) {
-                    Text("Từ điển Anh – Việt (\(study.allDictionaryWords.count))").tag(0)
+                    Text("Từ điển Anh – Việt & Việt – Anh").tag(0)
                     Text("Bài báo khoa học (\(study.papers.count))").tag(1)
                 }
                 .pickerStyle(.segmented)
                 .onChange(of: tabMode) { _ in AppllamaHaptics.selection() }
 
                 if tabMode == 0 {
-                    dictionarySection
+                    IOSEnglishDictionaryTabView(studio: studio, study: study, isRegular: isRegular)
                 } else {
                     scientificPapersSection(isRegular: isRegular)
                 }
             }
-            .appllamaReadableColumn(isRegular: isRegular, maxWidth: 980)
+            .padding(.horizontal, isRegular ? 20 : 12)
+            .padding(.vertical, 12)
         }
         .background(AppllamaTokens.Semantic.canvas)
-        .navigationTitle(tabMode == 0 ? "Từ điển Cambridge" : "Bài báo khoa học")
-        .navigationBarTitleDisplayMode(.large)
-        .searchable(
-            text: $searchText,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: tabMode == 0 ? "Nhập từ tiếng Anh hoặc nghĩa tiếng Việt..." : "Lọc tiêu đề bài báo khoa học..."
-        )
-        .sheet(item: $selectedWord) { w in
-            CambridgeWordSheet(word: w)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
-    }
-
-    private var dictionarySection: some View {
-        let suggestions = study.suggestWords(query: searchText, limit: 45)
-        return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
-            if !searchText.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(suggestions.prefix(10)) { item in
-                            Button {
-                                AppllamaHaptics.selection()
-                                selectedWord = item
-                            } label: {
-                                Text("\(item.term) \(item.ipa)")
-                                    .font(.caption.weight(.semibold))
-                                    .padding(.horizontal, 12).padding(.vertical, 6)
-                                    .background(AppllamaTokens.Semantic.surfaceElevated)
-                                    .clipShape(Capsule(style: .continuous))
-                                    .overlay(Capsule(style: .continuous).stroke(AppllamaTokens.Semantic.hairline))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-            }
-
-            if suggestions.isEmpty {
-                AppllamaEmptyStateCard(
-                    icon: "magnifyingglass",
-                    title: "Không tìm thấy từ phù hợp",
-                    detail: "Thử nhập gốc từ tiếng Anh ngắn hơn hoặc từ khóa tiếng Việt.",
-                    ctaTitle: "Xóa từ khóa"
-                ) { searchText = "" }
-            } else {
-                LazyVStack(spacing: AppllamaTokens.Space.s12) {
-                    ForEach(suggestions) { w in
-                        HStack(alignment: .top, spacing: AppllamaTokens.Space.s12) {
-                            Button {
-                                AppllamaHaptics.selection()
-                                selectedWord = w
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    HStack(spacing: 8) {
-                                        Text(w.term).font(.headline)
-                                        Text(w.ipa).font(.subheadline).foregroundStyle(.secondary)
-                                        Text(w.cefr)
-                                            .font(.caption2.weight(.semibold))
-                                            .padding(.horizontal, 7).padding(.vertical, 2)
-                                            .background(AppllamaTokens.Semantic.surfaceSubtle)
-                                            .clipShape(Capsule(style: .continuous))
-                                    }
-                                    Text("\(w.pos) • \(w.meaningVi)")
-                                        .font(.subheadline.weight(.semibold))
-                                        .multilineTextAlignment(.leading)
-                                    Text(w.detailedExplanation)
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                        .lineLimit(2)
-                                        .multilineTextAlignment(.leading)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                            .buttonStyle(.plain)
-
-                            Button {
-                                AppllamaSpeechService.shared.speakEnglish(w.term)
-                            } label: {
-                                Image(systemName: "speaker.wave.2.fill").frame(width: 34, height: 34)
-                            }
-                            .buttonStyle(.bordered)
-                        }
-                        .appllamaCard()
-                    }
-                }
-            }
+        .navigationTitle(tabMode == 0 ? "Từ điển" : "Bài báo khoa học")
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            studio.warmUpIfNeeded(legacyEssays: study.progress.savedEssays)
         }
     }
 
     private func scientificPapersSection(isRegular: Bool) -> some View {
-        let filteredPapers = searchText.trimmingCharacters(in: .whitespaces).isEmpty
+        let filteredPapers = paperQuery.trimmingCharacters(in: .whitespaces).isEmpty
             ? study.papers
             : study.papers.filter {
-                $0.titleEn.localizedCaseInsensitiveContains(searchText) ||
-                $0.titleVi.localizedCaseInsensitiveContains(searchText) ||
-                $0.category.localizedCaseInsensitiveContains(searchText)
+                $0.titleEn.localizedCaseInsensitiveContains(paperQuery) ||
+                $0.titleVi.localizedCaseInsensitiveContains(paperQuery) ||
+                $0.category.localizedCaseInsensitiveContains(paperQuery)
             }
 
         return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s16) {
+            TextField("Lọc tiêu đề bài báo khoa học...", text: $paperQuery)
+                .textFieldStyle(.roundedBorder)
+
             if filteredPapers.isEmpty {
-                AppllamaEmptyStateCard(icon: "doc.text.magnifyingglass", title: "Không có bài báo khớp bộ lọc",
-                                       detail: "Xóa bộ lọc tìm kiếm để xem đủ 39 công trình nghiên cứu song ngữ.")
+                AppllamaEmptyStateCard(
+                    icon: "doc.text.magnifyingglass",
+                    title: "Không có bài báo khớp bộ lọc",
+                    detail: "Xóa bộ lọc tìm kiếm để xem đủ 39 công trình nghiên cứu song ngữ."
+                )
             } else {
                 let idx = min(max(0, selectedPaperIndex), filteredPapers.count - 1)
                 let paper = filteredPapers[idx]
@@ -189,7 +114,8 @@ struct DictionaryAndPapersView: View {
                             .font(.subheadline.weight(.semibold))
                         ForEach(paper.glossary, id: \.term) { g in
                             Button {
-                                if let hit = study.lookupTappedToken(g.term) { selectedWord = hit }
+                                tabMode = 0
+                                studio.runDictionarySearch(g.term, recordRecent: true)
                             } label: {
                                 HStack {
                                     Text(g.term).font(.subheadline.weight(.semibold))

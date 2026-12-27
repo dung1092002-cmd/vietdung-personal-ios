@@ -54,14 +54,14 @@ final class AppllamaSpeechService: ObservableObject {
     private let synthesizer = AVSpeechSynthesizer()
     #endif
 
-    func speakEnglish(_ text: String, rate: Float = 0.48) {
+    func speakEnglish(_ text: String, rate: Float = 0.48, lang: String = "en-GB") {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         #if canImport(AVFoundation)
         #if !os(macOS)
         BackgroundAudioCoordinator.shared.configurePlaybackSession(spoken: true)
         BackgroundAudioCoordinator.shared.publishNowPlaying(
-            title: "Đọc phát âm Tiếng Anh", subtitle: "Việt Dũng • Cambridge TTS",
+            title: "Đọc phát âm Tiếng Anh", subtitle: "Việt Dũng • \(lang == "en-US" ? "US" : "UK") TTS",
             duration: 0, elapsed: 0, isPlaying: true
         )
         #endif
@@ -69,13 +69,17 @@ final class AppllamaSpeechService: ObservableObject {
             synthesizer.stopSpeaking(at: .immediate)
         }
         let utterance = AVSpeechUtterance(string: trimmed)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-GB") ?? AVSpeechSynthesisVoice(language: "en-US")
+        let fallbackLang = lang == "en-US" ? "en-GB" : "en-US"
+        utterance.voice = AVSpeechSynthesisVoice(language: lang) ?? AVSpeechSynthesisVoice(language: fallbackLang)
         utterance.rate = rate
         isSpeaking = true
         synthesizer.speak(utterance)
         isSpeaking = false
         #endif
     }
+
+    func speakUk(_ text: String, rate: Float = 0.48) { speakEnglish(text, rate: rate, lang: "en-GB") }
+    func speakUs(_ text: String, rate: Float = 0.48) { speakEnglish(text, rate: rate, lang: "en-US") }
 
     func stop() {
         #if canImport(AVFoundation)

@@ -11,7 +11,7 @@ struct SideStoreRemoteVersion {
 @MainActor
 final class SideStoreUpdateChecker: ObservableObject {
     static let feedUrlString = "https://raw.githubusercontent.com/dung1092002-cmd/vietdung-personal-ios/main/sidestore-source.json"
-    static let fallbackIpaUrlString = "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.8.0/VietDung2.ipa"
+    static let fallbackIpaUrlString = "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.9.0/VietDung2.ipa"
 
     @Published private(set) var isChecking: Bool = false
     @Published private(set) var remoteVersion: SideStoreRemoteVersion? = nil
