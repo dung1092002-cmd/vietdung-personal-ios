@@ -9,10 +9,19 @@
       "bundleIdentifier": "com.vietdung.personal.v2",
       "developerName": "VietDung Personal",
       "subtitle": "Tiếng Anh • Piano 88 phím • Nhạc Sạch Chống Rè • Sổ Thu Chi",
-      "localizedDescription": "v2.10.0 (build 300): Sửa triệt để tương phản màu chữ Sáng/Tối WCAG >= 4.5:1 toàn app (Piano/Alfred TOC & 5 tab Tiếng Anh), thang chữ Aa 16-18-20-22 dùng chung lưu tự động không cắt nút, bổ sung Từ mới Oxford theo ngày (Nhịp A 30 từ & Nhịp B 40 từ) khớp 100% ID với PC.",
+      "localizedDescription": "v2.11.0 (build 310): Đồng bộ 100% nâng cấp Piano Engine (giữ ô lấy đà 0, mở rộng dấu lặp Repeat/Volta Lan Đình Tự 78 lượt, chống gộp Tie qua dấu nghỉ, chuyển nóng Chế độ Biểu cảm ⇄ Nguyên phổ Urtext, đúng thứ tự chùm Grace, tổng hợp Mordent/Trill theo hóa biểu, gộp đồng âm cùng tick, đổi SpeedScale mượt 0.000s) + 11 bản MusicXML thư viện đã sửa chuẩn theo ảnh gốc & khắc lại SMuFL + 28 tệp Alfred sạch 100%.",
       "iconURL": "https://raw.githubusercontent.com/dung1092002-cmd/vietdung-personal-ios/main/ios_app/Sources/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
       "tintColor": "#C5A059",
       "versions": [
+        {
+          "version": "2.11.0",
+          "buildVersion": "310",
+          "date": "2026-12-28",
+          "localizedDescription": "v2.11.0 (build 310): Đồng bộ 100% nâng cấp Piano Engine (giữ ô lấy đà 0, mở rộng dấu lặp Repeat/Volta Lan Đình Tự 78 lượt, chống gộp Tie qua dấu nghỉ, chuyển nóng Chế độ Biểu cảm ⇄ Nguyên phổ Urtext, đúng thứ tự chùm Grace, tổng hợp Mordent/Trill theo hóa biểu, gộp đồng âm cùng tick, đổi SpeedScale mượt 0.000s) + 11 bản MusicXML thư viện đã sửa chuẩn theo ảnh gốc & khắc lại SMuFL + 28 tệp Alfred sạch 100%.",
+          "downloadURL": "https://github.com/dung1092002-cmd/vietdung-personal-ios/releases/download/v2.11.0/VietDung2.ipa",
+          "size": 225065935,
+          "minOSVersion": "16.0"
+        },
         {
           "version": "2.10.0",
           "buildVersion": "300",
