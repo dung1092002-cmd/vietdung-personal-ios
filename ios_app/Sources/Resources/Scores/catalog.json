@@ -523,12 +523,12 @@
       "composer": "Hoàng Thiên Dương • Điền Quế Vũ",
       "performer": "Đại Tử",
       "composerOriginal": "黄千羊/田桂宇 • 大籽",
-      "keySignature": "Mi trưởng (4 dấu #)",
+      "keySignature": "Si trưởng (5 dấu #)",
       "timeSignature": "4/4",
       "bpm": 90,
       "measures": 74,
-      "keyAndMeter": "Mi trưởng (4 dấu #) • 4/4 • 90 BPM",
-      "overview": "Bản piano trong trẻo giọng Mi trưởng (74 ô nhịp, 90 BPM), mở và khép bằng hộp nhạc 8va trên vòng hợp âm G#m–E–F#m–B.",
+      "keyAndMeter": "Si trưởng (5 dấu #) • 4/4 • 90 BPM",
+      "overview": "Bản piano trong trẻo giọng Si trưởng / Sol♯ thứ (5 dấu #, 74 ô nhịp, 90 BPM), mở và khép bằng hộp nhạc 8va trên vòng hợp âm G#m–E–F#–B.",
       "coverImage": "bai_yue_guang_yu_zhu_sha_zhi.png",
       "addedAtUtc": "2026-12-25T17:02:15.785783+00:00",
       "sections": [
@@ -585,7 +585,7 @@
       "sections": [
         {
           "title": "Mở đầu & Phiên khúc 1",
-          "startMeasure": 1,
+          "startMeasure": 0,
           "endMeasure": 17,
           "bpm": 60,
           "focus": "Rải hợp âm F# trưởng từ ô lấy đà 0, xử lý hợp âm chuyển B#–A♮ ô 7 và 15."
@@ -738,10 +738,10 @@
       "sections": [
         {
           "title": "Mở đầu & Phiên khúc",
-          "startMeasure": 1,
+          "startMeasure": 0,
           "endMeasure": 16,
           "bpm": 62,
-          "focus": "Giữ giai điệu mềm, nốt hoa mỹ ô 2–4 và đổi pedal sạch theo hợp âm."
+          "focus": "Vào mượt từ ô lấy đà 0, giữ giai điệu mềm, nốt hoa mỹ ô 2–4 và đổi pedal sạch theo hợp âm."
         },
         {
           "title": "Điệp khúc 1",

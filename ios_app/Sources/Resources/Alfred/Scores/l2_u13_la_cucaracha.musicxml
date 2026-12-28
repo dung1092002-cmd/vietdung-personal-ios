@@ -3905,6 +3905,12 @@
       <barline location="right">
         <bar-style>light-heavy</bar-style>
       </barline>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+        <staff>2</staff>
+      </direction>
     </measure>
   </part>
 </score-partwise>

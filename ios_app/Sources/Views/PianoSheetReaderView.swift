@@ -34,10 +34,12 @@ struct PianoSheetReaderView: View {
         }
         .onChange(of: scorePlayer.currentMeasure) { mNum in
             guard let entry = selectedEntry, scorePlayer.activeScoreId == entry.fullScore.id else { return }
-            let useEng = entry.hasFullMusicXml && !showRawCompare && !entry.fullScore.engravedPageNames.isEmpty
-            let total = useEng ? entry.fullScore.engravedPageNames.count : max(1, entry.rawPageCount)
-            if useEng, let m = entry.fullScore.measures.first(where: { $0.measureNumber == mNum }),
-               m.page != selectedPage, m.page >= 1, m.page <= total { selectedPage = m.page }
+            let activeScore = entry.score(urtext: scorePlayer.urtextMode)
+            let useEng = entry.hasFullMusicXml && !showRawCompare && !activeScore.engravedPageNames.isEmpty
+            let total = useEng ? activeScore.engravedPageNames.count : max(1, entry.rawPageCount)
+            let hit = activeScore.measures.first(where: { scorePlayer.playheadSec >= $0.startSec && scorePlayer.playheadSec < $0.endSec })
+                ?? activeScore.measures.first(where: { $0.measureNumber == mNum })
+            if useEng, let m = hit, m.page != selectedPage, m.page >= 1, m.page <= total { selectedPage = m.page }
         }
     }
 
@@ -156,8 +158,9 @@ struct PianoSheetReaderView: View {
     }
 
     private func detailView(for entry: IOSPianoLibraryEntry) -> some View {
-        let useEng = entry.hasFullMusicXml && !showRawCompare && !entry.fullScore.engravedPageNames.isEmpty
-        let totalPages = useEng ? entry.fullScore.engravedPageNames.count : max(1, entry.rawPageCount)
+        let activeScore = entry.score(urtext: scorePlayer.urtextMode)
+        let useEng = entry.hasFullMusicXml && !showRawCompare && !activeScore.engravedPageNames.isEmpty
+        let totalPages = useEng ? activeScore.engravedPageNames.count : max(1, entry.rawPageCount)
         let isFav = libState.isFavorite(entry.id)
         let playing = scorePlayer.activeScoreId == entry.fullScore.id
         return VStack(alignment: .leading, spacing: AppllamaTokens.Space.s12) {
@@ -187,15 +190,18 @@ struct PianoSheetReaderView: View {
                     HStack(spacing: 8) {
                         Button { isFullMode = true } label: { Text("Toàn bài").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent).tint(isFullMode ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.surfaceSubtle).foregroundStyle(isFullMode ? AppllamaTokens.Primitive.obsidian950 : .primary)
                         Button { isFullMode = false } label: { Text("Chia đoạn").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent).tint(!isFullMode ? AppllamaTokens.Primitive.goldBrand : AppllamaTokens.Semantic.surfaceSubtle).foregroundStyle(!isFullMode ? AppllamaTokens.Primitive.obsidian950 : .primary)
-                        Button { scorePlayer.togglePlay(entry.fullScore, engine: piano) } label: { Label(playing ? "Dừng phát" : "Nghe bản nhạc", systemImage: playing ? "stop.fill" : "play.fill").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent)
-                        Button { scorePlayer.stop(); openFallingFullScreen(entry.fullScore, 1) } label: { Label("Thác nốt", systemImage: "sparkles.tv.fill").font(.caption.weight(.bold)) }.buttonStyle(.bordered)
+                        Button { scorePlayer.togglePlay(activeScore, engine: piano) } label: { Label(playing ? "Dừng phát" : "Nghe bản nhạc", systemImage: playing ? "stop.fill" : "play.fill").font(.caption.weight(.bold)) }.buttonStyle(.borderedProminent)
+                        Button { scorePlayer.stop(); openFallingFullScreen(activeScore, activeScore.measures.first?.measureNumber ?? 1) } label: { Label("Thác nốt", systemImage: "sparkles.tv.fill").font(.caption.weight(.bold)) }.buttonStyle(.bordered)
                         if let openImprovWaterfall88 {
-                            Button { openImprovWaterfall88(entry.fullScore) } label: { Label("Thác nước 88 phím", systemImage: "water.waves").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
+                            Button { openImprovWaterfall88(activeScore) } label: { Label("Thác nước 88 phím", systemImage: "water.waves").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
                         }
                         Button { showFullPageSheet = true } label: { Label("Toàn màn hình", systemImage: "arrow.up.left.and.arrow.down.right").font(.caption.weight(.semibold)) }.buttonStyle(.bordered)
                     }
                 }
-                PianoSheetDetailControlsView(score: entry.fullScore, player: scorePlayer)
+                PianoSheetDetailControlsView(score: activeScore, player: scorePlayer) {
+                    scorePlayer.urtextMode.toggle()
+                    if playing { scorePlayer.play(entry.score(urtext: scorePlayer.urtextMode), startMeasure: scorePlayer.currentMeasure, engine: piano) }
+                }
             }.appllamaCard(padding: AppllamaTokens.Space.s12)
 
             if isFullMode {
@@ -211,22 +217,22 @@ struct PianoSheetReaderView: View {
                     ZStack {
                         EngravedSheetPageOverlayView(entry: entry, pageIndex1Based: clamped, useEngraved: useEng,
                             highlightedMeasure: playing ? scorePlayer.currentMeasure : -1,
-                            onTapMeasure: { m in scorePlayer.play(entry.fullScore, startMeasure: m, engine: piano) })
+                            onTapMeasure: { m in scorePlayer.play(activeScore, startMeasure: m, engine: piano) })
                         .scaledToFit().frame(maxWidth: .infinity)
                     }.background(Color.white).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .onTapGesture { showFullPageSheet = true }
                 }.appllamaCard(padding: AppllamaTokens.Space.s12)
             } else {
                 LazyVGrid(columns: isRegular ? [GridItem(.flexible()), GridItem(.flexible())] : [GridItem(.flexible())], spacing: 10) {
-                    ForEach(entry.fullScore.sections) { sec in
-                        let sliced = entry.fullScore.sliceMeasures(start: sec.startMeasure, end: sec.endMeasure, subId: sec.id, subTitle: "\(entry.displayVietnameseTitle) • \(sec.title)")
+                    ForEach(activeScore.sections) { sec in
+                        let sliced = activeScore.sliceMeasures(start: sec.startMeasure, end: sec.endMeasure, subId: sec.id, subTitle: "\(entry.displayVietnameseTitle) • \(sec.title)")
                         VStack(alignment: .leading, spacing: 6) {
                             Text(sec.title).font(.subheadline.weight(.semibold))
                             Text(sec.rangeLabel).font(.caption2.weight(.semibold)).foregroundStyle(AppllamaTokens.Semantic.accent)
                             Text(sec.guideTip).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             HStack(spacing: 8) {
                                 Button("Nghe") { scorePlayer.togglePlay(sliced, engine: piano) }.font(.caption2.weight(.semibold)).buttonStyle(.bordered)
-                                Button("Thác nốt") { scorePlayer.stop(); openFallingFullScreen(entry.fullScore, sec.startMeasure) }.font(.caption2.weight(.bold)).buttonStyle(.borderedProminent)
+                                Button("Thác nốt") { scorePlayer.stop(); openFallingFullScreen(activeScore, sec.startMeasure) }.font(.caption2.weight(.bold)).buttonStyle(.borderedProminent)
                             }
                         }.appllamaCard(padding: AppllamaTokens.Space.s12)
                     }

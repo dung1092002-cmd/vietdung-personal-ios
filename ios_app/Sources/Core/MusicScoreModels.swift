@@ -32,7 +32,7 @@ struct ExpressionCue: Hashable {
 }
 
 struct MeasureTimeline: Identifiable, Hashable {
-    var id: Int { measureNumber }
+    var id: String { "\(measureNumber)_\(Int((startBeat * 100).rounded()))" }
     let measureNumber: Int
     let startBeat: Double
     let endBeat: Double
@@ -75,7 +75,14 @@ struct CompiledPianoScore: Identifiable, Hashable {
     }
 
     func sliceMeasures(start startM: Int, end endM: Int, subId: String, subTitle: String) -> CompiledPianoScore {
-        let mList = measures.filter { $0.measureNumber >= startM && $0.measureNumber <= endM }
+        guard let firstIdx = measures.firstIndex(where: { $0.measureNumber >= startM && $0.measureNumber <= endM }) else { return self }
+        var seen = Set<Int>()
+        var mList: [MeasureTimeline] = []
+        for i in firstIdx..<measures.count {
+            let m = measures[i]
+            if m.measureNumber < startM || m.measureNumber > endM || !seen.insert(m.measureNumber).inserted { break }
+            mList.append(m)
+        }
         guard let firstM = mList.first, let lastM = mList.last else { return self }
         let b0 = firstM.startBeat
         let s0 = firstM.startSec
@@ -83,7 +90,7 @@ struct CompiledPianoScore: Identifiable, Hashable {
 
         var subEvents: [ExpressiveNoteEvent] = []
         var uid = 0
-        for ev in events where ev.measureNumber >= startM && ev.measureNumber <= endM {
+        for ev in events where ev.measureNumber >= startM && ev.measureNumber <= endM && ev.startSec >= s0 - 0.25 && ev.startSec <= sEnd + 0.02 {
             uid += 1
             subEvents.append(ExpressiveNoteEvent(
                 id: uid, measureNumber: ev.measureNumber,

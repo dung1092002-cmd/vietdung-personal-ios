@@ -11,8 +11,9 @@ struct EngravedSheetPageOverlayView: View {
     let onTapMeasure: (Int) -> Void
 
     var body: some View {
-        let pageMeasures = useEngraved ? entry.fullScore.measures.filter { $0.page == pageIndex1Based && $0.normW > 0.005 } : []
-        Group {
+        var seenM = Set<Int>()
+        let pageMeasures = useEngraved ? entry.fullScore.measures.filter { $0.page == pageIndex1Based && $0.normW > 0.005 && seenM.insert($0.measureNumber).inserted } : []
+        return Group {
             #if canImport(UIKit)
             if let uiImg = loadImage() {
                 Image(uiImage: uiImg).resizable().scaledToFit()
@@ -113,6 +114,7 @@ struct FullScreenEngravedSheetModal: View {
     @State private var screenIndex: Int = 0
     @State private var loopScreenOn: Bool = false
 
+    private var activeScore: CompiledPianoScore { entry.score(urtext: player.urtextMode) }
     private var playing: Bool { player.activeScoreId == entry.fullScore.id }
     private var headerTitle: String { entry.displayOriginalTitle.isEmpty ? entry.displayVietnameseTitle : entry.displayOriginalTitle }
 
@@ -146,14 +148,14 @@ struct FullScreenEngravedSheetModal: View {
                                 ForEach(0..<pages.count, id: \.self) { pIdx in
                                     VStack(spacing: 6) {
                                         ForEach(pages[pIdx]) { strip in
-                                            SystemStripRowView(strip: strip, width: availW, activeMeasure: playing ? player.currentMeasure : -1, measureFrac: activeFrac) { player.play(entry.fullScore, startMeasure: $0, engine: piano) }
+                                            SystemStripRowView(strip: strip, width: availW, activeMeasure: playing ? player.currentMeasure : -1, measureFrac: activeFrac) { player.play(activeScore, startMeasure: $0, engine: piano) }
                                         }
                                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center).tag(pIdx)
                                 }
                             }.tabViewStyle(.page(indexDisplayMode: .never))
                         } else {
                             let p1 = min(max(1, currentPage), totalScreens)
-                            EngravedSheetPageOverlayView(entry: entry, pageIndex1Based: p1, useEngraved: useEngraved, highlightedMeasure: playing ? player.currentMeasure : -1) { player.play(entry.fullScore, startMeasure: $0, engine: piano) }.frame(width: availW, height: availH)
+                            EngravedSheetPageOverlayView(entry: entry, pageIndex1Based: p1, useEngraved: useEngraved, highlightedMeasure: playing ? player.currentMeasure : -1) { player.play(activeScore, startMeasure: $0, engine: piano) }.frame(width: availW, height: availH)
                         }
 
                         if totalScreens > 1 {
@@ -194,7 +196,10 @@ struct FullScreenEngravedSheetModal: View {
     }
 
     private func currentMeasureFraction() -> Double {
-        guard playing, let mt = entry.fullScore.measures.first(where: { $0.measureNumber == player.currentMeasure }), mt.endSec > mt.startSec else { return 0 }
+        let s = activeScore
+        let hit = s.measures.first(where: { player.playheadSec >= $0.startSec && player.playheadSec < $0.endSec })
+            ?? s.measures.first(where: { $0.measureNumber == player.currentMeasure })
+        guard playing, let mt = hit, mt.endSec > mt.startSec else { return 0 }
         return min(1, max(0, (player.playheadSec - mt.startSec) / (mt.endSec - mt.startSec)))
     }
 
@@ -208,11 +213,11 @@ struct FullScreenEngravedSheetModal: View {
             } label: { Image(systemName: "repeat").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white.opacity(loopScreenOn ? 1.0 : 0.65)).frame(width: 34, height: 34) }
             .accessibilityLabel("Lặp màn hình hiện tại")
 
-            Button { player.play(entry.fullScore, startMeasure: 1, engine: piano); screenIndex = 0 } label: {
+            Button { player.play(activeScore, startMeasure: nil, engine: piano); screenIndex = 0 } label: {
                 Image(systemName: "backward.end.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white).frame(width: 34, height: 34)
             }.accessibilityLabel("Phát lại từ đầu")
 
-            Button { player.togglePlay(entry.fullScore, engine: piano) } label: {
+            Button { player.togglePlay(activeScore, engine: piano) } label: {
                 Image(systemName: playing ? "pause.fill" : "play.fill").font(.system(size: 17, weight: .bold))
                     .foregroundStyle(AppllamaTokens.Primitive.sheetPillBg)
                     .frame(width: 44, height: 44).background(Color.white).clipShape(Circle())

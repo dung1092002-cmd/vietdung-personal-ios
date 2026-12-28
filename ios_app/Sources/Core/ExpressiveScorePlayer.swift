@@ -11,8 +11,17 @@ final class ExpressiveScorePlayer: ObservableObject {
     @Published private(set) var playheadSec: Double = 0
     @Published private(set) var activeScoreTitle: String = ""
     @Published var speedScale: Double = 1.0 {
-        didSet { if isPlaying { anchorSec = lastPlayedSec; startUptime = ProcessInfo.processInfo.systemUptime } }
+        didSet {
+            let clamped = min(1.5, max(0.4, speedScale))
+            if clamped != speedScale { speedScale = clamped; return }
+            if isPlaying {
+                let now = ProcessInfo.processInfo.systemUptime
+                anchorSec += (now - startUptime) * min(1.5, max(0.4, oldValue))
+                lastPlayedSec = anchorSec; playheadSec = anchorSec; startUptime = now
+            }
+        }
     }
+    @Published var urtextMode: Bool = false
     @Published var handMode: Int = 0 // 0=Both, 1=RH, 2=LH
     @Published var usePedal: Bool = true
     @Published var muteAudio: Bool = false
@@ -38,66 +47,37 @@ final class ExpressiveScorePlayer: ObservableObject {
     private var rawExpressiveScore: CompiledPianoScore?
     private var currentScore: CompiledPianoScore?
     private weak var engineRef: PianoPracticeEngine?
-    private var startUptime: Double = 0
-    private var anchorSec: Double = 0
-    private var lastPlayedSec: Double = 0
-    private var lastNowPlayingPush: Double = 0
-    private var nextEventIdx: Int = 0
-    private var nextPedalIdx: Int = 0
-    private var lastClickBeat: Int = -1
+    private var startUptime: Double = 0, anchorSec: Double = 0, lastPlayedSec: Double = 0, lastNowPlayingPush: Double = 0
+    private var nextEventIdx: Int = 0, nextPedalIdx: Int = 0, lastClickBeat: Int = -1
     private var activeNotes: [UInt8: Double] = [:]
 
-    func togglePlay(_ score: CompiledPianoScore, startMeasure: Int = 1, engine: PianoPracticeEngine) {
-        if isPlaying && activeScoreId == score.id && startMeasure <= 1 {
-            stop()
-            return
-        }
+    func togglePlay(_ score: CompiledPianoScore, startMeasure: Int? = nil, engine: PianoPracticeEngine) {
+        if isPlaying && activeScoreId == score.id && startMeasure == nil { stop(); return }
         play(score, startMeasure: startMeasure, engine: engine)
     }
 
-    func play(_ score: CompiledPianoScore, startMeasure: Int = 1, engine: PianoPracticeEngine) {
-        stop()
-        engine.stopDemo()
-        if !BackgroundAudioCoordinator.shared.mixWithOtherApps {
-            IOSCleanMusicPlayer.shared.pause()
-        }
+    func play(_ score: CompiledPianoScore, startMeasure: Int? = nil, engine: PianoPracticeEngine) {
+        stop(); engine.stopDemo()
+        if !BackgroundAudioCoordinator.shared.mixWithOtherApps { IOSCleanMusicPlayer.shared.pause() }
         BackgroundAudioCoordinator.shared.configurePlaybackSession(spoken: false)
         rawExpressiveScore = score
         let effective = steadyPracticeMode ? IOSPianoHumanizer.toSteadyPractice(score) : score
-        currentScore = effective
-        engineRef = engine
-        activeScoreId = score.id
-        activeScoreTitle = score.title
-
-        let m = effective.measures.first { $0.measureNumber == startMeasure } ?? effective.measures.first
-        anchorSec = m?.startSec ?? 0
-        lastPlayedSec = anchorSec
-        playheadSec = anchorSec
-        currentMeasure = m?.measureNumber ?? 1
-        startUptime = ProcessInfo.processInfo.systemUptime
-        lastNowPlayingPush = 0
-        lastClickBeat = -1
-
-        rewindIndices(to: anchorSec)
-        activeNotes.removeAll()
-        isPlaying = true
-        isPaused = false
+        currentScore = effective; engineRef = engine
+        activeScoreId = score.id; activeScoreTitle = score.title
+        let m: MeasureTimeline? = startMeasure.map { sm in effective.measures.first { $0.measureNumber == sm } ?? effective.measures.first } ?? effective.measures.first
+        anchorSec = startMeasure != nil ? (m?.startSec ?? 0.0) : 0.0
+        lastPlayedSec = anchorSec; playheadSec = anchorSec; currentMeasure = m?.measureNumber ?? 1
+        startUptime = ProcessInfo.processInfo.systemUptime; lastNowPlayingPush = 0; lastClickBeat = -1
+        rewindIndices(to: anchorSec); activeNotes.removeAll(); isPlaying = true; isPaused = false
         bindRemoteControls(score: score)
-        BackgroundAudioCoordinator.shared.publishNowPlaying(
-            title: score.title, subtitle: "Việt Dũng Piano • \(score.composer)",
-            duration: effective.totalSec, elapsed: anchorSec, isPlaying: true
-        )
+        BackgroundAudioCoordinator.shared.publishNowPlaying(title: score.title, subtitle: "Việt Dũng Piano • \(score.composer)", duration: effective.totalSec, elapsed: anchorSec, isPlaying: true)
         scheduleTimer()
     }
 
     func pause() {
         guard isPlaying else { return }
-        timer?.invalidate(); timer = nil
-        releaseActiveNotesOnly()
-        engineRef?.emitPreviewSustainPedal(false)
-        anchorSec = lastPlayedSec
-        isPlaying = false
-        isPaused = true
+        timer?.invalidate(); timer = nil; releaseActiveNotesOnly(); engineRef?.emitPreviewSustainPedal(false)
+        anchorSec = lastPlayedSec; isPlaying = false; isPaused = true
         BackgroundAudioCoordinator.shared.updateNowPlayingTime(elapsed: lastPlayedSec, isPlaying: false)
     }
 
@@ -105,38 +85,23 @@ final class ExpressiveScorePlayer: ObservableObject {
         guard isPaused, let score = currentScore, engineRef != nil else { return }
         BackgroundAudioCoordinator.shared.configurePlaybackSession(spoken: false)
         if !BackgroundAudioCoordinator.shared.mixWithOtherApps { IOSCleanMusicPlayer.shared.pause() }
-        rewindIndices(to: anchorSec)
-        startUptime = ProcessInfo.processInfo.systemUptime
-        lastClickBeat = -1
-        isPlaying = true
-        isPaused = false
-        BackgroundAudioCoordinator.shared.publishNowPlaying(
-            title: score.title, subtitle: "Việt Dũng Piano • \(score.composer)",
-            duration: score.totalSec, elapsed: anchorSec, isPlaying: true
-        )
+        rewindIndices(to: anchorSec); startUptime = ProcessInfo.processInfo.systemUptime; lastClickBeat = -1
+        isPlaying = true; isPaused = false
+        BackgroundAudioCoordinator.shared.publishNowPlaying(title: score.title, subtitle: "Việt Dũng Piano • \(score.composer)", duration: score.totalSec, elapsed: anchorSec, isPlaying: true)
         scheduleTimer()
     }
 
     func stop() {
         timer?.invalidate(); timer = nil
-        if let eng = engineRef {
-            releaseActiveNotesOnly()
-            eng.emitPreviewSustainPedal(false)
-            eng.stopAllPlaybackAndNotes()
-        }
-        activeNotes.removeAll()
-        isPlaying = false
-        isPaused = false
-        activeScoreId = nil
-        activeScoreTitle = ""
-        playheadSec = 0
-        lastClickBeat = -1
+        if let eng = engineRef { releaseActiveNotesOnly(); eng.emitPreviewSustainPedal(false); eng.stopAllPlaybackAndNotes() }
+        activeNotes.removeAll(); isPlaying = false; isPaused = false
+        activeScoreId = nil; activeScoreTitle = ""; playheadSec = 0; lastClickBeat = -1
         BackgroundAudioCoordinator.shared.updateNowPlayingTime(elapsed: 0, isPlaying: false)
     }
 
     func seek(measure: Int) {
         guard let base = rawExpressiveScore ?? currentScore, let eng = engineRef else { return }
-        play(base, startMeasure: max(1, measure), engine: eng)
+        play(base, startMeasure: max(0, measure), engine: eng)
     }
 
     private func releaseActiveNotesOnly() {
@@ -187,7 +152,7 @@ final class ExpressiveScorePlayer: ObservableObject {
         lastPlayedSec = sec
         playheadSec = sec
 
-        if let rng = loopRange, let endM = score.measures.first(where: { $0.measureNumber == rng.upperBound }), sec >= endM.endSec {
+        if let rng = loopRange, let endM = score.measures.last(where: { $0.measureNumber == rng.upperBound }), sec >= endM.endSec {
             play(rawExpressiveScore ?? score, startMeasure: rng.lowerBound, engine: eng)
             return
         }
@@ -202,16 +167,24 @@ final class ExpressiveScorePlayer: ObservableObject {
             if muteAudio { eng.sustainPedalDown = false } else { eng.emitPreviewSustainPedal(false) }
         }
 
+        var tickCoalesce: [UInt8: (vel: UInt8, endT: Double)] = [:]
         while nextEventIdx < score.events.count && score.events[nextEventIdx].startSec <= sec {
             let ev = score.events[nextEventIdx]
             nextEventIdx += 1
             if handMode == 1 && !ev.isRightHand { continue }
             if handMode == 2 && ev.isRightHand { continue }
             let outMidi = UInt8(min(108, max(21, Int(ev.midiNote) + transposeSemitones)))
-            if !muteAudio { eng.emitPreviewSoundOn(note: outMidi, velocity: ev.velocity) }
-            eng.setPreviewVisualNote(outMidi, velocity: ev.velocity)
             let endT = ev.startSec + ev.durationSec
-            activeNotes[outMidi] = max(activeNotes[outMidi] ?? 0, endT)
+            if let prev = tickCoalesce[outMidi] {
+                tickCoalesce[outMidi] = (max(prev.vel, ev.velocity), max(prev.endT, endT))
+            } else {
+                tickCoalesce[outMidi] = (ev.velocity, endT)
+            }
+        }
+        for (outMidi, info) in tickCoalesce {
+            if !muteAudio { eng.emitPreviewSoundOn(note: outMidi, velocity: info.vel) }
+            eng.setPreviewVisualNote(outMidi, velocity: info.vel)
+            activeNotes[outMidi] = max(activeNotes[outMidi] ?? 0, info.endT)
         }
 
         let finished = activeNotes.filter { $0.value <= sec }.map(\.key)

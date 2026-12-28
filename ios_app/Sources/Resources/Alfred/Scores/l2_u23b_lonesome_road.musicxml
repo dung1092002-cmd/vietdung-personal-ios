@@ -498,13 +498,9 @@
           <octave>4</octave>
         </pitch>
         <duration>24</duration>
-        <tie type="stop" />
         <voice>1</voice>
         <type>half</type>
         <staff>1</staff>
-        <notations>
-          <tied type="stop" />
-        </notations>
       </note>
       <note>
         <pitch>
@@ -1289,13 +1285,9 @@
           <octave>4</octave>
         </pitch>
         <duration>24</duration>
-        <tie type="stop" />
         <voice>1</voice>
         <type>half</type>
         <staff>1</staff>
-        <notations>
-          <tied type="stop" />
-        </notations>
       </note>
       <note>
         <pitch>

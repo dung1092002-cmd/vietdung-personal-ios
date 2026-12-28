@@ -14,6 +14,7 @@ struct IOSPianoLibraryEntry: Identifiable, Hashable {
     let rawPageCount: Int
     let hasFullMusicXml: Bool
     let fullScore: CompiledPianoScore
+    var urtextScore: CompiledPianoScore? = nil
     let legacyScore: PianoSheetScore
     var originalTitle: String = ""
     var traditionalTitle: String = ""
@@ -27,6 +28,7 @@ struct IOSPianoLibraryEntry: Identifiable, Hashable {
     var addedOrder: Int = 0
 
     var effectiveMeasures: Int { measureCount > 0 ? measureCount : fullScore.totalMeasures }
+    func score(urtext: Bool) -> CompiledPianoScore { (urtext ? urtextScore : nil) ?? fullScore }
     var displayOriginalTitle: String {
         if !originalTitle.isEmpty { return originalTitle }
         if let o = vietnameseTitle.lastIndex(of: "("), let c = vietnameseTitle.lastIndex(of: ")"), o < c {
@@ -58,11 +60,16 @@ enum IOSPianoScoreRegistry {
             id: "FULL_\(prefix.uppercased())", title: "\(viTitle) (\(origTitle))", composer: composer,
             keyAndMeter: keyMeter, prefix: prefix, sections: sections
         )
+        let loadedUrtext = MusicXmlScoreParser.loadFromBundle(
+            id: "FULL_\(prefix.uppercased())", title: "\(viTitle) (\(origTitle))", composer: composer,
+            keyAndMeter: keyMeter, prefix: prefix, sections: sections, urtextMode: true, printedBpm: Double(bpm)
+        )
+        let fallbackScore = loaded ?? MusicXmlScoreParser.fromSimpleExercise(legacy.fullScoreExercise())
         return IOSPianoLibraryEntry(
             id: legacyId, shortNavName: shortName, vietnameseTitle: viTitle, composer: composer,
             keyAndMeter: keyMeter, overview: overview, pagePrefix: prefix, rawPageCount: legacy.pageCount,
             hasFullMusicXml: loaded != nil,
-            fullScore: loaded ?? MusicXmlScoreParser.fromSimpleExercise(legacy.fullScoreExercise()),
+            fullScore: fallbackScore, urtextScore: loadedUrtext ?? fallbackScore,
             legacyScore: legacy, originalTitle: origTitle, traditionalTitle: tradTitle, pinyin: pinyin,
             performer: performer, keyLabel: keyLabel, meterLabel: meterLabel, bpm: bpm,
             measureCount: measures, coverFileName: cover, addedOrder: addedOrder
@@ -177,11 +184,12 @@ enum IOSPianoScoreRegistry {
             }
             let fullTitle = orig.isEmpty ? vi : "\(vi) (\(orig))"
             guard let loaded = MusicXmlScoreParser.loadFromBundle(id: "FULL_\(slug.uppercased())", title: fullTitle, composer: composer, keyAndMeter: keyMeter, prefix: slug, sections: secs) else { return nil }
+            let loadedUrtext = MusicXmlScoreParser.loadFromBundle(id: "FULL_\(slug.uppercased())", title: fullTitle, composer: composer, keyAndMeter: keyMeter, prefix: slug, sections: secs, urtextMode: true, printedBpm: Double(bpm))
             let credit = (!performer.isEmpty && performer != composer && !composer.contains(performer)) ? "\(performer) • \(composer)" : composer
             return IOSPianoLibraryEntry(
                 id: (obj["id"] as? String) ?? "SHEET_\(slug.uppercased())", shortNavName: (obj["shortNavName"] as? String) ?? vi,
                 vietnameseTitle: vi, composer: credit, keyAndMeter: keyMeter, overview: overview, pagePrefix: slug,
-                rawPageCount: max(1, loaded.engravedPageNames.count), hasFullMusicXml: true, fullScore: loaded, legacyScore: fallback,
+                rawPageCount: max(1, loaded.engravedPageNames.count), hasFullMusicXml: true, fullScore: loaded, urtextScore: loadedUrtext ?? loaded, legacyScore: fallback,
                 originalTitle: orig, traditionalTitle: trad, pinyin: pinyin, performer: performer, keyLabel: keySig, meterLabel: timeSig,
                 bpm: bpm, measureCount: measures > 0 ? measures : loaded.totalMeasures, coverFileName: cover, addedOrder: startOrder + idx
             )

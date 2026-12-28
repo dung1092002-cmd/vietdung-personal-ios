@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<?xml version='1.0' encoding='utf-8'?>
 <score-partwise version="4.0">
   <work>
     <work-title>与我无关 (Không Liên Quan Đến Tôi)</work-title>
@@ -13567,7 +13566,7 @@
       </direction>
       <note>
         <pitch>
-          <step>A</step>
+          <step>B</step>
           <octave>4</octave>
         </pitch>
         <duration>24</duration>
@@ -13578,18 +13577,22 @@
           <articulations>
             <tenuto />
           </articulations>
+          <arpeggiate />
         </notations>
       </note>
       <note>
         <chord />
         <pitch>
-          <step>D</step>
+          <step>E</step>
           <octave>5</octave>
         </pitch>
         <duration>24</duration>
         <voice>1</voice>
         <type>quarter</type>
         <staff>1</staff>
+        <notations>
+          <arpeggiate />
+        </notations>
       </note>
       <note>
         <pitch>
@@ -14394,6 +14397,12 @@
       <barline location="right">
         <bar-style>light-heavy</bar-style>
       </barline>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+        <staff>2</staff>
+      </direction>
     </measure>
   </part>
 </score-partwise>

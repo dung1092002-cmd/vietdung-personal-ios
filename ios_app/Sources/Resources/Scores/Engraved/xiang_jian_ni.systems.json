@@ -148,7 +148,7 @@
       "index": 5,
       "file": "xiang_jian_ni_s05.png",
       "width": 2100,
-      "height": 308,
+      "height": 307,
       "measures": [
         {
           "n": 22,
@@ -181,7 +181,7 @@
       "index": 6,
       "file": "xiang_jian_ni_s06.png",
       "width": 2100,
-      "height": 341,
+      "height": 340,
       "measures": [
         {
           "n": 27,
@@ -270,7 +270,7 @@
       "index": 9,
       "file": "xiang_jian_ni_s09.png",
       "width": 2100,
-      "height": 311,
+      "height": 312,
       "measures": [
         {
           "n": 40,
@@ -321,32 +321,32 @@
       "index": 11,
       "file": "xiang_jian_ni_s11.png",
       "width": 2100,
-      "height": 317,
+      "height": 318,
       "measures": [
         {
           "n": 47,
           "x": 0.0399,
-          "w": 0.3302
+          "w": 0.3235
         },
         {
           "n": 48,
-          "x": 0.3701,
-          "w": 0.2274
+          "x": 0.3634,
+          "w": 0.229
         },
         {
           "n": 49,
-          "x": 0.5974,
-          "w": 0.1318
+          "x": 0.5924,
+          "w": 0.1334
         },
         {
           "n": 50,
-          "x": 0.7292,
-          "w": 0.1273
+          "x": 0.7258,
+          "w": 0.1291
         },
         {
           "n": 51,
-          "x": 0.8565,
-          "w": 0.1193
+          "x": 0.8548,
+          "w": 0.121
         }
       ]
     },
@@ -354,7 +354,7 @@
       "index": 12,
       "file": "xiang_jian_ni_s12.png",
       "width": 2100,
-      "height": 358,
+      "height": 359,
       "measures": [
         {
           "n": 52,

@@ -73,7 +73,7 @@ struct FallingNotesFullScreenView: View {
                             onTogglePlay: { togglePlay() },
                             onStepMeasure: { d in seekMeasure(currentMeasure + d, score: curScore, bars: bars, autoStart: isPlaying) },
                             onSeekFraction: { f in seekFraction(f, score: curScore, bars: bars) },
-                            onLoopB: { if loopA == nil { loopA = 1 }; loopB = max(loopA ?? 1, currentMeasure); seekMeasure(loopA ?? 1, score: curScore, bars: bars, autoStart: true) },
+                            onLoopB: { let firstM = curScore.measures.first?.measureNumber ?? 1; if loopA == nil { loopA = firstM }; loopB = max(loopA ?? firstM, currentMeasure); seekMeasure(loopA ?? firstM, score: curScore, bars: bars, autoStart: true) },
                             onMuteToggle: { if muteGuideAudio { silenceAutoNotesOnly() } },
                             onSteadyModeToggle: {
                                 let nextScore = activeScore
@@ -174,7 +174,7 @@ struct FallingNotesFullScreenView: View {
                 if bi > lastClickBeat { lastClickBeat = bi; piano.synth.playMetronomeClick(strong: Int(floor(beat - m.startBeat + 0.001)) == 0) }
             }
         }
-        if playheadSec >= totalSec { seekMeasure(1, score: score, bars: bars, autoStart: false) }
+        if playheadSec >= totalSec { seekMeasure(score.measures.first?.measureNumber ?? 1, score: score, bars: bars, autoStart: false) }
     }
 
     private func seekFraction(_ frac: Double, score: CompiledPianoScore, bars: [WaterfallNoteBar]) {

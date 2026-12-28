@@ -1727,13 +1727,9 @@
           <octave>3</octave>
         </pitch>
         <duration>24</duration>
-        <tie type="stop" />
         <voice>2</voice>
         <type>half</type>
         <staff>2</staff>
-        <notations>
-          <tied type="stop" />
-        </notations>
       </note>
       <note>
         <chord />
@@ -1742,13 +1738,9 @@
           <octave>3</octave>
         </pitch>
         <duration>24</duration>
-        <tie type="stop" />
         <voice>2</voice>
         <type>half</type>
         <staff>2</staff>
-        <notations>
-          <tied type="stop" />
-        </notations>
       </note>
     </measure>
     <measure number="14">

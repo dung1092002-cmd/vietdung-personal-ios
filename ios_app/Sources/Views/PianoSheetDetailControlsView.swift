@@ -5,6 +5,7 @@ import SwiftUI
 struct PianoSheetDetailControlsView: View {
     let score: CompiledPianoScore
     @ObservedObject var player: ExpressiveScorePlayer
+    var onToggleUrtext: (() -> Void)? = nil
 
     var body: some View {
         let playing = player.activeScoreId == score.id && player.isPlaying
@@ -47,6 +48,13 @@ struct PianoSheetDetailControlsView: View {
                     }
 
                     Button {
+                        if let onToggleUrtext { onToggleUrtext() } else { player.urtextMode.toggle() }
+                        AppllamaHaptics.selection()
+                    } label: {
+                        controlChip(player.urtextMode ? "Chế độ: Nguyên phổ" : "Chế độ: Biểu cảm", icon: "book.pages", active: player.urtextMode)
+                    }.buttonStyle(.plain)
+
+                    Button {
                         player.steadyPracticeMode.toggle()
                         AppllamaHaptics.selection()
                     } label: {
@@ -83,7 +91,7 @@ struct PianoSheetDetailControlsView: View {
             }
 
             Text(playing
-                 ? "Đang phát • Ô \(player.currentMeasure)/\(score.totalMeasures) • \(Int((player.speedScale * 100).rounded()))% • Tông \(player.transposeSemitones >= 0 ? "+" : "")\(player.transposeSemitones)"
+                 ? "Đang phát (\(player.urtextMode ? "Nguyên phổ" : "Biểu cảm")) • Ô \(player.currentMeasure)/\(score.totalMeasures) • \(Int((player.speedScale * 100).rounded()))% • Tông \(player.transposeSemitones >= 0 ? "+" : "")\(player.transposeSemitones)"
                  : "Bấm Nghe bản nhạc hoặc chạm trực tiếp lên bất kỳ ô nhịp nào trên bản nhạc.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
